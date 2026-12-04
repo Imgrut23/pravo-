@@ -33,7 +33,7 @@ h1{font-size:clamp(22px,4vw,34px);font-weight:800;margin:0 0 4px;letter-spacing:
 .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
 .opt.wrong{border-color:var(--bad)}
 .opt .n{float:right;color:var(--mut);font-weight:600}
-textarea,input[type=text]{width:100%;font:17px 'Golos Text',sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px}
+textarea,select,input[type=text],input[type=password]{width:100%;font:17px 'Golos Text',sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px}
 textarea{min-height:110px;margin-bottom:10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
@@ -50,7 +50,45 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .cell{font:800 clamp(18px,3.2vw,32px) 'Golos Text',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:14px 2px;cursor:pointer}
 .cell small{display:block;font-size:clamp(9px,1.2vw,11px);font-weight:400;color:var(--mut)}
 .cell[disabled]{opacity:.22;cursor:default;text-decoration:line-through}
+.view{max-width:1200px}.view .board{pointer-events:none}.view .card h2{font-size:clamp(24px,3.6vw,44px)}.view .opt{cursor:default;font-size:clamp(18px,2vw,26px)}
+.bh{overflow-wrap:anywhere;hyphens:auto}
 .rules{font-size:14px;color:var(--mut);margin-top:16px}
+.ov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--c,#7b4bb7) 38%,#0b1020),#05070f 78%);color:#fff;overflow:auto;text-align:center}
+.ov[hidden]{display:none}
+.ov h2{margin:0;font-size:clamp(20px,4.2vw,44px);font-weight:800;line-height:1.2}
+.ov .good{color:#5fe39a}.ov .bad{color:#ff8f8f}.ov .mut{color:#b8c2de}
+.ov .pv{font-size:clamp(12px,1.5vw,18px);max-width:860px;text-align:left;opacity:.92}
+.ov .pv p{margin:4px 0}
+.deck{display:flex;gap:clamp(8px,2.2vw,30px);justify-content:center;width:100%;margin:6px 0}
+.fc{position:relative;width:clamp(92px,28vw,300px);aspect-ratio:2/3;padding:0;border:0;background:none;cursor:pointer;border-radius:16px;box-shadow:0 10px 30px #000a;transition:transform .2s;animation:deal .5s backwards}
+.fc:nth-child(2){animation-delay:.12s}.fc:nth-child(3){animation-delay:.24s}
+.fc:hover:not([disabled]),.fc:focus-visible{transform:translateY(-10px) rotate(-1.5deg)}
+.fc[disabled]{cursor:default}.fc.dim{opacity:.35;transform:scale(.94)}
+.fc svg{width:100%;height:100%;display:block;border-radius:16px}
+.fc .num{position:absolute;left:0;right:0;bottom:7%;font:800 clamp(22px,5vw,46px) 'Golos Text',sans-serif;color:#fde68a;text-shadow:0 2px 6px #000}
+.cf{width:min(84vw,360px,52vh*.66);aspect-ratio:2/3;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:#fffaf0;color:#1a1a2e;border:5px solid var(--k);box-shadow:0 14px 50px #000c;animation:flipin .9s cubic-bezier(.2,.8,.2,1)}
+.cf .ct{background:var(--k);color:#fff;font-weight:800;letter-spacing:.14em;font-size:clamp(12px,3vw,16px);padding:6px 0}
+.cf .ca{flex:1;min-height:0;padding:8px 10px 0}.cf .ca svg{width:100%;height:100%;display:block}
+.cf .cn{font-weight:800;font-size:clamp(18px,4.6vw,26px);line-height:1.15;padding:6px 10px 2px}
+.cf .cd{font-size:clamp(13px,3.2vw,17px);padding:0 12px 14px;color:#3b4262}
+.view .cf{width:min(40vw,520px,60vh*.66)}
+.ghost{background:transparent;border:1px solid #fff6;color:#fff;border-radius:8px;padding:8px 14px;font:600 14px 'Golos Text',sans-serif;cursor:pointer}
+.deck .cf{width:clamp(92px,29vw,300px);animation:deal .5s backwards}
+.deck .cf:nth-child(2){animation-delay:.15s}.deck .cf:nth-child(3){animation-delay:.3s}
+.deck .cf .ct{font-size:clamp(9px,1.8vw,15px);padding:4px 0;letter-spacing:.06em}
+.deck .cf .ca{padding:5px 6px 0}
+.deck .cf .cn{font-size:clamp(9px,2.6vw,24px);padding:4px 4px 8px;overflow-wrap:anywhere;hyphens:auto;line-height:1.1}
+.deck .cf .cd{display:none}
+@media (min-width:700px){.deck .cf .cd{display:block;font-size:clamp(12px,1.4vw,18px);padding:0 10px 12px}.deck .cf .cn{padding-bottom:2px}}
+.deck.shuf .fc{animation-duration:2.4s;animation-fill-mode:both;animation-timing-function:ease-in-out}
+.deck.shuf .fc:nth-child(1){animation-name:sh1;animation-delay:0s}
+.deck.shuf .fc:nth-child(2){animation-name:sh2;animation-delay:0s}
+.deck.shuf .fc:nth-child(3){animation-name:sh3;animation-delay:0s}
+@keyframes sh1{0%{transform:none}20%{transform:translateX(112%) rotate(5deg)}40%{transform:translateX(224%) rotate(-4deg)}60%{transform:translateX(112%) rotate(4deg)}80%{transform:translateX(224%)}100%{transform:none}}
+@keyframes sh2{0%{transform:none}20%{transform:translateX(-112%) rotate(-5deg)}40%{transform:translateX(112%) rotate(4deg)}60%{transform:translateX(-112%) rotate(-4deg)}80%{transform:translateX(112%)}100%{transform:none}}
+@keyframes sh3{0%{transform:none}20%{transform:translateX(-112%) rotate(4deg)}40%{transform:translateX(-224%) rotate(-5deg)}60%{transform:translateX(-112%) rotate(4deg)}80%{transform:translateX(-224%)}100%{transform:none}}
+@keyframes deal{from{opacity:0;transform:translateY(60px) rotate(8deg)}}
+@keyframes flipin{0%{transform:rotateY(90deg) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 @media (max-width:700px){.teams{gap:6px}.pts{font-size:28px}.ans{flex-direction:column;gap:2px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -60,48 +98,73 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <h1>Квиз: гражданский процесс</h1>
   <div id="app" class="mut">Подключение…</div>
 </div>
+<div id="ov" class="ov" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const TM=[{n:'Истцы',c:'var(--c0)'},{n:'Ответчики',c:'var(--c1)'},{n:'Третьи лица',c:'var(--c2)'}];
 const L=['А','Б','В'];
 const CAT=['Основы и подведомственность','Участники процесса','Стороны и иск','Свидетели и доказательства','Стадии и ход процесса'];
-const PK=[{n:'Увеличение исковых требований',d:'очки за вопрос ×2'},{n:'Возражение на иск',d:'минимум половина очков вопроса'},{n:'Самостоятельные требования',d:'+10 себе, −5 каждому сопернику'}];
-// [тема курса, тип m|o, вопрос, варианты, ответ (индекс или текст), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
+const CARDS={
+ x2:{n:'Увеличение исковых требований',d:'Очки за вопрос ×2.'},
+ min:{n:'Возражение на иск',d:'Получите не меньше половины очков вопроса.'},
+ claim:{n:'Самостоятельные требования',d:'+10 себе, −5 каждому сопернику.'},
+ call:{n:'Звонок Игорю',d:'Не знаете ответ — за вас отвечает другая команда. Ответит верно — очки ваши, нет — вам −4.',help:1},
+ time:{n:'Отложить заседание',d:'+30 секунд на вопрос.'},
+ steal:{n:'Взыскание долга',d:'При верном ответе +10 себе и −10 самому сильному сопернику.'},
+ peace:{n:'Мировое соглашение',d:'+15 вам и по +5 соперникам.'},
+ safe:{n:'Неприкосновенность',d:'За этот вопрос не уйдёте в минус и получите +5.'},
+ gift:{n:'Госпошлина возвращена',d:'+15 очков сразу.',now:1},
+ out:{n:'Отвод участника',d:'На следующем вопросе один человек из команды не отвечает.',bad:1},
+ solo:{n:'Один представитель',d:'На следующем вопросе отвечает только один человек.',bad:1},
+ mute:{n:'Тишина в зале',d:'Следующий вопрос без обсуждения в команде.',bad:1},
+ risk:{n:'Предупреждение суда',d:'Ошибётесь на следующем вопросе — −10.',bad:1},
+ half:{n:'Пропуск срока',d:'Очки за следующий вопрос делятся пополам.',bad:1},
+ fine:{n:'Судебный штраф',d:'−10 очков сразу.',bad:1,now:1},
+ none:{n:'Пустая карточка',d:'Ничего не происходит.',now:1,empty:1},
+ costs:{n:'Судебные расходы',d:'По +5 каждому сопернику сразу.',bad:1,now:1}
+};
+// [тема курса, тип m|o, вопрос, варианты, ответ (зашифрован в ENC), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
 const Q=[
-[1,'m',"Предмет гражданского процессуального права — это…",["гражданское судопроизводство и связанная с ним деятельность по защите права", "любые споры между гражданами", "только деятельность судьи"],0,10,0],
-[4,'m',"Правосудие по гражданским делам осуществляет только…",["суд общей юрисдикции", "любой государственный орган", "нотариус"],0,20,0],
-[2,'m',"Что бывает при нарушении принципа-директивы?",["научная дискуссия", "безусловная отмена решения вышестоящим судом", "ничего, это рекомендация"],1,30,0],
-[6,'m',"Выбор между судом, нотариатом, КТС и третейским судом — это вопрос…",["подсудности", "подведомственности", "подследственности"],1,40,0],
-[6,'o',"Одним предложением: чем подведомственность отличается от подсудности?",null,"Подведомственность — какой орган (суд или внесудебный) рассматривает спор; подсудность — какой конкретно суд внутри судебной системы.",50,0],
-[10,'m',"Наличие представителя у стороны…",["лишает права участвовать лично", "не лишает права участвовать лично", "допустимо только с разрешения суда"],1,10,1],
-[11,'m',"Характер деятельности прокурора в гражданском процессе…",["правоприменительный", "надзорный", "арбитражный"],1,20,1],
-[7,'m',"Гражданская процессуальная дееспособность — это способность…",["иметь процессуальные права", "своими действиями осуществлять права и исполнять обязанности в суде", "подавать только встречные иски"],1,30,1],
-[12,'m',"Суд не известил прокурора, участие которого обязательно. Последствие?",["никаких", "основание к отмене решения", "штраф для судьи"],1,40,1],
-[8,'m',"Истец и ответчик совпали в одном лице уже в ходе процесса. Что делает суд?",["возвращает заявление без рассмотрения", "прекращает производство по делу", "приостанавливает дело"],1,50,1],
-[9,'m',"Средства защиты ответчика от иска…",["отзыв и встречный иск", "только апелляция", "только мировое соглашение"],0,10,2],
-[9,'m',"Процессуальное соучастие — это несколько истцов или ответчиков, интересы которых…",["противоречат друг другу", "не противоречат друг другу", "совпадают с интересами суда"],1,20,2],
-[18,'m',"Предмет иска — это…",["фактические обстоятельства дела", "конкретное материально-правовое требование истца к ответчику", "размер госпошлины"],1,30,2],
-[18,'o',"Из каких двух требований состоит иск?",null,"Требование истца к ответчику (выполнить обязанность) и требование истца к суду (защитить право решением).",40,2],
-[9,'o',"Что хочет истец в материальном и в процессуальном смысле (пример — взыскание долга)?",null,"Материальный интерес — получить деньги; процессуальный — решение суда об удовлетворении иска.",50,2],
-[16,'m',"Какая сила у доказательств в суде?",["заранее установленная", "ни одно не имеет заранее установленной силы", "её определяют стороны"],1,10,3],
-[14,'m',"Хранитель арестованного или спорного имущества…",["участник процесса", "не является участником процесса", "лицо, участвующее в деле"],1,20,3],
-[15,'m',"Суд связан юридическими фактами, на которые указали стороны?",["да, полностью", "нет, не связан", "только в делах с прокурором"],1,30,3],
-[13,'m',"Кто не может быть свидетелем?",["священнослужитель — о том, что узнал на исповеди", "сосед стороны", "бывший коллега стороны"],0,40,3],
-[13,'o',"Назовите трёх лиц, которые не могут быть свидетелями по своей роли.",null,"Например: священнослужитель (об исповеди), судья (о совещательной комнате), представитель, медиатор, примиритель (о том, что узнали при исполнении обязанностей).",50,3],
-[5,'m',"Кассационный суд проверяет…",["решения, не вступившие в силу", "вступившие в силу акты первой и апелляционной инстанций", "только решения Верховного Суда"],1,10,4],
-[21,'m',"Краткий протокол судебного заседания составляют, если…",["ведётся звуко- и видеозапись заседания", "судья отсутствует", "дело простое"],0,20,4],
-[20,'m',"Что грозит стороне, которая без причины отказалась от переговоров?",["ничего", "судебные расходы, даже если она выиграла", "отмена иска"],1,30,4],
-[22,'o',"Что такое протокол судебного заседания?",null,"Судебный документ, в котором фиксируются факт производства по делу, содержание и результаты процессуальных действий.",40,4],
-[20,'o',"Назовите способы примирения и урегулирования спора, которые рассматривает тема 20.",null,"Мировое соглашение, переговоры сторон при содействии адвокатов, медиация.",50,4],
-[7,'o',"Назовите двух субъектов процесса, которые не являются его участниками.",null,"Например: секретарь судебного заседания, судебный исполнитель, суд (помощник судьи).",100,5]
+[1,"m","Предмет гражданского процессуального права — это…",["гражданское судопроизводство и связанная с ним деятельность по защите права","любые споры между гражданами","только деятельность судьи"],null,10,0],
+[4,"m","Правосудие по гражданским делам осуществляет только…",["суд общей юрисдикции","любой государственный орган","нотариус"],null,20,0],
+[2,"m","Что бывает при нарушении принципа-директивы?",["научная дискуссия","безусловная отмена решения вышестоящим судом","ничего, это рекомендация"],null,30,0],
+[6,"m","Выбор между судом, нотариатом, КТС и третейским судом — это вопрос…",["подсудности","подведомственности","подследственности"],null,40,0],
+[6,"o","Одним предложением: чем подведомственность отличается от подсудности?",null,null,50,0],
+[10,"m","Наличие представителя у стороны…",["лишает права участвовать лично","не лишает права участвовать лично","допустимо только с разрешения суда"],null,10,1],
+[11,"m","Характер деятельности прокурора в гражданском процессе…",["правоприменительный","надзорный","арбитражный"],null,20,1],
+[7,"m","Гражданская процессуальная дееспособность — это способность…",["иметь процессуальные права","своими действиями осуществлять права и исполнять обязанности в суде","подавать только встречные иски"],null,30,1],
+[12,"m","Суд не известил прокурора, участие которого обязательно. Последствие?",["никаких","основание к отмене решения","штраф для судьи"],null,40,1],
+[8,"m","Истец и ответчик совпали в одном лице уже в ходе процесса. Что делает суд?",["возвращает заявление без рассмотрения","прекращает производство по делу","приостанавливает дело"],null,50,1],
+[9,"m","Средства защиты ответчика от иска…",["отзыв и встречный иск","только апелляция","только мировое соглашение"],null,10,2],
+[9,"m","Процессуальное соучастие — это несколько истцов или ответчиков, интересы которых…",["противоречат друг другу","не противоречат друг другу","совпадают с интересами суда"],null,20,2],
+[18,"m","Предмет иска — это…",["фактические обстоятельства дела","конкретное материально-правовое требование истца к ответчику","размер госпошлины"],null,30,2],
+[18,"o","Из каких двух требований состоит иск?",null,null,40,2],
+[9,"o","Что хочет истец в материальном и в процессуальном смысле (пример — взыскание долга)?",null,null,50,2],
+[16,"m","Какая сила у доказательств в суде?",["заранее установленная","ни одно не имеет заранее установленной силы","её определяют стороны"],null,10,3],
+[14,"m","Хранитель арестованного или спорного имущества…",["участник процесса","не является участником процесса","лицо, участвующее в деле"],null,20,3],
+[15,"m","Суд связан юридическими фактами, на которые указали стороны?",["да, полностью","нет, не связан","только в делах с прокурором"],null,30,3],
+[13,"m","Кто не может быть свидетелем?",["священнослужитель — о том, что узнал на исповеди","сосед стороны","бывший коллега стороны"],null,40,3],
+[13,"o","Назовите трёх лиц, которые не могут быть свидетелями по своей роли.",null,null,50,3],
+[5,"m","Кассационный суд проверяет…",["решения, не вступившие в силу","вступившие в силу акты первой и апелляционной инстанций","только решения Верховного Суда"],null,10,4],
+[21,"m","Краткий протокол судебного заседания составляют, если…",["ведётся звуко- и видеозапись заседания","судья отсутствует","дело простое"],null,20,4],
+[20,"m","Что грозит стороне, которая без причины отказалась от переговоров?",["ничего","судебные расходы, даже если она выиграла","отмена иска"],null,30,4],
+[22,"o","Что такое протокол судебного заседания?",null,null,40,4],
+[20,"o","Назовите способы примирения и урегулирования спора, которые рассматривает тема 20.",null,null,50,4],
+[7,"o","Назовите двух субъектов процесса, которые не являются его участниками.",null,null,100,5]
 ];
+const ENC={s:'4tVxlsyWT5Qe9MztjelwNw==',i:'FwMcbzWmqRNjLLyH',d:'7BfiOvsYIc9RX6yWDIScQH7OJ7K38/WWQDhGFf2FCbsRjFD4RDETUpWdQe/ES0YQgnwFf76NvH+e8Hpq3EZJNn8mDprwWI0XQe+AmYDNR3K1IKdZbzivHMLWPzEfHlEF2NeAJzNLy02STvdml+b1TVq80famk2kSLGTGAHMK4ccRhupQnBsCDzJjFRvRWqi5zITJolp0dY8q+fp3Sk1GlTOwT+2ilT7b/lSh34q54Z0HKACCnfxaWAYAAsuXKu1B8OBe1htsbklgDB2XSfgOGoq3C+FA4XCDV27ncHR3cUw/MlYufmwxrsO5B8tLmWCg77zQ7RSE/CMkrotPdMXn2Xvg9nhEANcvvgPaJkj5CZQzyWSjZCNZfNkzB73bFAJql5Dak/qcoy9Ft/ss7RYufzZeD2qn6wg73kO3qp/nx3QXf8W6izYAHKMMgLTjiuqKODCIllYWQkA9UOJb5lvnEHtC/uBbhKmUxas5If+9ZQTZhsJa4FbCy4sb++Y2kmH54OwomJKEyRGu0eIsBoN+1DP6QafJX+Br7bZ768MCSY3eBZkJOgAm2mRQVJzrB454nSXuaeo8GVhQbO8GokLcAo3PInmZa38ZQHqGYy+pqtCCDO3CApuw5CSJ5uBiB24CNxvBQ0tmTscN9Ry6wBYLFHppSnlE4PmfV/KpAVR/VrGWMeDmbKSWzKbOxhYiIoZebtuvCU+g9liYz8KOVrVUfp2m/hcpbrpwxso7+xk79JoGjO1dGT+8uOX0IKEzgW6J1PClXS6Of8YcxZNk2vibzBoAzduy5ZMasz2cAHzrQp7Kx3+cc68gUXe75GWppwajkxBViKlI6bc3a200XwL52oeuarGkvlIUgXbxgx1oFClCzUWQslIrUd6ZAe6wEoRqkhjWUNh73PYI0pdVQtaTh6V2fFBIhmSShu1bbt5y8R7NYGApsitt2qxqVdYCu9sPkSev/NC3cKzYGHhImClLJMYp9NRbFZrOMCWy1ReEkl7vrRwQixbhgdeJhwAPBUheyvp8hqkpdU0CMtE+N9Nan0+7uRHEJhChH9AO1VaBBdpPASNdEvN8VACod6z/T58gb2lO8pNQgABd2ZkvEHVMAtWtqQ0f4194WTvZdvKwLf9F89K+p8rpX70XiCP1lU11uGDsAOe3oMx1OouS9Yjay/iPvyMO5mfkA5n+wvoaKDkXS84IiUfHb8cU8oMgKUMwWGhLCYvr57ikVIrHV0bztN33KvDWdzges2JZrriY4MrljFEaPX2M/ZwsREMXkYYSvolsLP0bmDQEpn0f1uMnSDVuBrU7NmC4vqjDJLVrNVHE+x6hDMjNE5qmHpnOoRYA0oi//C8OXuyVMffPCfZKJqBxivxphXgsGIZtg9Q7HVXF+u2+gVgfBchmS+cmLmyntV3yI2TWmLhUgqdnvNKG+4dTvxpahjfKqrauE7Lgsgmh+MFENA25yaGMUmjb5r2dUvUblmaMPTIPkpGk4KeNJdcgicxNW92YRN2Z/j0xgecqh2kWWzetv0ssCVlSStrKxbCQBQp/CjPOZwciygm1dUv4mcHOvKasWpB3GsLR0ZN1ykcrMfOUYEtda5fhcmGCngMJGN1ShRcGrHdfx/3HRtxYyvpROaajnZiIIX9FUPiGObl+LuY8Tnm7L0BTiKAhAHoME6d28d3frtFAsDx0ib8KD/aQ4S0vu2MbdccqIMJAE37ZCsUg9kULFNZ8nRUVopSytWqwXVNahwR1UPKeYjwqcEIMD8mEQHRQpSPR0jpkX+JnzbTg5vTLVrqR4r/2iAdRZO0BQPPCQY2xWkpk9Rj3FhD/+3QckmvDAo8/3kLq2EWkFrUc2FV1m4sDzHFRQroppcgX70tC5EKyPzvJQcSJiYmdmF6Fc79Isce0qE5fimTH9oUBfm7SluhJbVvMrztPWObjrHNBDeAA/sH667AaPNqUOxAGrnWwL1AtZRB1l60nwEgqvl94GcNR7uMs4g=='};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=new URLSearchParams(location.search);
 let code=P.get('r');
-const isHost=!code;
-let S={phase:'idle',g:1,qi:-1,end:0,scores:[0,0,0],used:[],ok:[],gain:[0,0,0],cnt:[0,0,0],arm:[0,0,0],pu:[0,0,0],note:['','','']};
+let isHost=!code,isScreen=false;
+const WORD='гражданский процесс',SCREEN_ID='kviz-screen-grazhdanskiy-process';
+let screens=[],lastMsg=0,scrPeer=null;
+const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
+const DEMO=P.has('demo');
+let S={phase:'idle',g:1,qi:-1,end:0,scores:[0,0,0],used:[],ok:[],gain:[0,0,0],cnt:[0,0,0],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']};
+let authed=false,showAns=false,sheet=false,loginErr='',offPick=[null,null,null];
 let me=null,players=[],PM={},conns={},draft='',nameDraft='',judge={},resetArm=false,ready=false,status='Подключение…',peer=null,hostConn=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);ls.set('kviz-uid',uid)}
@@ -112,6 +175,31 @@ if(isHost){
   if(sv&&sv.code){code=sv.code;S=Object.assign(S,sv.S);PM=sv.PM||{}}else code=rid();
   players=Object.values(PM);
 }
+/* ---------- вход ведущего ---------- */
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function unlock(login,pass){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(login+'\n'+pass),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},k,b64(ENC.d))));
+}
+function openHost(A){
+  A.forEach((v,i)=>{Q[i][4]=v});authed=true;
+  try{sessionStorage.setItem('kviz-a',JSON.stringify(A))}catch(e){}
+  render();goOnline();keepAwake();
+}
+function loginView(a){
+  if($('lg'))return;
+  a.innerHTML='<form class="card" id="wf"><h2>Компьютер: только показ игры</h2><p><input type="text" id="wd" placeholder="Кодовое слово" aria-label="Кодовое слово" autocomplete="off"></p><p class="bad" id="we"></p><button class="btn">Открыть экран</button></form><form class="card" id="lf"><h2>Телефон ведущего: управление</h2><p><input type="text" id="lg" placeholder="Логин" aria-label="Логин" autocomplete="username"></p><p><input type="password" id="pw" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password"></p><p class="bad" id="le"></p><button class="btn">Войти</button><p class="mut">Игрокам вход не нужен: они открывают ссылку или QR от ведущего.</p><p><a class="btn alt" href="?demo" style="display:inline-block;text-decoration:none">Демо для старосты (один раз)</a></p></form>';
+  $('wf').onsubmit=e=>{e.preventDefault();if(!isWord($('wd').value)){$('we').textContent='Неверное кодовое слово';return}openScreen()};
+  $('lf').onsubmit=async e=>{e.preventDefault();$('le').textContent='Проверяем…';
+    let A;try{A=await unlock($('lg').value.trim(),$('pw').value)}catch(x){$('le').textContent=window.crypto&&crypto.subtle?'Неверный логин или пароль':'Этот браузер не даёт проверить пароль. Откройте страницу по https.';return}
+    openHost(A)};
+}
+const ansText=i=>Q[i][1]==='m'?L[Q[i][4]]+'. '+Q[i][3][Q[i][4]]:Q[i][4];
+function sheetHtml(){
+  return '<div class="card"><h2>Все ответы</h2>'+Q.map((q,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><b>${esc(q[2])}</b><div class="good">${esc(ansText(i))}</div></div>`).join('')+'</div>';
+}
+
 function persist(){if(isHost)ls.set('kviz-host3',JSON.stringify({code,S,PM}))}
 
 setInterval(()=>{const e=$('tm');if(e){const r=Math.max(0,Math.ceil((S.end-Date.now())/1000));e.textContent=r}},500);
@@ -119,13 +207,67 @@ setInterval(()=>{const e=$('tm');if(e){const r=Math.max(0,Math.ceil((S.end-Date.
 /* ---------- сеть: преподаватель ---------- */
 function sendTo(id){const c=conns[id];if(c&&c.open)c.send({t:'st',S,rem:Math.max(0,S.end-Date.now()),me:PM[id]||null})}
 function pushAll(){Object.keys(conns).forEach(sendTo)}
+/* ---------- экран на компьютере: получает только то, что можно показать всем (без ответов) ---------- */
+function sendScreens(){
+  if(!isHost||!authed)return;
+  screens=screens.filter(c=>c.open);
+  if(!screens.length)return;
+  const m={t:'scr',S,rem:Math.max(0,S.end-Date.now()),code,teams:players.map(p=>p.team),got:players.filter(p=>p.ans&&p.ans[key()]).length};
+  screens.forEach(c=>c.send(m));
+}
+setInterval(sendScreens,3000);
+function startScreenHost(){
+  scrPeer=new Peer(SCREEN_ID);
+  scrPeer.on('connection',c=>{c.on('open',()=>{screens.push(c);sendScreens()})});
+  scrPeer.on('disconnected',()=>{try{scrPeer.reconnect()}catch(e){}});
+  scrPeer.on('error',e=>{
+    if(!['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type))return;
+    const old=scrPeer;setTimeout(()=>{if(scrPeer!==old||old.open)return;try{old.destroy()}catch(x){}startScreenHost()},4000);
+  });
+}
+let SC={code:'',got:0};
+function openScreen(){
+  isHost=false;isScreen=true;ready=false;status='Подключение… Войдите как ведущий на телефоне.';
+  try{sessionStorage.setItem('kviz-screen','1')}catch(e){}
+  $('app').parentNode.classList.add('view');
+  render();
+  withPeer(startScreen);
+}
+function startScreen(){
+  try{if(peer)peer.destroy()}catch(e){}
+  const p=peer=new Peer();let timer=null,conn=null;
+  const again=()=>{if(peer!==p||timer)return;timer=setTimeout(()=>{if(peer===p)startScreen()},3000)};
+  lastMsg=Date.now();
+  const watch=setInterval(()=>{if(peer!==p){clearInterval(watch);return}if(Date.now()-lastMsg>10000){status='Нет связи с телефоном ведущего. Пробуем снова…';render();clearInterval(watch);again()}},2000);
+  p.on('open',()=>{
+    conn=p.connect(SCREEN_ID,{reliable:true});
+    conn.on('data',m=>{
+      if(!m||m.t!=='scr')return;
+      lastMsg=Date.now();
+      const sig=JSON.stringify([m.S,m.code,m.teams,m.got]),same=sig===SC.sig&&status==='ok';
+      S=Object.assign({},S,m.S,{end:Date.now()+m.rem});SC={code:m.code,got:m.got,sig};
+      players=m.teams.map(team=>({team}));status='ok';ready=true;
+      if(!same)render();
+    });
+    conn.on('close',()=>{status='Связь с ведущим потеряна. Переподключаемся…';render();again()});
+  });
+  p.on('error',e=>{status=e.type==='peer-unavailable'?'Ждём ведущего: войдите на телефоне.':'Нет связи: '+e.type+'. Пробуем снова…';render();again()});
+}
+/* телефон ведущего не должен засыпать: игра живёт на нём */
+async function keepAwake(){try{if(isHost&&authed&&navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!isHost||!authed)return;
+  keepAwake();
+  [peer,scrPeer].forEach(p=>{try{if(p&&p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}});
+});
 function startHost(tries){
   peer=new Peer('kviz-'+code);
   peer.on('open',()=>{status='ok';ready=true;persist();render()});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{
     if(e.type==='unavailable-id'&&tries<10){try{peer.destroy()}catch(x){}setTimeout(()=>startHost(tries+1),2500);return}
-    status='Ошибка сети: '+e.type;ready=true;render();
+    status='Ошибка сети: '+e.type+'. Пробуем снова…';ready=true;render();
+    if(['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e.type)){const old=peer;setTimeout(()=>{if(peer!==old||old.open)return;try{old.destroy()}catch(x){}startHost(0)},5000)}
   });
   peer.on('connection',c=>{
     c.on('data',m=>onHostMsg(c,m));
@@ -142,8 +284,10 @@ function onHostMsg(c,m){
     conns[id]=c;
     PM[id]={id,name:nm,team:tm,ans:(PM[id]&&PM[id].ans)||{}};
     players=Object.values(PM);persist();sendTo(id);render();
+  }else if(m.t==='card'){
+    if(PM[id])takeCard(PM[id].team,+m.k);
   }else if(m.t==='ans'){
-    if(!PM[id]||S.phase!=='q'||Date.now()>S.end+1500||m.k!==key())return;
+    if(!PM[id]||S.out.includes(id)||S.phase!=='q'||Date.now()>S.end+1500||m.k!==key())return;
     const v=m.v||{};
     PM[id].ans[m.k]=typeof v.c==='number'?{c:v.c}:{t:String(v.t||'').slice(0,500)};
     persist();render();
@@ -177,21 +321,174 @@ function withPeer(cb){
   s.onerror=()=>{status='Не загрузилась библиотека PeerJS. Проверьте интернет или откройте страницу не внутри Claude, а по адресу github.io.';ready=true;render()};
   document.head.appendChild(s);
 }
-if(isHost){ready=true;render()}
-withPeer(()=>{
-  if(isHost)startHost(0);else startPlayer();
-  setTimeout(()=>{if(status!=='ok'&&/Подключение/.test(status)){status='Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. Попробуйте другой Wi-Fi или мобильный интернет.';ready=true;render()}},12000);
-});
+let netOn=false;
+function goOnline(){
+  if(netOn)return;netOn=true;
+  withPeer(()=>{
+    if(isHost){startHost(0);startScreenHost()}else startPlayer();
+    setTimeout(()=>{if(status!=='ok'&&/Подключение/.test(status)){status='Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. '+(isHost?'Можно играть в режиме без подключения.':'Попробуйте другой Wi-Fi или мобильный интернет.');ready=true;render()}},12000);
+  });
+}
+if(DEMO)setTimeout(render);
+else if(isHost&&(()=>{try{return sessionStorage.getItem('kviz-screen')==='1'}catch(e){return false}})())setTimeout(openScreen);
+else if(isHost){
+  ready=true;
+  let A=null;try{A=JSON.parse(sessionStorage.getItem('kviz-a')||'null')}catch(e){}
+  setTimeout(()=>{A&&A.length===Q.length?openHost(A):render()});
+}else setTimeout(goOnline);
 
-function render(){
+/* ---------- демо: один раз, без сети и пароля ---------- */
+const DQ=[['Кто рассматривает гражданские дела в этом демо-вопросе?',['суд','почта','библиотека'],0],['Сколько команд в квизе?',['две','три','пять'],1],['Кто начисляет очки за открытые ответы?',['игроки','никто','ведущий'],2]];
+let D={step:-1,name:'',team:0,offer:null,card:null,arm:false,pick:null,score:0};
+function demo(a){
+  const t=TM[D.team];
+  if(D.step<0){
+    if(ls.get('kviz-demo-done')){a.innerHTML='<div class="card"><h2>Демо уже пройдено</h2><p class="mut">На этом телефоне оно доступно один раз.</p></div>';return}
+    a.innerHTML=`<div class="card"><h2>Демо для проверки</h2><p class="mut">3 пробных вопроса, не из квиза. Пройти можно один раз.</p><input type="text" id="dn" placeholder="Ваше имя" maxlength="40" value="${esc(D.name)}"><p><select id="dt">${TM.map((x,i)=>`<option value="${i}" ${D.team===i?'selected':''}>${x.n}</option>`).join('')}</select></p><button class="btn" id="go">Начать</button></div>`;
+    $('dn').oninput=e=>{D.name=e.target.value};$('dt').onchange=e=>{D.team=+e.target.value};
+    $('go').onclick=()=>{if(!D.name.trim()){$('dn').focus();return}ls.set('kviz-demo-done','1');D.step=0;render()};return;
+  }
+  if(D.step>=DQ.length){a.innerHTML=`<div class="card"><h2>Демо пройдено</h2><p>${esc(D.name)}, ваш счёт: <b>${D.score}</b></p><p class="mut">Это проверка экрана на телефоне. Связь с ведущим демо не проверяет.</p></div>`;return}
+  if(D.offer){a.innerHTML=`<div class="card"><h2>Выпали карточки!</h2><p>В этих трёх карточках:</p>${preview(D.offer)}<p>Теперь они перемешаны. Выберите одну вслепую.</p><div class="bar">${D.offer.map((_,k)=>`<button class="btn alt" data-dc="${k}" style="font-size:24px">🂠 ${k+1}</button>`).join('')}</div></div>`;
+    a.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{const id=D.offer[+b.dataset.dc];D.card=id;D.offer=null;if(id==='gift')D.score+=15;if(id==='fine')D.score=Math.max(0,D.score-10);render()});return}
+  const q=DQ[D.step],done=D.pick!==null&&D.done,c=D.card&&CARDS[D.card];
+  a.innerHTML=`<div class="card" style="--c:${t.c}"><div class="mut">Демо · вопрос ${D.step+1} из ${DQ.length} · ${t.n} · счёт ${D.score}</div><h2>${q[0]}</h2>${q[1].map((o,k)=>`<button class="opt ${done&&k===q[2]?'right':D.pick===k?'on':''}" data-d="${k}"><b>${L[k]}.</b> ${o}</button>`).join('')}${done?`<p class="verdict ${D.pick===q[2]?'good':'bad'}">${D.pick===q[2]?'Верно!':'Не совсем'} ${D.gain>=0?'+':''}${D.gain}</p><button class="btn" id="dx">Дальше</button>`:`<div class="bar"><button class="btn" id="ds" ${D.pick===null?'disabled':''}>Ответить</button></div>`}</div>${c?`<div class="card"><b class="${c.bad?'bad':'good'}">${c.n}</b><p>${c.d}</p><p class="mut">В демо карточка только показывается, на счёт влияют лишь мгновенные.</p></div>`:''}`;
+  a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!D.done){D.pick=+b.dataset.d;render()}});
+    if($('ds'))$('ds').onclick=()=>{let g=D.pick===q[2]?10:0;D.gain=g;D.score+=g;D.done=true;render()};
+  if($('dx'))$('dx').onclick=()=>{if(D.step===0)D.offer=draw();D.step++;D.pick=null;D.done=false;render()};
+}
+
+
+/* ---------- карточки на весь экран ---------- */
+const IC={
+x2:'<text x="100" y="128" text-anchor="middle" font-size="96" font-weight="800" fill="#fff">×2</text><g fill="#fde047"><path d="M28 40l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/><path d="M168 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>',
+min:'<path d="M100 28L160 50V104C160 145 130 170 100 182 70 170 40 145 40 104V50Z" fill="#fff" stroke="#fde047" stroke-width="6"/><text x="100" y="125" text-anchor="middle" font-size="70" font-weight="800" fill="#0f766e">½</text>',
+claim:'<polygon points="100,22 120,74 176,78 133,113 148,168 100,138 52,168 67,113 24,78 80,74" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="100" y="118" text-anchor="middle" font-size="40" font-weight="800" fill="#14532d">+10</text>',
+call:'<rect x="62" y="26" width="76" height="148" rx="16" fill="#fff"/><rect x="70" y="44" width="60" height="100" rx="6" fill="#0f766e"/><text x="100" y="116" text-anchor="middle" font-size="64" font-weight="800" fill="#fff">?</text><circle cx="100" cy="158" r="6" fill="#94a3b8"/><path d="M148 60q18 20 0 40M160 48q28 32 0 64" stroke="#fde047" stroke-width="6" fill="none" stroke-linecap="round"/>',
+time:'<path d="M58 30H142M58 170H142" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M66 30C66 85 100 90 100 100 100 110 66 115 66 170M134 30C134 85 100 90 100 100 100 110 134 115 134 170" stroke="#fff" stroke-width="8" fill="none"/><polygon points="76,160 124,160 100,128" fill="#fde047"/><text x="164" y="108" font-size="22" font-weight="800" fill="#fde047" text-anchor="middle">+30с</text>',
+steal:'<circle cx="68" cy="116" r="42" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="68" y="132" text-anchor="middle" font-size="46" font-weight="800" fill="#14532d">₽</text><path d="M178 56H128M144 36L120 56 144 76" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+peace:'<rect x="48" y="26" width="96" height="128" rx="8" fill="#fff"/><path d="M64 54H128M64 76H128M64 98H110" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="124" cy="138" r="26" fill="#fde047" stroke="#fff" stroke-width="4"/><path d="M112 138l9 10 16-20" stroke="#14532d" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 150l-14 40M148 190l10-22" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>',
+safe:'<rect x="52" y="90" width="96" height="82" rx="12" fill="#fff"/><path d="M70 90V68a30 30 0 0 1 60 0V90" stroke="#fff" stroke-width="12" fill="none"/><circle cx="100" cy="122" r="11" fill="#0f766e"/><rect x="95" y="126" width="10" height="26" rx="4" fill="#0f766e"/><text x="168" y="40" font-size="28" font-weight="800" fill="#fde047" text-anchor="middle">+5</text>',
+gift:'<rect x="26" y="52" width="148" height="86" rx="10" fill="#fff"/><circle cx="100" cy="95" r="32" fill="#fde047"/><text x="100" y="106" text-anchor="middle" font-size="30" font-weight="800" fill="#14532d">+15</text><path d="M60 166C80 190 120 190 140 166M128 160l14 6-4 14" stroke="#fde047" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+out:'<circle cx="100" cy="66" r="28" fill="#fff"/><path d="M50 172C50 118 150 118 150 172Z" fill="#fff"/><path d="M42 34L158 166M158 34L42 166" stroke="#fde047" stroke-width="14" stroke-linecap="round"/>',
+solo:'<circle cx="100" cy="66" r="28" fill="#fff"/><path d="M50 172C50 118 150 118 150 172Z" fill="#fff"/><circle cx="152" cy="52" r="26" fill="#fde047"/><text x="152" y="63" text-anchor="middle" font-size="34" font-weight="800" fill="#7f1d1d">1</text>',
+mute:'<rect x="34" y="40" width="132" height="86" rx="20" fill="#fff"/><polygon points="68,124 68,162 104,124" fill="#fff"/><path d="M62 83H138" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><path d="M30 28L170 168" stroke="#fde047" stroke-width="13" stroke-linecap="round"/>',
+risk:'<polygon points="100,26 176,162 24,162" fill="#fde047" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="100" y="146" text-anchor="middle" font-size="96" font-weight="800" fill="#7f1d1d">!</text>',
+half:'<rect x="38" y="40" width="124" height="124" rx="12" fill="#fff"/><rect x="38" y="40" width="124" height="34" rx="12" fill="#fde047"/><path d="M68 28v22M132 28v22" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="100" y="146" text-anchor="middle" font-size="76" font-weight="800" fill="#7f1d1d">½</text>',
+fine:'<g transform="rotate(-35 100 80)"><rect x="52" y="30" width="96" height="40" rx="9" fill="#fff"/><rect x="94" y="66" width="13" height="74" rx="5" fill="#fde047"/></g><rect x="52" y="150" width="96" height="14" rx="5" fill="#fff"/><text x="168" y="62" font-size="32" font-weight="800" fill="#fde047" text-anchor="middle">−10</text>',
+none:'<rect x="44" y="44" width="112" height="112" rx="14" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="14 12" opacity=".85"/><text x="100" y="126" text-anchor="middle" font-size="84" font-weight="800" fill="#fff" opacity=".85">0</text>',
+costs:'<ellipse cx="100" cy="150" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><ellipse cx="100" cy="128" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><ellipse cx="100" cy="106" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><text x="100" y="70" text-anchor="middle" font-size="46" font-weight="800" fill="#fff">+5</text>'
+};
+function art(id){
+  const bad=CARDS[id].bad,em=CARDS[id].empty,a=bad?'#7f1d1d':em?'#334155':'#0f766e',b=bad?'#e4572e':em?'#64748b':'#22c55e';
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(CARDS[id].n)}"><defs><linearGradient id="ag${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="200" rx="14" fill="url(#ag${id})"/>${IC[id]||''}</svg>`;
+}
+const BACK='<svg viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs><rect width="200" height="300" rx="16" fill="url(#bk)"/><rect x="10" y="10" width="180" height="280" rx="11" fill="none" stroke="#fde68a" stroke-width="3"/><rect x="18" y="18" width="164" height="264" rx="8" fill="none" stroke="#fde68a" stroke-width="1" stroke-dasharray="3 5"/><g stroke="#fde68a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M100 62V196M70 196H130M100 62m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M46 86H154"/><path d="M46 86L26 136M46 86L66 136M26 136Q46 160 66 136M154 86L134 136M154 86L174 136M134 136Q154 160 174 136"/></g><g fill="#fde68a" opacity=".85"><path d="M100 226l5 11 11 2-8 8 2 12-10-6-10 6 2-12-8-8 11-2z" transform="translate(0 -6)"/></g></svg>';
+function frontCard(id){
+  const c=CARDS[id],k=c.bad?'#c0392b':c.empty?'#64748b':'#15803d';
+  return `<div class="cf" style="--k:${k}"><div class="ct">${c.bad?'⚠ ШТРАФ':c.empty?'○ ПУСТО':'★ БОНУС'}</div><div class="ca">${art(id)}</div><div class="cn">${esc(c.n)}</div><div class="cd">${esc(c.d)}</div></div>`;
+}
+let seenRv,dismissedRv=0,hideOff='',ovSig='',stKey='',stage='show',stTimers=[];
+function goStage(k,st){
+  if(stKey!==k)return;
+  stTimers.forEach(clearTimeout);stage=st;ovSig='';
+  if(st==='shuf')stTimers=[setTimeout(()=>goStage(k,'pick'),2700)];
+  render();
+}
+function ovModel(){
+  if(S.rv&&S.rv.s!==dismissedRv)return{kind:'rv',t:S.rv.t,id:S.rv.id,s:S.rv.s};
+  if(S.phase!=='idle'&&S.phase!=='rev')return null;
+  let t,act=false;
+  if(isScreen)t=[0,1,2].find(i=>S.offer&&S.offer[i]);
+  else if(isHost){if(S.off){t=[0,1,2].find(i=>S.offer[i]);act=true}}
+  else if(me&&S.offer&&S.offer[me.team]){t=me.team;act=true}
+  if(t===undefined)return null;
+  if(act&&hideOff===t+S.offer[t].join())return null;
+  return{kind:'offer',t,act,o:S.offer[t]};
+}
+function renderOv(){
+  const ov=$('ov');if(!ov||DEMO)return;
+  if(!(ready||isHost)||(isHost&&!authed)){ov.hidden=true;return}
+  if(seenRv===undefined){seenRv=S.rv?S.rv.s:0;dismissedRv=seenRv}
+  if(S.rv&&S.rv.s!==seenRv){const s=S.rv.s;seenRv=s;setTimeout(()=>{if(dismissedRv!==s){dismissedRv=s;render()}},9000)}
+  const m=ovModel();
+  if(m&&m.kind==='offer'){
+    const key=m.t+m.o.join();
+    if(stKey!==key){stKey=key;stage='show';stTimers.forEach(clearTimeout);stTimers=[setTimeout(()=>goStage(key,'shuf'),8000)]}
+  }else{stKey='';stTimers.forEach(clearTimeout);stTimers=[]}
+  const sig=JSON.stringify([m,m&&m.kind==='offer'?stage:0]);
+  if(sig===ovSig)return;
+  ovSig=sig;
+  if(!m){ov.hidden=true;ov.innerHTML='';return}
+  const t=TM[m.t];
+  ov.style.setProperty('--c',t.c);ov.hidden=false;
+  if(m.kind==='rv'){
+    ov.innerHTML=`<h2>Команда «${esc(t.n)}» вытянула карточку</h2>${frontCard(m.id)}<button class="ghost" id="ovx">Закрыть</button>`;
+    ov.onclick=()=>{dismissedRv=m.s;render()};
+    return;
+  }
+  ov.onclick=null;
+  const btns=m.act?`<div class="bar" style="justify-content:center;margin:0">${stage==='show'?'<button class="ghost" id="ovsk">Перемешать сейчас</button>':''}<button class="ghost" id="ovh">Свернуть</button></div>`:'';
+  if(stage==='show'){
+    const so=m.o.slice().sort((x,y)=>rank(x)-rank(y));
+    ov.innerHTML=`<h2>Команда «${esc(t.n)}»: смотрим, что в карточках</h2>${boostNote(m.t)}<div class="deck">${so.map(frontCard).join('')}</div><div class="pv"><p class="mut">Запомните. Сейчас их перемешают.</p>${preview(m.o)}</div>${btns}`;
+  }else if(stage==='shuf'){
+    ov.innerHTML=`<h2>Перемешиваем…</h2><div class="deck shuf">${m.o.map(()=>`<div class="fc" style="cursor:default">${BACK}</div>`).join('')}</div><p class="mut" style="margin:0">Где какая карточка, теперь неизвестно.</p>`;
+  }else{
+    ov.innerHTML=`<h2>Команда «${esc(t.n)}»: выберите карточку</h2><div class="deck">${m.o.map((_,k)=>`<button class="fc" data-pick="${k}" ${m.act?'':'disabled'} aria-label="Карточка ${k+1}">${BACK}<span class="num">${k+1}</span></button>`).join('')}</div>${m.act?'<p class="mut" style="margin:0">Команда договаривается, кто нажимает: засчитается первое нажатие.</p>':`<p class="mut" style="margin:0">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну карточку на телефоне.'}</p>`}${btns}`;
+  }
+  ov.querySelectorAll('[data-pick]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const k=+b.dataset.pick;
+    ov.querySelectorAll('.fc').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')});
+    if(isHost)takeCard(m.t,k);else if(hostConn&&hostConn.open)hostConn.send({t:'card',uid,k});
+  });
+  const h=$('ovh');if(h)h.onclick=()=>{hideOff=m.t+m.o.join();render()};
+  const sk=$('ovsk');if(sk)sk.onclick=()=>goStage(m.t+m.o.join(),'shuf');
+}
+function render(){render0();try{renderOv()}catch(e){}}
+function render0(){
   const a=$('app');
+  if(DEMO){demo(a);return}
+  if(isScreen){screenView(a);return}
   if(!isHost&&!ready){a.innerHTML='<div class="card">'+esc(status)+'</div>';return}
+  if(isHost&&!authed){loginView(a);return}
   isHost?host(a):player(a);
-  if(status!=='ok'){a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>')}
+  sendScreens();
+  if(status!=='ok'&&!(isHost&&S.off)){a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>')}
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BEST=['x2','claim','steal','peace','gift'];
+const behind=(sc,i)=>sc[i]===Math.min(...sc)&&sc[i]<Math.max(...sc);
+function draw(boost){
+  const all=Object.keys(CARDS),good=shuffle(boost?BEST:all.filter(k=>!CARDS[k].bad&&!CARDS[k].empty)),bad=shuffle(all.filter(k=>CARDS[k].bad));
+  return shuffle([good[0],'none',bad[0]]);
+}
+/* что лежит в трёх карточках: сначала бонусы, потом неприятность, чтобы порядок не выдавал их места */
+const rank=id=>CARDS[id].bad?2:CARDS[id].empty?1:0;
+const preview=o=>o.slice().sort((x,y)=>rank(x)-rank(y)).map(id=>`<p style="margin:6px 0"><b class="${CARDS[id].bad?'bad':CARDS[id].empty?'mut':'good'}">${CARDS[id].bad?'⚠':CARDS[id].empty?'○':'★'} ${CARDS[id].n}.</b> ${CARDS[id].d}</p>`).join('');
+const put=(arr,i,v)=>arr.map((x,j)=>j===i?v:x);
+function takeCard(i,k){
+  const o=S.offer[i];if(!o||!o[k]||S.phase==='q'||S.phase==='judge')return;
+  const id=o[k],c=CARDS[id];let sc=S.scores.slice();
+  if(id==='gift')sc[i]+=15;
+  if(id==='fine')sc[i]=Math.max(0,sc[i]-10);
+  if(id==='costs')sc=sc.map((v,j)=>j===i?v:v+5);
+  saveS({scores:sc,offer:put(S.offer,i,null),card:put(S.card,i,c.now?null:id),last:put(S.last,i,(c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d),rv:{t:i,id,s:Date.now()}});
+}
+const boostNote=i=>S.boost&&S.boost[i]?'<p class="good"><b>Команда отстаёт: бонусы из самых сильных!</b></p>':'';
+function offerHtml(i){
+  return boostNote(i)+'<p class="mut">В этих трёх карточках:</p>'+preview(S.offer[i])+'<p class="mut">Теперь они перемешаны. Выберите одну вслепую:</p>'+`<div class="bar">${S.offer[i].map((_,k)=>`<button class="btn alt" data-take="${i}:${k}" style="border-color:${TM[i].c};min-width:80px;font-size:24px">🂠 ${k+1}</button>`).join('')}</div>`;
+}
+function cardLine(i){
+  if(S.neg[i]&&S.phase!=='idle')return '⚠ '+CARDS[S.neg[i]].n;
+  if(S.offer[i])return 'выпали карточки, выберите одну';
+  const id=S.card[i];if(!id)return 'карточки пока нет';
+  return (CARDS[id].bad?'⚠ ':'★ ')+CARDS[id].n+(S.arm[i]?' — АКТИВНА':'');
 }
 function scoreboard(){
   const n=[0,0,0];players.forEach(p=>n[p.team]++);
-  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${isHost?`<span class="mut">игроков: ${n[i]}</span>`:''}<div class="perk">★ ${PK[i].n}: <b>${S.pu[i]?'использована':S.arm[i]?'АКТИВНА':'доступна'}</b></div></div>`).join('')+'</div>';
+  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}<div class="perk"><b>${esc(cardLine(i))}</b></div></div>`).join('')+'</div>';
 }
 
 /* ---------- ТЕЛЕФОН ИГРОКА ---------- */
@@ -209,6 +506,7 @@ function player(a){
   const t=TM[me.team],q=Q[S.qi],my=me.ans&&me.ans[key()];
   let h=`<p><b style="color:${t.c}">${esc(me.name)}</b> · команда «${t.n}»</p>`+scoreboard();
   if(S.phase==='idle'||!q){h+='<div class="card"><h2>Ждём следующий вопрос</h2><p>'+(S.used.length<Q.length?chooser():'Игра окончена')+'</p><p class="mut">Смотрите на экран преподавателя.</p></div>'}
+  else if(S.phase==='q'&&S.out.includes(uid)){h+='<div class="card"><h2>Вы отстранены на этот вопрос</h2><p class="mut">Так сработала карточка вашей команды.</p></div>'}
   else if(S.phase==='q'){
     h+=`<div class="card" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span> с</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
@@ -217,9 +515,15 @@ function player(a){
   }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
   else{
     const ok=S.ok.includes(uid);
-    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p></div>`;
+    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(S.rk||'')}</p></div>`;
   }
+  const mt=me.team;
+  if(S.offer[mt]&&(S.phase==='idle'||S.phase==='rev'))h+='<div class="card"><p><b>Вашей команде выпали карточки!</b> Договоритесь, кто нажимает: засчитается первое нажатие.</p>'+offerHtml(mt)+'</div>';
+  else if(S.neg[mt]&&S.phase==='q')h+=`<div class="card"><b class="bad">${CARDS[S.neg[mt]].n}</b><p>${CARDS[S.neg[mt]].d} ${esc(S.who[mt])}</p></div>`;
+  else if(S.card[mt])h+=`<div class="card"><b>${CARDS[S.card[mt]].n}</b><p class="mut">${CARDS[S.card[mt]].d}${CARDS[S.card[mt]].bad?'':' Чтобы применить, скажите ведущему во время вопроса.'}</p></div>`;
+  else if(S.last[mt])h+=`<div class="card">${esc(S.last[mt])}</div>`;
   a.innerHTML=h;
+  a.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(hostConn&&hostConn.open)hostConn.send({t:'card',uid,k:+b.dataset.take.split(':')[1]})});
   a.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>send({c:+b.dataset.o}));
   if($('tx'))$('tx').oninput=e=>{draft=e.target.value};
   if($('sd'))$('sd').onclick=()=>{const v=$('tx').value.trim();if(v)send({t:v})};
@@ -231,16 +535,52 @@ function send(v){
 }
 
 /* ---------- ЭКРАН ПРЕПОДАВАТЕЛЯ ---------- */
-function start(i){saveS({phase:'q',qi:i,end:Date.now()+(Q[i][1]==='m'?45:90)*1000,ok:[],gain:[0,0,0],arm:[0,0,0],note:['','',''] });judge={}}
+function start(i){
+  offPick=[null,null,null];
+  const neg=[null,null,null],who=['','',''],card=S.card.slice();let out=[];
+  card.forEach((id,t)=>{
+    if(!id||!CARDS[id].bad)return;
+    neg[t]=id;card[t]=null;
+    const m=shuffle(players.filter(p=>p.team===t));
+    if(S.off||m.length<2)return;
+    if(id==='out'){out.push(m[0].id);who[t]='не отвечает: '+m[0].name}
+    if(id==='solo'){out=out.concat(m.slice(1).map(p=>p.id));who[t]='отвечает только: '+m[0].name}
+  });
+  saveS({phase:'q',qi:i,rk:'',end:Date.now()+(Q[i][1]==='m'?45:90)*1000,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
+}
+function useCard(i){
+  const id=S.card[i];if(S.phase!=='q'||!id||CARDS[id].bad)return;
+  if(id==='time'){saveS({end:Math.max(S.end,Date.now())+30000,card:put(S.card,i,null),last:put(S.last,i,'★ Отложить заседание: +30 секунд')});return}
+  const on=S.arm[i]?0:1;
+  saveS({arm:put(S.arm,i,on),help:put(S.help,i,on&&CARDS[id].help?(i+1)%3:null)});
+}
 function award(ok){
-  const n=[0,0,0],r=[0,0,0];players.forEach(p=>{n[p.team]++;if(ok.includes(p.id))r[p.team]++});
-  const pts=Q[S.qi][5],arm=S.arm||[0,0,0],note=['','',''];
+  const n=[0,0,0],r=[0,0,0],did=[0,0,0];
+  if(S.off)[0,1,2].forEach(i=>{n[i]=1;r[i]=ok.includes(i)?1:0;did[i]=offPick[i]===null?0:1});
+  else players.forEach(p=>{if(S.out.includes(p.id))return;n[p.team]++;if(ok.includes(p.id))r[p.team]++;if(p.ans&&p.ans[key()])did[p.team]=1});
+  const pts=Q[S.qi][5],note=['','',''],used=i=>S.arm[i]&&n[i]?S.card[i]:null;
+  const win=i=>n[i]>0&&r[i]/n[i]>=0.5;
   const g=n.map((x,i)=>x?Math.round(pts*r[i]/x):0);
-  if(arm[0]&&n[0]){g[0]*=2;note[0]='×2'}
-  if(arm[1]&&n[1]){const m=Math.round(pts/2);if(g[1]<m){g[1]=m;note[1]='возражение: минимум очков'}else note[1]='возражение не понадобилось'}
-  if(arm[2]&&n[2]){g[2]+=10;note[2]='+10 себе, −5 соперникам';[0,1].forEach(i=>{if(n[i])g[i]-=5})}
+  const add=(i,t)=>{note[i]+=(note[i]?'; ':'')+t};
+  [0,1,2].forEach(i=>{
+    const c=used(i);
+    if(c==='call'){const h=S.help[i];if(win(i))add(i,'звонок не понадобился');else if(win(h)){g[i]=pts;add(i,TM[h].n+' выручили')}else{g[i]=-4;add(i,TM[h].n+' не выручили, −4')}}
+    if(c==='x2'){g[i]*=2;add(i,'×2')}
+    if(c==='min'){g[i]=Math.max(g[i],Math.round(pts/2));add(i,'возражение на иск')}
+    if(S.neg[i]==='half'&&g[i]>0){g[i]=Math.floor(g[i]/2);add(i,'пропуск срока: пополам')}
+    if(S.neg[i]==='risk'&&n[i]&&!win(i)){g[i]-=10;add(i,'предупреждение суда: −10')}
+  });
+  [0,1,2].forEach(i=>{
+    const c=used(i),others=[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
+    if(c==='claim'){g[i]+=10;others.forEach(j=>g[j]-=5);add(i,'+10 себе, −5 соперникам')}
+    if(c==='peace'){g[i]+=15;others.forEach(j=>g[j]+=5);add(i,'мировое соглашение')}
+    if(c==='steal'){if(win(i)&&others.length){const l=others.slice().sort((a,b)=>S.scores[b]-S.scores[a])[0];g[i]+=10;g[l]-=10;add(i,'взыскано 10 у команды «'+TM[l].n+'»')}else add(i,'взыскать не удалось')}
+  });
+  [0,1,2].forEach(i=>{if(used(i)==='safe'){g[i]=Math.max(g[i],0)+5;add(i,'неприкосновенность +5')}});
   const ns=S.scores.map((s,i)=>Math.max(0,s+g[i])),gain=ns.map((v,i)=>v-S.scores[i]);
-  saveS({phase:'rev',ok,gain,cnt:r,note,scores:ns,pu:S.pu.map((u,i)=>(u||arm[i])?1:0),arm:[0,0,0],used:S.used.concat(S.qi)});
+  const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||[0,0,0]).slice();
+  [0,1,2].forEach(i=>{if(!did[i]||card[i]||offer[i])return;if(!had[i]||r[i]>0){boost[i]=behind(ns,i)?1:0;offer[i]=draw(boost[i]);had[i]=1}});
+  saveS({phase:'rev',rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,arm:[0,0,0],used:S.used.concat(S.qi)});
 }
 function boardHtml(){
   let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
@@ -249,42 +589,94 @@ function boardHtml(){
 }
 function chooser(){const t=TM[S.used.length%3];return `Выбирает вопрос: <b style="color:${t.c}">${t.n}</b>`}
 function pkRow(){
-  const n=[0,0,0];players.forEach(p=>n[p.team]++);
-  return '<div class="bar">'+TM.map((t,i)=>`<button class="btn alt" data-pk="${i}" style="border-color:${t.c};color:${t.c}" ${(S.pu[i]||!n[i])?'disabled':''}>${S.arm[i]?'✓ ':'★ '}${PK[i].n}</button>`).join('')+'</div><p class="mut">'+TM.map((t,i)=>`${t.n}: ${PK[i].d}`).join(' · ')+'</p>';
+  return TM.map((t,i)=>{
+    const id=S.card[i],neg=S.neg[i];
+    if(neg)return `<p class="bad"><b>${t.n}:</b> ${CARDS[neg].n}. ${CARDS[neg].d}${S.who[i]?' <b>('+esc(S.who[i])+')</b>':''}</p>`;
+    if(!id)return S.last[i]?`<p><b style="color:${t.c}">${t.n}:</b> ${esc(S.last[i])}</p>`:'';
+    return `<div class="bar"><button class="btn alt" data-pk="${i}" style="border-color:${t.c};color:${t.c}">${S.arm[i]?'✓ ':'★ '}${t.n}: ${CARDS[id].n}</button>${S.arm[i]&&CARDS[id].help?`<label>Кто отвечает за них: <select data-help="${i}">${TM.map((x,j)=>j===i?'':`<option value="${j}" ${S.help[i]===j?'selected':''}>${x.n}</option>`).join('')}</select></label>`:''}</div><p class="mut">${CARDS[id].d}</p>`;
+  }).join('');
 }
-function joinUrl(){return location.origin+location.pathname+'?r='+code}
+function offers(){
+  return TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали карточки.${offerHtml(i)}</div>`:S.card[i]||S.last[i]?`<p><b style="color:${t.c}">${t.n}:</b> ${esc(S.last[i]||CARDS[S.card[i]].n+': '+CARDS[S.card[i]].d)}</p>`:'').join('');
+}
+function joinUrl(){return location.origin+location.pathname+'?r='+(isScreen?SC.code:code)}
+
+/* ---------- ЭКРАН НА КОМПЬЮТЕРЕ (только показ) ---------- */
+function screenView(a){
+  if(!ready){a.innerHTML='<div class="card">'+esc(status)+'</div>';return}
+  const q=Q[S.qi];
+  let h=scoreboard();
+  const head=()=>`<div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
+  const opts=()=>q[1]==='m'?q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join(''):'';
+  if(S.phase==='idle'||!q){
+    const join=S.off?'':`<div class="card"><p>Игроки: отсканируйте QR или откройте ссылку. Подключено: <b>${players.length}</b></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px"></div><p class="mut" style="overflow-wrap:anywhere">${esc(joinUrl())}</p></div>`;
+    const board='<div class="card">'+(S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()}</p>`)+boardHtml()+'</div>';
+    h+=S.used.length?board+join:join+board;
+  }else if(S.phase==='q'){
+    h+='<div class="card">'+head()+opts();
+    h+=TM.map((t,i)=>S.neg[i]?`<p class="bad"><b>${t.n}:</b> ${CARDS[S.neg[i]].n}. ${CARDS[S.neg[i]].d} ${esc(S.who[i])}</p>`:'').join('');
+    h+=`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span>${S.off?'':`<span class="mut">ответили ${SC.got} из ${players.length}</span>`}</div></div>`;
+  }else if(S.phase==='judge'){
+    h+='<div class="card">'+head()+'<p class="mut">Ведущий проверяет ответы…</p></div>';
+  }else{
+    h+=`<div class="card">${head()}<p class="verdict good">Ответ: ${esc(S.rk||'')}</p>`+
+    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+'</div>';
+  }
+  if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
+  if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>'+h;
+  a.innerHTML=h;
+  if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:220,height:220});
+}
 function host(a){
   const q=Q[S.qi],ans=p=>p.ans&&p.ans[key()];
   let h=scoreboard();
-  if(S.phase==='idle'||!q){
+  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':'Режим: с телефонами'} ⇄</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  const hint=()=>`<p class="good"><b>Ответ (видите только вы): ${esc(ansText(S.qi))}</b></p>`;
+  if(sheet){h+=sheetHtml()}
+  else if(S.phase==='idle'||!q){
     const free=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));
-    h+=`<div class="card"><p class="mut">Подключено игроков: <b>${players.length}</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>
+    h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">Подключено игроков: <b>${players.length}</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>`}
     ${S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()} <span class="mut">(✎ — ответ текстом, оцениваете вы)</span></p>`}
+    ${offers()}
     ${boardHtml()}
     <div class="bar"><button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
-    <p class="rules">Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков, и финальный вопрос для всех за 100. Команды выбирают клетки по очереди. Команда получает долю очков вопроса по доле игроков, ответивших верно, поэтому команды разного размера в равных условиях. Открытые ответы (✎) оцениваете вы. У каждой команды одна «плюшка» на игру, её включают кнопкой во время вопроса: Истцы — «Увеличение исковых требований» (очки за вопрос ×2), Ответчики — «Возражение на иск» (не меньше половины очков вопроса), Третьи лица — «Самостоятельные требования» (+10 себе, −5 каждому сопернику).</p>`;
+    <p class="rules">Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков, и финальный вопрос для всех за 100. Команды выбирают клетки по очереди. Команда получает долю очков вопроса по доле игроков, ответивших верно, поэтому команды разного размера в равных условиях. Открытые ответы (✎) оцениваете вы. После первого ответа команде выпадают три карточки: бонус, пустая карточка (ничего не происходит) и неприятность. Сначала видно, что в них, затем они перемешиваются и команда берёт одну вслепую. Команда с наименьшим счётом получает бонусы из самых сильных. Бонус включает ведущий во время вопроса, неприятность срабатывает сама. Новые карточки выпадают после верного ответа, когда прошлая потрачена.</p>`;
+  }else if(S.phase==='q'&&S.off){
+    h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
+    if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
+    h+=hint()+'<p class="mut">'+(q[1]==='m'?'Отметьте, какой вариант выбрала каждая команда:':'Отметьте команды, ответившие верно:')+'</p>'+
+    TM.map((t,i)=>`<div class="bar"><b style="color:${t.c};min-width:120px">${t.n}</b>${(q[1]==='m'?L:['Верно','Неверно']).map((x,k)=>`<button class="btn ${offPick[i]===k?'':'alt'}" data-of="${i}:${k}">${x}</button>`).join('')}</div>`).join('')+
+    pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button></div></div>`;
   }else if(S.phase==='q'){
     const got=players.filter(ans).length;
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · ответили ${got} из ${players.length}</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt"><span class="n">${players.filter(p=>ans(p)&&ans(p).c===k).length}</span><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
-    h+=pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button></div></div>`;
+    h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button></div></div>`;
   }else if(S.phase==='judge'){
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
     TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${ans(p)?esc(ans(p).t):'—'}</span></label>`).join('')).join('')+
     '<div class="bar"><button class="btn" id="aw">Начислить очки</button></div></div>';
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
-    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: верно ${S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
-    '<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>';
+    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.off?(S.cnt[i]?'верно':'неверно'):'верно '+S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
+    '<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>'+offers();
   }
   a.innerHTML=h;
+  $('md').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}saveS({off:!S.off,phase:'idle'})};
+  $('sh').onclick=()=>{sheet=!sheet;render()};
+  $('out').onclick=()=>{try{sessionStorage.removeItem('kviz-a')}catch(e){}location.reload()};
+  if($('sa'))$('sa').onclick=()=>{showAns=!showAns;render()};
+  a.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.of.split(':').map(Number);offPick[i]=k;render()});
+  if($('oa'))$('oa').onclick=()=>award([0,1,2].filter(i=>offPick[i]===(q[1]==='m'?q[4]:0)));
   if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:150,height:150});
   if($('jl'))$('jl').onclick=e=>e.target.select();
-  a.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pk;saveS({arm:S.arm.map((v,j)=>j===i?(v?0:1):v)})});
-  a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>start(+b.dataset.q));
+  a.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>useCard(+b.dataset.pk));
+  a.querySelectorAll('[data-help]').forEach(e=>e.onchange=()=>saveS({help:put(S.help,+e.dataset.help,+e.value)}));
+  a.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>takeCard(...b.dataset.take.split(':').map(Number)));
+  a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{showAns=false;start(+b.dataset.q)});
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],pu:[0,0,0],note:['','','']})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
   if($('cl'))$('cl').onclick=()=>{q[1]==='m'?award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id)):saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
   if($('nx'))$('nx').onclick=()=>saveS({phase:'idle'});
