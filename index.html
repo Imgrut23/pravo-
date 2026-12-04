@@ -124,28 +124,30 @@ const RAR={c:{n:'обычная',w:60},r:{n:'редкая',w:25},e:{n:'эпич�
 const SECRET_P=0.25;
 const CARDS={
  gift:{n:'Госпошлина возвращена',d:'+15 очков сразу.',r:'c',now:1},
- claim:{n:'Самостоятельные требования',d:'+10 вам, −5 каждому сопернику.',r:'c',now:1},
- peace:{n:'Мировое соглашение',d:'+15 вам и +5 каждому сопернику.',r:'c',now:1},
- steal:{n:'Взыскание долга',d:'+10 вам и −10 самому сильному сопернику.',r:'r',now:1},
+ claim:{n:'Самостоятельные требования',d:'+10 вам, −5 каждой другой группе.',r:'c',now:1},
+ peace:{n:'Мировое соглашение',d:'+15 вам и +5 каждой другой группе.',r:'c',now:1},
+ steal:{n:'Взыскание долга',d:'+10 вам и −10 самой сильной из других групп.',r:'r',now:1},
  appeal:{n:'Апелляция',d:'Если у вас наименьший счёт: +20, иначе +5.',r:'r',now:1},
  lottery:{n:'Судебная лотерея',d:'Случайно +5, +15 или +30 очков.',r:'r',now:1},
- seize:{n:'Обеспечительные меры',d:'+15 вам и −10 каждому сопернику.',r:'e',now:1},
+ seize:{n:'Обеспечительные меры',d:'+15 вам и −10 каждой другой группе.',r:'e',now:1},
  jackpot:{n:'Крупный иск удовлетворён',d:'+30 очков сразу.',r:'e',now:1},
  mega:{n:'Решение Верховного Суда',d:'+50 очков сразу.',r:'l',now:1},
- swap:{n:'Пересмотр дела',d:'Вы меняетесь очками с самым сильным соперником. Если вы и так впереди: +15.',r:'l',now:1},
- costs:{n:'Судебные расходы',d:'Каждый соперник получает +5.',r:'c',bad:1,now:1},
+ swap:{n:'Пересмотр дела',d:'Вы меняетесь очками с самой сильной из других групп. Если вы и так впереди: +15.',r:'l',now:1},
+ costs:{n:'Судебные расходы',d:'Каждая другая группа получает +5.',r:'c',bad:1,now:1},
  fine:{n:'Штраф суда',d:'−10 очков.',r:'c',bad:1,now:1},
  penya:{n:'Пеня',d:'−5 очков.',r:'c',bad:1,now:1},
  arrest:{n:'Арест счёта',d:'−20 очков.',r:'r',bad:1,now:1},
- gifto:{n:'Невыгодная сделка',d:'Каждый соперник получает +10.',r:'r',bad:1,now:1},
+ gifto:{n:'Невыгодная сделка',d:'Каждая другая группа получает +10.',r:'r',bad:1,now:1},
  tax:{n:'Налог',d:'Вы теряете 20% очков (округляется).',r:'r',bad:1,now:1},
  big:{n:'Крупный штраф',d:'−30 очков.',r:'e',bad:1,now:1},
- lost:{n:'Проигранный процесс',d:'−20 вам и +10 каждому сопернику.',r:'e',bad:1,now:1},
+ lost:{n:'Проигранный процесс',d:'−20 вам и +10 каждой другой группе.',r:'e',bad:1,now:1},
  bankrupt:{n:'Банкротство',d:'Вы теряете половину очков.',r:'l',bad:1,now:1},
  none:{n:'Пустая карточка',d:'Ничего не происходит.',r:'c',now:1,empty:1},
  sgen:{n:'Дар слабейшему',d:'Отдайте часть очков самой слабой команде, сколько — решаете вы. От 50: передача и +10 обеим командам. От 1 до 49: просто передача. Ноль: вы теряете 10.',r:'s',now:1,sec:1},
  snot:{n:'Проверка конспекта',d:'Покажите конспект преподавателю. Если конспект слабый, преподаватель сам решает, сколько очков снять.',r:'s',now:1,sec:1},
- sdon:{n:'Благотворительность',d:'Выбор: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 вам, а если вы лидер по очкам, −30.',r:'s',now:1,sec:1,once:1}
+ sdon:{n:'Благотворительность',d:'Выбор: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 вам, а если вы лидер по очкам, −30.',r:'s',now:1,sec:1,once:1},
+ sbon:{n:'Передача бонусов',d:'Отдайте очки другой команде. Отдали 20: вам тоже +20. Больше 20: вам всё равно +20. От 1 до 19: ничего. Ноль: вы теряете 20.',r:'s',now:1,sec:1},
+ sigor:{n:'Звонок Игорю',d:'Ультраредкая секретная карточка. Выпадает один раз и касается всех команд сразу.',r:'s',now:1,sec:1,once:1}
 };
 // [-, тип m|o, вопрос, варианты (для o открываются карточкой «Тест»), ответ (зашифрован в ENC), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
 const Q=[
@@ -305,7 +307,7 @@ const SHOWQ={m:[['Пробный вопрос: сколько команд в к
 function openShow(){
   SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;offPick=[null,null,null];offAt=[null,null,null];PM={};players=[];
   Q.forEach((q,i)=>{const m=q[5]<=20&&q[6]<5,x=m?SHOWQ.m[i%3]:SHOWQ.o[i%2];Q[i]=[0,m?'m':'o',x[0],x[1],m?x[2]:x[3],q[5],q[6],x[2]]});
-  S=Object.assign({},S,{sdon:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','',''],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],gold:[0,0,0],rv:null});
+  S=Object.assign({},S,{sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','',''],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],gold:[0,0,0],rv:null});
   render();
 }
 function showForm(a){
@@ -496,6 +498,8 @@ function demo(a){
 
 /* ---------- карточки на весь экран ---------- */
 const IC={
+sigor:'<path d="M62 70C62 54 78 46 86 58L98 76C102 82 98 88 92 92 100 108 112 120 128 128 132 122 138 120 144 124L162 136C174 144 164 162 146 162 98 158 54 112 62 70Z" fill="#fff"/><path d="M130 44C150 48 160 60 164 80M126 62C138 64 146 70 148 82" stroke="#fde047" stroke-width="8" fill="none" stroke-linecap="round"/>',
+sbon:'<circle cx="70" cy="100" r="30" fill="#fde047"/><circle cx="130" cy="100" r="30" fill="#fff"/><text x="70" y="110" text-anchor="middle" font-size="26" font-weight="800" fill="#4c1d95">20</text><path d="M82 150H118M108 140L120 150 108 160" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 sdon:'<circle cx="100" cy="100" r="46" fill="#fde047"/><text x="100" y="116" text-anchor="middle" font-size="44" font-weight="800" fill="#4c1d95">+30</text><path d="M52 160C70 140 130 140 148 160" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>',
 sgen:'<path d="M100 156C40 112 52 54 100 82 148 54 160 112 100 156Z" fill="#fff"/><circle cx="100" cy="108" r="24" fill="#fde047"/><text x="100" y="118" text-anchor="middle" font-size="28" font-weight="800" fill="#4c1d95">₽</text>',
 snot:'<rect x="54" y="30" width="92" height="128" rx="8" fill="#fff"/><path d="M72 62H128M72 86H128M72 110H112" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="146" cy="150" r="26" fill="#fde047"/><text x="146" y="161" text-anchor="middle" font-size="34" font-weight="800" fill="#4c1d95">?</text>',
@@ -621,14 +625,14 @@ function rulesHtml(){
 <li>Команда получает очки вопроса по доле игроков, ответивших верно. Так команды разного размера в равных условиях. Без телефонов команда отвечает целиком: верно — все очки, неверно — ноль.</li>
 <li>Счёт команды не уходит ниже нуля.</li></ul>
 <h3>Как работают карточки</h3><ul>
-<li>Первый раз карточки выпадают после первого ответа команды, потом — после верного ответа.</li>
+<li>Карточки выпадают только команде, которая выиграла вопрос: ответила верно и получила очки.</li>
 <li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают, и команда выбирает одну вслепую. Засчитывается первое нажатие.</li>
 <li><b>Все карточки мгновенные.</b> Эффект срабатывает сразу, как карточку открыли. Ничего включать не нужно, карточки не копятся.</li>
 <li><b>Редкость.</b> Чем реже карточка, тем она сильнее. Сначала разыгрывается редкость: обычная 60%, редкая 25%, эпическая 11%, легендарная 4%. Потом карточка этой редкости. Легендарные бывают и среди штрафов.</li>
 <li>Очки команды не уходят ниже нуля.</li>
 <li><b>Секретные карточки.</b> Иногда вместо пустой карточки в тройке лежит секретная. Что в ней, никто не знает, пока её не откроют. Некоторые эффекты ведущий вписывает сам.</li>
 <li><b>Благотворительность.</b> Одна особая секретная карточка, один раз за игру, ближе к середине (в обычный жребий она не входит). Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 команде, а если она лидирует по очкам, −30.</li>
-<li>Если команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li>
+<li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li>
 <li>Если вся команда дважды подряд ответила верно, следующая тройка рискованная: один очень мощный бонус и два штрафа.</li></ul>
 <h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
 <h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы и очки. Все карточки ниже тогда не выпадают.</p>
@@ -663,8 +667,8 @@ function pickW(pool){
   return shuffle(pool)[0];
 }
 const BADS=()=>Object.keys(CARDS).filter(k=>CARDS[k].bad),GOODS=()=>Object.keys(CARDS).filter(k=>!CARDS[k].bad&&!CARDS[k].empty&&!CARDS[k].sec),SECRETS=()=>Object.keys(CARDS).filter(k=>CARDS[k].sec&&!CARDS[k].once);
-function draw(boost,sd){
-  return shuffle([boost?shuffle(BEST)[0]:pickW(GOODS()),sd?'sdon':Math.random()<SECRET_P?shuffle(SECRETS())[0]:'none',pickW(BADS())]);
+function draw(boost,sd,ig){
+  return shuffle([boost?shuffle(BEST)[0]:pickW(GOODS()),sd?'sdon':ig?'sigor':Math.random()<SECRET_P?shuffle(SECRETS())[0]:'none',pickW(BADS())]);
 }
 /* что лежит в трёх карточках: сначала бонусы, потом неприятность, чтобы порядок не выдавал их места */
 const rank=id=>CARDS[id].bad?2:(CARDS[id].empty||CARDS[id].sec)?1:0;
@@ -762,7 +766,7 @@ function send(v){
 }
 
 /* ---------- ЭКРАН ПРЕПОДАВАТЕЛЯ ---------- */
-let pdraft='';
+let pdraft='',prdraft=null;
 const pqOpp=i=>[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
 function resolveGen(v){
   const e=(S.pq||[])[0];if(!e||e.id!=='sgen')return;
@@ -782,6 +786,23 @@ function resolveDon(yes){
   else{const m=lead?30:10;sc[i]=Math.max(0,sc[i]-m);note='команда отказалась и теряет '+m+(lead?' (она лидер)':'')}
   saveS({scores:sc,pq:S.pq.slice(1),last:put(S.last,i,'🔒 '+CARDS.sdon.n+': '+note)});
 }
+function resolveBon(v,r){
+  const e=(S.pq||[])[0];if(!e||e.id!=='sbon')return;
+  const i=e.t,sc=S.scores.slice(),opp=pqOpp(i);
+  v=Math.floor(v);if(!(v>=0)||v>sc[i]){alert('Введите число от 0 до '+sc[i]);return}
+  if(v>0&&!opp.includes(r)){alert('Выберите команду, которой отдают очки');return}
+  let note;
+  if(v===0){sc[i]=Math.max(0,sc[i]-20);note='команда ничего не отдала и теряет 20'}
+  else{sc[i]-=v;sc[r]+=v;note='команда отдала '+v+' очк. команде «'+TM[r].n+'»';if(v>=20){sc[i]+=20;note+=', ей вернули +20'}else note+=', бонуса нет'}
+  pdraft='';prdraft=null;saveS({scores:sc,pq:S.pq.slice(1),last:put(S.last,i,'🔒 '+CARDS.sbon.n+': '+note)});
+}
+function igorStep(st){const pq=S.pq.slice();pq[0]=Object.assign({},pq[0],{st});saveS({pq})}
+function resolveIgor(vals){
+  const e=(S.pq||[])[0];if(!e||e.id!=='sigor')return;
+  if(vals===null){saveS({pq:S.pq.slice(1)});return}
+  const sc=S.scores.map((s,j)=>Math.max(0,s+(vals[j]||0))),last=S.last.map((l,j)=>vals[j]?'🔒 '+CARDS.sigor.n+': '+(vals[j]>0?'+':'')+vals[j]:l);
+  saveS({scores:sc,pq:S.pq.slice(1),last});
+}
 function resolveNotes(v){
   const e=(S.pq||[])[0];if(!e||e.id!=='snot')return;
   const i=e.t,sc=S.scores.slice();
@@ -792,13 +813,26 @@ function resolveNotes(v){
 function pendHtml(){
   const e=(S.pq||[])[0];if(!e)return '';
   const t=TM[e.t],sc=S.scores[e.t],more=S.pq.length>1?`<p class="mut" style="margin:6px 0 0">Ещё в очереди: ${S.pq.length-1}</p>`:'';
+  if(e.id==='sigor'){const st=e.st||0,b=(k,x,cl)=>`<button class="btn ${cl||'alt'}" data-ig="${k}" type="button">${x}</button>`;
+    const form=lab=>`<p style="margin:6px 0">${lab} Впишите, сколько очков получает каждая команда (можно минус, пусто = 0).</p><div class="bar" style="margin:0">${TM.map((x,j)=>`<input type="number" data-iv="${j}" placeholder="${esc(x.n)}" style="max-width:130px;border-color:${x.c}">`).join('')}<button class="btn" id="pigo" type="button">Применить</button></div>`;
+    let body;
+    if(st===0)body=`<p style="margin:6px 0">Карточка выпала всем командам. Отвечает Игорь?</p><div class="bar" style="margin:0">${b('ans','Игорь ответил','')}${b('noans','Игорь не ответил')}${b('absent','Игоря нет')}</div>`;
+    else if(st==='ans')body=form('Игорь ответил.');
+    else if(st==='absent')body=form('Игоря нет: две другие команды решают сами.');
+    else if(st==='noans')body=`<p style="margin:6px 0">Звоним Игорю.</p><div class="bar" style="margin:0">${b('dial','Дозвонились','')}${b('nodial','Не дозвонились')}</div>`;
+    else if(st==='dial')body=form('Игорь на связи.');
+    else if(st==='nodial')body=`<p style="margin:6px 0">Звоним ближайшему другу (команда решает, кому).</p><div class="bar" style="margin:0">${b('friend','Друг ответил','')}${b('nofriend','Друг не ответил')}</div>`;
+    else body=form('Друг на связи.');
+    return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка: «${CARDS.sigor.n}» (для всех команд)</b>${body}${more}</div>`}
+  if(e.id==='sbon'){const o=pqOpp(e.t),w=o.slice().sort((a,b)=>S.scores[a]-S.scores[b])[0],cur=prdraft!==null&&o.includes(prdraft)?prdraft:w;
+    return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.sbon.n}»</b><p style="margin:6px 0">Команда отдаёт очки другой команде (у неё ${sc}). Отдали 20: ей тоже +20. Больше 20: ей всё равно +20. От 1 до 19: ничего. Ноль: минус 20 команде.</p><div class="bar" style="margin:0"><select id="pr" aria-label="Кому отдают">${o.map(j=>`<option value="${j}" ${j===cur?'selected':''}>${esc(TM[j].n)}</option>`).join('')}</select><input type="number" id="pa" min="0" max="${sc}" value="${esc(pdraft)}" placeholder="Сколько отдаёт" style="max-width:190px"><button class="btn" id="pgo" type="button">Применить</button></div>${more}</div>`}
   if(e.id==='sdon'){const o=pqOpp(e.t),r=o.slice().sort((a,b)=>S.scores[a]-S.scores[b])[0],lead=o.every(j=>S.scores[e.t]>=S.scores[j])&&S.scores[e.t]>0;
     return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.sdon.n}»</b><p style="margin:6px 0">Команда выбирает: дать самой слабой команде${r===undefined?'':' («'+esc(TM[r].n)+'»)'} +30 очков или отказаться. Отказ: минус ${lead?'30 (команда лидирует)':'10'} команде.</p><div class="bar" style="margin:0"><button class="btn" id="pyes" type="button">Дать +30</button><button class="btn alt" id="pno" type="button">Отказаться (−${lead?30:10})</button></div>${more}</div>`}
   if(e.id==='sgen'){const r=pqOpp(e.t).sort((a,b)=>S.scores[a]-S.scores[b])[0];
     return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.sgen.n}»</b><p style="margin:6px 0">Команда отдаёт очки самой слабой команде${r===undefined?'':' («'+esc(TM[r].n)+'»)'}. Сколько, решает команда (у неё ${sc}). От 50: передача и +10 обеим. От 1 до 49: просто передача. Ноль: минус 10 команде.</p><div class="bar" style="margin:0"><input type="number" id="pa" min="0" max="${sc}" value="${esc(pdraft)}" placeholder="Сколько отдаёт" style="max-width:190px"><button class="btn" id="pgo" type="button">Применить</button></div>${more}</div>`}
   return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.snot.n}»</b><p style="margin:6px 0">Команда показывает конспект вам. Впишите, сколько очков снять (0 — всё в порядке). У команды сейчас ${sc}.</p><div class="bar" style="margin:0"><input type="number" id="pa" min="0" value="${esc(pdraft)}" placeholder="Снять очков" style="max-width:190px"><button class="btn" id="pgo" type="button">Применить</button></div>${more}</div>`;
 }
-const pqNote=()=>{const e=(S.pq||[])[0];if(!e)return '';return `<div class="card" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(TM[e.t].n)}»</b><p style="margin:6px 0 0">${e.id==='sdon'?'Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ стоит команде −10, а лидеру по очкам −30.':e.id==='sgen'?'Команда решает, сколько очков отдать самой слабой команде. От 50: обе команды получают +10. От 1 до 49: просто передача. Ноль: команда теряет 10.':'Покажите конспект преподавателю. Если конспект слабый, преподаватель снимет очки команды.'}</p></div>`};
+const pqNote=()=>{const e=(S.pq||[])[0];if(!e)return '';return `<div class="card" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(TM[e.t].n)}»</b><p style="margin:6px 0 0">${e.id==='sigor'?'Звонок Игорю! Карточка касается всех команд. Ведущий всё разыгрывает.':e.id==='sbon'?'Команда отдаёт очки другой команде. Отдали 20: ей тоже +20. Больше 20: ей всё равно +20. От 1 до 19: ничего. Ноль: команда теряет 20.':e.id==='sdon'?'Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ стоит команде −10, а лидеру по очкам −30.':e.id==='sgen'?'Команда решает, сколько очков отдать самой слабой команде. От 50: обе команды получают +10. От 1 до 49: просто передача. Ноль: команда теряет 10.':'Покажите конспект преподавателю. Если конспект слабый, преподаватель снимет очки команды.'}</p></div>`};
 const finished=()=>S.fin||S.used.length>=Q.length;
 function finalHtml(isHost){
   const o=[0,1,2].sort((a,b)=>S.scores[b]-S.scores[a]),top=S.scores[o[0]],ws=o.filter(i=>S.scores[i]===top);
@@ -864,8 +898,20 @@ function award(ok){
   const g=n.map((x,i)=>x?Math.round(pts*r[i]/x):0);
   const add=(i,t)=>{note[i]+=(note[i]?'; ':'')+t};
   /* вопрос выбранной команды: если она ответила верно, остальным очки не идут; если нет, их верные ответы засчитываются */
-  const tq=S.used.length%3;
-  if(Q[S.qi][6]<5&&win(tq))[0,1,2].forEach(j=>{if(j!==tq&&g[j]>0){g[j]=0;add(j,'очки получает только команда, выбравшая вопрос')}});
+  const tq=S.used.length%3,zeroed=[0,0,0];
+  if(Q[S.qi][6]<5&&win(tq))[0,1,2].forEach(j=>{if(j!==tq&&g[j]>0){g[j]=0;zeroed[j]=1;add(j,'очки получает только команда, выбравшая вопрос')}});
+  /* команда, выбравшая вопрос, ошиблась: очки получает та из верных команд, что ответила быстрее */
+  if(Q[S.qi][6]<5&&!win(tq)){
+    const can=[0,1,2].filter(j=>j!==tq&&win(j));
+    const ft=j=>S.off?(offAt[j]===null?Infinity:offAt[j]):Math.min(...players.filter(p=>p.team===j&&ok.includes(p.id)).map(p=>p.at&&p.at[key()]?p.at[key()]-qStart():Infinity));
+    if(can.length>1){
+      const srt=can.slice().sort((x,y)=>ft(x)-ft(y)),w=srt[0];
+      if(ft(w)<Infinity&&ft(w)<ft(srt[1])){
+        can.forEach(j=>{if(j!==w){g[j]=0;zeroed[j]=1;add(j,'ответили медленнее: очки получает «'+TM[w].n+'»')}});
+        add(w,'быстрее всех ('+fmt(ft(w))+')');
+      }
+    }
+  }
   [0,1,2].forEach(i=>{
     const c=used(i);
     if(c==='call'){const h=S.help[i];if(win(i))add(i,'звонок не понадобился');else if(win(h)){g[i]=pts;add(i,TM[h].n+' выручили')}else{g[i]=-4;add(i,TM[h].n+' не выручили, −4')}}
@@ -879,7 +925,7 @@ function award(ok){
   });
   [0,1,2].forEach(i=>{
     const c=used(i),others=[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
-    if(c==='claim'){g[i]+=10;others.forEach(j=>g[j]-=5);add(i,'+10 себе, −5 соперникам')}
+    if(c==='claim'){g[i]+=10;others.forEach(j=>g[j]-=5);add(i,'+10 себе, −5 другим группам')}
     if(c==='peace'){g[i]+=15;others.forEach(j=>g[j]+=5);add(i,'мировое соглашение')}
     if(c==='steal'){if(win(i)&&others.length){const l=others.slice().sort((a,b)=>S.scores[b]-S.scores[a])[0];g[i]+=10;g[l]-=10;add(i,'взыскано 10 у команды «'+TM[l].n+'»')}else add(i,'взыскать не удалось')}
   });
@@ -888,11 +934,11 @@ function award(ok){
   const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||[0,0,0]).slice();
   /* серия: вся команда ответила верно два раза подряд и больше */
   const streak=(S.streak||[0,0,0]).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||[0,0,0]).slice();
-  let sdon=!!S.sdon;
-  [0,1,2].forEach(i=>{if(S.nc||!did[i]||card[i]||offer[i])return;if(!had[i]||r[i]>0){hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd);had[i]=1}});
+  let sdon=!!S.sdon,sigor=!!S.sigor;
+  [0,1,2].forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&!hot[i]&&Math.random()<0.02;if(ig)sigor=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd,ig);had[i]=1}});
   const sp=null,gold=[0,0,0];
   const wins=(S.wins||[0,0,0]).map((v,i)=>v+(win(i)?1:0));
-  saveS({phase:'rev',sdon,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
+  saveS({phase:'rev',sdon,sigor,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
 }
 function boardHtml(){
   let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
@@ -998,16 +1044,19 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,sdon:false,pq:[],wins:[0,0,0],sp:null,gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,sdon:false,sigor:false,pq:[],wins:[0,0,0],sp:null,gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
   if($('fn'))$('fn').onclick=()=>saveS({fin:true});
   if($('bk'))$('bk').onclick=()=>saveS({fin:false});
   if($('pa'))$('pa').oninput=e=>{pdraft=e.target.value};
+  a.querySelectorAll('[data-ig]').forEach(b=>b.onclick=()=>{const k=b.dataset.ig;if(k==='nofriend'){resolveIgor(null);return}igorStep(k)});
+  if($('pigo'))$('pigo').onclick=()=>resolveIgor([0,1,2].map(j=>{const v=parseInt(a.querySelector('[data-iv="'+j+'"]').value,10);return isNaN(v)?0:v}));
   if($('pyes'))$('pyes').onclick=()=>resolveDon(true);
   if($('pno'))$('pno').onclick=()=>resolveDon(false);
-  if($('pgo'))$('pgo').onclick=()=>{const e=(S.pq||[])[0],r=$('pa').value.trim();if(!e)return;if(r===''||isNaN(+r)){alert('Введите число');return}e.id==='sgen'?resolveGen(+r):resolveNotes(+r)};
+  if($('pgo'))$('pgo').onclick=()=>{const e=(S.pq||[])[0],r=$('pa').value.trim();if(!e)return;if(r===''||isNaN(+r)){alert('Введите число');return}e.id==='sgen'?resolveGen(+r):e.id==='sbon'?resolveBon(+r,+$('pr').value):resolveNotes(+r)};
+  if($('pr'))$('pr').onchange=()=>{prdraft=+$('pr').value};
   if($('nx'))$('nx').onclick=()=>saveS({phase:'idle'});
 }
 </script>
