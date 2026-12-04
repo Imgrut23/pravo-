@@ -90,12 +90,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes deal{from{opacity:0;transform:translateY(60px) rotate(8deg)}}
 @keyframes flipin{0%{transform:rotateY(90deg) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 @media (max-width:700px){.teams{gap:6px}.pts{font-size:28px}.ans{flex-direction:column;gap:2px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}.top h1{margin:0}
+.rc{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rc svg{width:68px;height:68px;flex:none;border-radius:12px}
+.rc p{margin:3px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:1px 9px;margin-left:8px;vertical-align:middle}
+.tag.g{color:var(--ok)}.tag.r{color:var(--bad)}.tag.n{color:var(--mut)}
+.rl h3{margin:20px 0 6px;font-size:19px}.rl ul{margin:6px 0;padding-left:20px}.rl li{margin:5px 0}
+.spb{border:2px solid var(--ok);border-radius:10px;padding:10px 12px;margin:12px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Квиз: гражданский процесс</h1>
+  <div class="top"><h1>Квиз: гражданский процесс</h1><button class="btn alt" id="rb" type="button">Правила</button></div>
   <div id="app" class="mut">Подключение…</div>
 </div>
 <div id="ov" class="ov" hidden></div>
@@ -247,7 +255,7 @@ let screens=[],lastMsg=0,scrPeer=null;
 const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
 const DEMO=P.has('demo');
 let S={phase:'idle',g:1,qi:-1,end:0,scores:[0,0,0],used:[],ok:[],gain:[0,0,0],cnt:[0,0,0],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']};
-let authed=false,showAns=false,sheet=false,loginErr='',offPick=[null,null,null];
+let rules=false,rsig='',authed=false,showAns=false,sheet=false,loginErr='',offPick=[null,null,null];
 let me=null,players=[],PM={},conns={},draft='',nameDraft='',judge={},resetArm=false,ready=false,status='Подключение…',peer=null,hostConn=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);ls.set('kviz-uid',uid)}
@@ -561,9 +569,45 @@ function renderOv(){
 }
 const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'← Вернуться':'↻ Попробовать заново')+'</button></div>';
 document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
+
+const ctag=id=>{const c=CARDS[id];return c.empty?['n','Пустая']:c.bad?['r',c.now?'Штраф · сразу':'Штраф · на следующем вопросе']:c.now?['g','Бонус · сразу']:id==='mega'?['g','Бонус · редкий']:['g','Бонус · включает ведущий'];};
+const CEX={mega:'Выпадает только после серии: вся команда ответила верно два раза подряд.',out:'Ждёт ближайшего чужого вопроса. На своём вопросе и на финале не срабатывает.',test:'Работает только на открытых вопросах (✎). На тестах карточка не нужна.',call:'Включайте на вопросе, когда команда не знает ответ.',steal:'Нужен верный ответ команды. Очки снимаются у соперника с наибольшим счётом.',x2:'Умножаются очки, которые команда получила за вопрос.',gift:'Карточка не занимает слот, очки начисляются сразу.',costs:'Карточка не занимает слот, соперники получают очки сразу.',none:'Выпадает в каждой тройке, чтобы не все карточки были значимыми.'};
+const cardRow=id=>{const c=CARDS[id],t=ctag(id);return `<div class="rc">${art(id)}<div><b>${esc(c.n)}</b><span class="tag ${t[0]}">${t[1]}</span><p>${esc(c.d)}</p>${CEX[id]?`<p class="mut">${esc(CEX[id])}</p>`:''}</div></div>`};
+function rulesHtml(){
+  const g=ids=>ids.map(cardRow).join('');
+  return `<div class="card rl"><h2>Правила игры</h2>
+<p class="mut">Сейчас: <b>${S.nc?'режим без карточек':'карточки включены'}</b>. Перехват: <b>${smL()}</b>.</p>
+<h3>Ход игры</h3><ul>
+<li>Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков. Финальный вопрос для всех стоит 100 очков.</li>
+<li>Команды выбирают клетки по очереди: Истцы, Ответчики, Третьи лица. Финальный вопрос выбирать не нужно.</li>
+<li>Отвечают <b>все команды сразу</b>. На тест (А, Б, В) даётся 45 секунд, на открытый вопрос (✎) 90 секунд. Ответ можно менять до конца времени. Открытые ответы оценивает ведущий.</li>
+<li>Команда получает очки вопроса по доле игроков, ответивших верно. Так команды разного размера в равных условиях. Без телефонов команда отвечает целиком: верно — все очки, неверно — ноль.</li>
+<li>Счёт команды не уходит ниже нуля.</li></ul>
+<h3>Перехват</h3><ul>
+<li>Если команда, выбравшая вопрос, не ответила верно (кроме финала), его перехватывает другая команда, ответившая верно.</li>
+<li>Награда за перехват: ${S.nc?'<b>+10 очков</b>':'выбор одной карточки из трёх бонусов. В режиме без карточек это +10 очков'}.</li>
+<li>Если верно ответили сразу две команды, решает правило, выбранное ведущим: <b>кто быстрее</b> (чей верный ответ пришёл раньше), <b>жребий</b> или <b>команды сами</b> договариваются, а ведущий отмечает итог. Без телефонов команды отвечают устно, и «кто быстрее» определяет ведущий.</li>
+<li>Сейчас: ${SM_DESC[smode()]}.</li></ul>
+<h3>Как работают карточки</h3><ul>
+<li>Первый раз карточки выпадают после первого ответа команды, потом — после верного ответа, если прошлая карточка уже потрачена.</li>
+<li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают, и команда выбирает одну вслепую. Засчитывается первое нажатие.</li>
+<li><b>Бонус</b> ведущий включает во время вопроса, когда команда об этом просит. У команды одновременно только одна карточка. Мгновенные бонусы срабатывают сразу.</li>
+<li><b>Штраф</b> срабатывает сам на следующем вопросе, а мгновенный — сразу. Штрафы не отнимают набранные очки.</li>
+<li>Если команда отстаёт и у неё наименьший счёт, бонус в её тройке будет из самых сильных.</li>
+<li>Если вся команда дважды подряд ответила верно, следующая тройка рискованная: «Решение Верховного Суда» и два штрафа.</li></ul>
+<h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы, очки и перехват (+10 очков). Все карточки ниже тогда не выпадают.</p>
+<h3>Бонусы (баффы)</h3>${g(['x2','min','safe','claim','steal','peace','call','test','mega','gift'])}
+<h3>Штрафы (дебаффы)</h3>${g(['out','once','costs'])}
+<h3>Пустая карточка</h3>${g(['none'])}
+<div class="bar"><button class="btn" data-rb type="button">← К игре</button></div></div>`;
+}
+function toggleRules(){rules=!rules;rsig='';$('rb').textContent=rules?'← К игре':'Правила';window.scrollTo(0,0);render()}
+$('rb').onclick=toggleRules;
 function render(){render0();try{renderOv()}catch(e){}}
 function render0(){
   const a=$('app');
+  if(rules){const h=rulesHtml();if(rsig!==h){a.innerHTML=h;rsig=h;a.querySelectorAll('[data-rb]').forEach(b=>b.onclick=toggleRules)}return}
+  rsig='';
   if(DEMO){demo(a);return}
   if(isScreen){screenView(a);return}
   if(!isHost&&!ready){a.innerHTML='<div class="card">'+esc(status)+backBtn()+'</div>';return}
@@ -605,7 +649,7 @@ function cardLine(i){
 }
 function scoreboard(){
   const n=[0,0,0];players.forEach(p=>n[p.team]++);
-  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}<div class="perk"><b>${esc(cardLine(i))}</b></div></div>`).join('')+'</div>';
+  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}${S.nc?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
 }
 
 /* ---------- ТЕЛЕФОН ИГРОКА ---------- */
@@ -636,7 +680,7 @@ function player(a){
   }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
   else{
     const ok=S.ok.includes(uid);
-    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(S.rk||'')}</p></div>`;
+    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(S.rk||'')}</p><p><b>Команда:</b> ${S.gain[me.team]>=0?'+':''}${S.gain[me.team]} очк.${S.note[me.team]?' ('+esc(S.note[me.team])+')':''}</p>${S.sp&&S.sp.includes(me.team)?'<p class="good"><b>Ваша команда может взять перехват: договоритесь с другими верными командами, ведущий отметит итог.</b></p>':''}</div>`;
   }
   const mt=me.team;
   if(S.offer[mt]&&(S.phase==='idle'||S.phase==='rev'))h+='<div class="card"><p><b>Вашей команде выпали карточки!</b> Договоритесь, кто нажимает: засчитается первое нажатие.</p>'+offerHtml(mt)+'</div>';
@@ -668,7 +712,7 @@ function start(i){
     neg[t]=id;card[t]=null;
     if(id==='out'){out=out.concat(players.filter(p=>p.team===t).map(p=>p.id));who[t]='команда не отвечает на этот чужой вопрос'}
   });
-  saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
+  saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
 }
 function undoQuestion(){
   if(S.phase!=='q'&&S.phase!=='judge')return;
@@ -686,12 +730,26 @@ function useCard(i){
   const on=S.arm[i]?0:1;
   saveS({arm:put(S.arm,i,on),help:put(S.help,i,on&&CARDS[id].help?(i+1)%3:null)});
 }
+const smode=()=>S.sm||(S.off?'rand':'fast');
+const S_OFF_FAST=()=>S.off?'ведущий отмечает, какая из верных команд ответила первой':'перехват получает команда, чей верный ответ пришёл быстрее';
+const smL=()=>smode()==='fast'&&S.off?'кто первый (отмечаете вы)':SM_LABEL[smode()];
+const SM_LABEL={fast:'кто быстрее',rand:'жребий',self:'команды сами'};
+const SM_DESC={get fast(){return S_OFF_FAST()},rand:'перехват получает одна из верных команд по жребию',self:'команды договариваются сами, и ведущий отмечает, кто берёт перехват'};
+function grantSteal(i){
+  if(!S.sp||!S.sp.includes(i))return;
+  const offer=S.offer.slice(),gold=(S.gold||[0,0,0]).slice(),had=S.had.slice(),hot=(S.hot||[0,0,0]).slice(),boost=(S.boost||[0,0,0]).slice(),note=S.note.slice(),scores=S.scores.slice(),gain=S.gain.slice();
+  const add=t=>{note[i]+=(note[i]?'; ':'')+t};
+  if(S.nc){scores[i]+=10;gain[i]+=10;add('перехват (решение ведущего), +10 очков')}
+  else{offer[i]=drawGold();gold[i]=1;had[i]=1;hot[i]=0;boost[i]=0;add('перехват (решение ведущего), выбирают из трёх бонусов')}
+  saveS({sp:null,offer,gold,had,hot,boost,note,scores,gain});
+}
+const spHtml=()=>S.sp?`<div class="spb"><b>Перехват!</b> Верно ответили ${S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')}. ${S.off&&smode()==='fast'?'Кто ответил первым? Нажмите эту команду:':'Команды договариваются сами, кто берёт перехват. Нажмите ту, о которой договорились:'}<div class="bar">${S.sp.map(i=>`<button class="btn alt" data-sp="${i}" style="border-color:${TM[i].c};color:${TM[i].c}">${TM[i].n}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0">Если не выбрать, перехват достанется по жребию.</p></div>`:'';
 function award(ok){
   const n=[0,0,0],r=[0,0,0],did=[0,0,0];
   if(S.off)[0,1,2].forEach(i=>{n[i]=1;r[i]=ok.includes(i)?1:0;did[i]=offPick[i]===null?0:1});
   else players.forEach(p=>{if(S.out.includes(p.id)||S.neg[p.team]==='out')return;n[p.team]++;if(ok.includes(p.id))r[p.team]++;if(p.ans&&p.ans[key()])did[p.team]=1});
   [0,1,2].forEach(i=>{if(S.neg[i]==='out'){n[i]=0;r[i]=0;did[i]=0}});
-  const pts=Q[S.qi][5],note=['','',''],used=i=>S.arm[i]&&n[i]?S.card[i]:null;
+  const pts=Q[S.qi][5],note=['','',''],used=i=>!S.nc&&S.arm[i]&&n[i]?S.card[i]:null;
   const win=i=>n[i]>0&&r[i]/n[i]>=0.5;
   const g=n.map((x,i)=>x?Math.round(pts*r[i]/x):0);
   const add=(i,t)=>{note[i]+=(note[i]?'; ':'')+t};
@@ -713,19 +771,26 @@ function award(ok){
   const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||[0,0,0]).slice();
   /* серия: вся команда ответила верно два раза подряд и больше */
   const streak=(S.streak||[0,0,0]).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||[0,0,0]).slice();
-  [0,1,2].forEach(i=>{if(!did[i]||card[i]||offer[i])return;if(!had[i]||r[i]>0){hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&behind(ns,i)?1:0;offer[i]=hot[i]?drawHot():draw(boost[i]);had[i]=1}});
+  [0,1,2].forEach(i=>{if(S.nc||!did[i]||card[i]||offer[i])return;if(!had[i]||r[i]>0){hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&behind(ns,i)?1:0;offer[i]=hot[i]?drawHot():draw(boost[i]);had[i]=1}});
   /* перехват: выбиравшая вопрос команда не справилась, а другая ответила верно */
   const turn=S.used.length%3,gold=(S.gold||[0,0,0]).map((v,i)=>offer[i]===S.offer[i]?v:0);
+  let sp=null;
   if(Q[S.qi][6]<5&&(n[turn]||S.neg[turn]==='out')&&!win(turn)){
     const can=[0,1,2].filter(i=>i!==turn&&win(i));
     if(can.length){
-      const first=i=>Math.min(...players.filter(p=>p.team===i&&ok.includes(p.id)).map(p=>(p.at&&p.at[key()])||Infinity));
-      const w=S.off?shuffle(can)[0]:can.slice().sort((a,b)=>first(a)-first(b))[0];
-      offer[w]=drawGold();gold[w]=1;had[w]=1;hot[w]=0;boost[w]=0;
-      add(w,(S.off?'перехват по жребию':'перехват: ответили быстрее')+', выбирают из трёх бонусов');
+      const sm=smode(),first=i=>Math.min(...players.filter(p=>p.team===i&&ok.includes(p.id)).map(p=>(p.at&&p.at[key()])||Infinity));
+      let w=null,how='перехват';
+      if(can.length===1)w=can[0];
+      else if(sm==='self'||(sm==='fast'&&S.off))sp=can;
+      else if(sm==='fast'){w=can.slice().sort((a,b)=>first(a)-first(b))[0];how='перехват: ответили быстрее'}
+      else{w=shuffle(can)[0];how='перехват по жребию'}
+      if(w!==null){
+        if(S.nc){ns[w]+=10;gain[w]+=10;add(w,how+', +10 очков')}
+        else{offer[w]=drawGold();gold[w]=1;had[w]=1;hot[w]=0;boost[w]=0;add(w,how+', выбирают из трёх бонусов')}
+      }
     }
   }
-  saveS({phase:'rev',gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
+  saveS({phase:'rev',sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
 }
 function boardHtml(){
   let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
@@ -765,7 +830,7 @@ function screenView(a){
     h+='<div class="card">'+head()+'<p class="mut">Ведущий проверяет ответы…</p></div>';
   }else{
     h+=`<div class="card">${head()}<p class="verdict good">Ответ: ${esc(S.rk||'')}</p>`+
-    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+'</div>';
+    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+(S.sp?'<p class="good"><b>Перехват!</b> Верно ответили '+S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')+'. Команды договариваются, кто берёт.</p>':'')+'</div>';
   }
   if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
   if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+backBtn()+'</div>'+h;
@@ -775,7 +840,7 @@ function screenView(a){
 function host(a){
   const q=Q[S.qi],ans=p=>p.ans&&p.ans[key()];
   let h=scoreboard();
-  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="sm">Перехват: ${smL()}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
   const hint=()=>`<p class="good"><b>Ответ (видите только вы): ${esc(ansText(S.qi))}</b></p>`;
   if(sheet){h+=sheetHtml()}
   else if(S.phase==='idle'||!q){
@@ -785,7 +850,7 @@ function host(a){
     ${offers()}
     ${boardHtml()}
     <div class="bar"><button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
-    <p class="rules">Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков, и финальный вопрос для всех за 100. Команды выбирают клетки по очереди. Команда получает долю очков вопроса по доле игроков, ответивших верно, поэтому команды разного размера в равных условиях. Открытые ответы (✎) оцениваете вы. После первого ответа команде выпадают три карточки: бонус, пустая карточка (ничего не происходит) и неприятность. Сначала видно, что в них, затем они перемешиваются и команда берёт одну вслепую. Команда с наименьшим счётом получает бонусы из самых сильных. Если вся команда ответила верно два раза подряд, в следующей тройке будет один очень мощный бонус и два штрафа. Штрафы действуют на всю команду и не отнимают набранные очки. Свои вопросы команды не пропускают: отвод запрещает отвечать только на следующий чужой. Если команда, выбиравшая вопрос, не ответила верно, перехватывает другая команда с верным ответом: самая быстрая (без телефонов — по жребию). Она выбирает карточку из трёх бонусов. Бонус включает ведущий во время вопроса, неприятность срабатывает сама. Новые карточки выпадают после верного ответа, когда прошлая потрачена.</p>`;
+    <p class="rules">Полные правила и все карточки — кнопка «Правила» вверху. Сейчас: ${S.nc?'режим без карточек':'карточки включены'}; перехват — ${SM_DESC[smode()]}.</p>`;
   }else if(S.phase==='q'&&S.off){
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}">${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
@@ -805,12 +870,16 @@ function host(a){
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.off?(S.cnt[i]?'верно':'неверно'):'верно '+S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
-    '<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>'+offers();
+    spHtml()+'<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>'+offers();
   }
   a.innerHTML=h;
   if(SHOW){$('md').hidden=true;a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--ok)"><b>Режим показа:</b> пробные вопросы, только этот телефон.</div>')}
   $('md').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}const next=S.off?{off:false,one:false}:S.one?{off:true,one:false}:{off:false,one:true};
     PM={};players=[];saveS(Object.assign({phase:'idle',out:[]},next))};
+  $('nc').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}
+    const z=[null,null,null];
+    saveS(S.nc?{nc:false}:{nc:true,card:z,offer:z,neg:z,help:z,arm:[0,0,0],last:['','',''],who:['','',''],gold:[0,0,0],hot:[0,0,0],boost:[0,0,0]})};
+  $('sm').onclick=()=>{const c=smode();saveS({sm:S.off?(c==='rand'?'fast':c==='fast'?'self':'rand'):c==='fast'?'rand':c==='rand'?'self':'fast'})};
   $('sh').onclick=()=>{sheet=!sheet;render()};
   $('out').onclick=()=>{if(SHOW){location.reload();return}try{sessionStorage.removeItem('kviz-a2')}catch(e){}location.reload()};
   if($('sa'))$('sa').onclick=()=>{showAns=!showAns;render()};
@@ -825,11 +894,12 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({sp:null,gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
-  if($('nx'))$('nx').onclick=()=>saveS({phase:'idle'});
+  a.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>grantSteal(+b.dataset.sp));
+  if($('nx'))$('nx').onclick=()=>{if(S.sp)grantSteal(S.sp[Math.floor(Math.random()*S.sp.length)]);saveS({phase:'idle'})};
 }
 </script>
 </body>
