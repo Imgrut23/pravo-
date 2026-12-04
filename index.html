@@ -153,6 +153,8 @@ const Q=[
 [20,"o","Назовите способы примирения и урегулирования спора, которые рассматривает тема 20.",null,null,50,4],
 [7,"o","Назовите двух субъектов процесса, которые не являются его участниками.",null,null,100,5]
 ];
+/* варианты ответа только на первых двух уровнях (10 и 20), дальше ответ пишут текстом */
+Q.forEach(q=>{if(q[6]<5&&q[5]>20)q[1]='o'});
 const ENC={s:'4tVxlsyWT5Qe9MztjelwNw==',i:'FwMcbzWmqRNjLLyH',d:'7BfiOvsYIc9RX6yWDIScQH7OJ7K38/WWQDhGFf2FCbsRjFD4RDETUpWdQe/ES0YQgnwFf76NvH+e8Hpq3EZJNn8mDprwWI0XQe+AmYDNR3K1IKdZbzivHMLWPzEfHlEF2NeAJzNLy02STvdml+b1TVq80famk2kSLGTGAHMK4ccRhupQnBsCDzJjFRvRWqi5zITJolp0dY8q+fp3Sk1GlTOwT+2ilT7b/lSh34q54Z0HKACCnfxaWAYAAsuXKu1B8OBe1htsbklgDB2XSfgOGoq3C+FA4XCDV27ncHR3cUw/MlYufmwxrsO5B8tLmWCg77zQ7RSE/CMkrotPdMXn2Xvg9nhEANcvvgPaJkj5CZQzyWSjZCNZfNkzB73bFAJql5Dak/qcoy9Ft/ss7RYufzZeD2qn6wg73kO3qp/nx3QXf8W6izYAHKMMgLTjiuqKODCIllYWQkA9UOJb5lvnEHtC/uBbhKmUxas5If+9ZQTZhsJa4FbCy4sb++Y2kmH54OwomJKEyRGu0eIsBoN+1DP6QafJX+Br7bZ768MCSY3eBZkJOgAm2mRQVJzrB454nSXuaeo8GVhQbO8GokLcAo3PInmZa38ZQHqGYy+pqtCCDO3CApuw5CSJ5uBiB24CNxvBQ0tmTscN9Ry6wBYLFHppSnlE4PmfV/KpAVR/VrGWMeDmbKSWzKbOxhYiIoZebtuvCU+g9liYz8KOVrVUfp2m/hcpbrpwxso7+xk79JoGjO1dGT+8uOX0IKEzgW6J1PClXS6Of8YcxZNk2vibzBoAzduy5ZMasz2cAHzrQp7Kx3+cc68gUXe75GWppwajkxBViKlI6bc3a200XwL52oeuarGkvlIUgXbxgx1oFClCzUWQslIrUd6ZAe6wEoRqkhjWUNh73PYI0pdVQtaTh6V2fFBIhmSShu1bbt5y8R7NYGApsitt2qxqVdYCu9sPkSev/NC3cKzYGHhImClLJMYp9NRbFZrOMCWy1ReEkl7vrRwQixbhgdeJhwAPBUheyvp8hqkpdU0CMtE+N9Nan0+7uRHEJhChH9AO1VaBBdpPASNdEvN8VACod6z/T58gb2lO8pNQgABd2ZkvEHVMAtWtqQ0f4194WTvZdvKwLf9F89K+p8rpX70XiCP1lU11uGDsAOe3oMx1OouS9Yjay/iPvyMO5mfkA5n+wvoaKDkXS84IiUfHb8cU8oMgKUMwWGhLCYvr57ikVIrHV0bztN33KvDWdzges2JZrriY4MrljFEaPX2M/ZwsREMXkYYSvolsLP0bmDQEpn0f1uMnSDVuBrU7NmC4vqjDJLVrNVHE+x6hDMjNE5qmHpnOoRYA0oi//C8OXuyVMffPCfZKJqBxivxphXgsGIZtg9Q7HVXF+u2+gVgfBchmS+cmLmyntV3yI2TWmLhUgqdnvNKG+4dTvxpahjfKqrauE7Lgsgmh+MFENA25yaGMUmjb5r2dUvUblmaMPTIPkpGk4KeNJdcgicxNW92YRN2Z/j0xgecqh2kWWzetv0ssCVlSStrKxbCQBQp/CjPOZwciygm1dUv4mcHOvKasWpB3GsLR0ZN1ykcrMfOUYEtda5fhcmGCngMJGN1ShRcGrHdfx/3HRtxYyvpROaajnZiIIX9FUPiGObl+LuY8Tnm7L0BTiKAhAHoME6d28d3frtFAsDx0ib8KD/aQ4S0vu2MbdccqIMJAE37ZCsUg9kULFNZ8nRUVopSytWqwXVNahwR1UPKeYjwqcEIMD8mEQHRQpSPR0jpkX+JnzbTg5vTLVrqR4r/2iAdRZO0BQPPCQY2xWkpk9Rj3FhD/+3QckmvDAo8/3kLq2EWkFrUc2FV1m4sDzHFRQroppcgX70tC5EKyPzvJQcSJiYmdmF6Fc79Isce0qE5fimTH9oUBfm7SluhJbVvMrztPWObjrHNBDeAA/sH667AaPNqUOxAGrnWwL1AtZRB1l60nwEgqvl94GcNR7uMs4g=='};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -160,6 +162,8 @@ const P=new URLSearchParams(location.search);
 let code=P.get('r');
 let isHost=!code,isScreen=false;
 const WORD='гражданский процесс',SCREEN_ID='kviz-screen-grazhdanskiy-process';
+/* свой ID: PeerJS не придётся запрашивать его у сервера отдельным запросом */
+function ownId(){return 'kviz-c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 let screens=[],lastMsg=0,scrPeer=null;
 const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
 const DEMO=P.has('demo');
@@ -183,7 +187,7 @@ async function unlock(login,pass){
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},k,b64(ENC.d))));
 }
 function openHost(A){
-  A.forEach((v,i)=>{Q[i][4]=v});authed=true;
+  A.forEach((v,i)=>{Q[i][4]=Q[i][1]==='o'&&typeof v==='number'?Q[i][3][v]:v});authed=true;
   try{sessionStorage.setItem('kviz-a',JSON.stringify(A))}catch(e){}
   render();goOnline();keepAwake();
 }
@@ -235,7 +239,7 @@ function openScreen(){
 }
 function startScreen(){
   try{if(peer)peer.destroy()}catch(e){}
-  const p=peer=new Peer();let timer=null,conn=null;
+  const p=peer=new Peer(ownId());let timer=null,conn=null;
   const again=()=>{if(peer!==p||timer)return;timer=setTimeout(()=>{if(peer===p)startScreen()},3000)};
   lastMsg=Date.now();
   const watch=setInterval(()=>{if(peer!==p){clearInterval(watch);return}if(Date.now()-lastMsg>10000){status='Нет связи с телефоном ведущего. Пробуем снова…';render();clearInterval(watch);again()}},2000);
@@ -299,7 +303,7 @@ function key(){return S.g+':'+S.qi}
 /* ---------- сеть: игрок ---------- */
 function startPlayer(){
   try{if(peer)peer.destroy()}catch(e){}
-  peer=new Peer();
+  peer=new Peer(ownId());
   peer.on('open',connect);
   peer.on('error',e=>{
     status=e.type==='peer-unavailable'?'Преподаватель ещё не открыл игру. Пробуем снова…':'Нет связи: '+e.type+'. Пробуем снова…';
@@ -446,12 +450,14 @@ function renderOv(){
   const h=$('ovh');if(h)h.onclick=()=>{hideOff=m.t+m.o.join();render()};
   const sk=$('ovsk');if(sk)sk.onclick=()=>goStage(m.t+m.o.join(),'shuf');
 }
+const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'← Вернуться':'↻ Попробовать заново')+'</button></div>';
+document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
 function render(){render0();try{renderOv()}catch(e){}}
 function render0(){
   const a=$('app');
   if(DEMO){demo(a);return}
   if(isScreen){screenView(a);return}
-  if(!isHost&&!ready){a.innerHTML='<div class="card">'+esc(status)+'</div>';return}
+  if(!isHost&&!ready){a.innerHTML='<div class="card">'+esc(status)+backBtn()+'</div>';return}
   if(isHost&&!authed){loginView(a);return}
   isHost?host(a):player(a);
   sendScreens();
@@ -546,7 +552,12 @@ function start(i){
     if(id==='out'){out.push(m[0].id);who[t]='не отвечает: '+m[0].name}
     if(id==='solo'){out=out.concat(m.slice(1).map(p=>p.id));who[t]='отвечает только: '+m[0].name}
   });
-  saveS({phase:'q',qi:i,rk:'',end:Date.now()+(Q[i][1]==='m'?45:90)*1000,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
+  saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',qi:i,rk:'',end:Date.now()+(Q[i][1]==='m'?45:90)*1000,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
+}
+function undoQuestion(){
+  if(S.phase!=='q'&&S.phase!=='judge')return;
+  players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=[null,null,null];
+  saveS(Object.assign({},S.undo,{phase:'idle',qi:-1,end:0,arm:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','','']}));
 }
 function useCard(i){
   const id=S.card[i];if(S.phase!=='q'||!id||CARDS[id].bad)return;
@@ -603,7 +614,7 @@ function joinUrl(){return location.origin+location.pathname+'?r='+(isScreen?SC.c
 
 /* ---------- ЭКРАН НА КОМПЬЮТЕРЕ (только показ) ---------- */
 function screenView(a){
-  if(!ready){a.innerHTML='<div class="card">'+esc(status)+'</div>';return}
+  if(!ready){a.innerHTML='<div class="card">'+esc(status)+backBtn()+'</div>';return}
   const q=Q[S.qi];
   let h=scoreboard();
   const head=()=>`<div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
@@ -623,7 +634,7 @@ function screenView(a){
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+'</div>';
   }
   if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
-  if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>'+h;
+  if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+backBtn()+'</div>'+h;
   a.innerHTML=h;
   if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:220,height:220});
 }
@@ -643,19 +654,19 @@ function host(a){
     <p class="rules">Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков, и финальный вопрос для всех за 100. Команды выбирают клетки по очереди. Команда получает долю очков вопроса по доле игроков, ответивших верно, поэтому команды разного размера в равных условиях. Открытые ответы (✎) оцениваете вы. После первого ответа команде выпадают три карточки: бонус, пустая карточка (ничего не происходит) и неприятность. Сначала видно, что в них, затем они перемешиваются и команда берёт одну вслепую. Команда с наименьшим счётом получает бонусы из самых сильных. Бонус включает ведущий во время вопроса, неприятность срабатывает сама. Новые карточки выпадают после верного ответа, когда прошлая потрачена.</p>`;
   }else if(S.phase==='q'&&S.off){
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
-    if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
+    if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}">${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
     h+=hint()+'<p class="mut">'+(q[1]==='m'?'Отметьте, какой вариант выбрала каждая команда:':'Отметьте команды, ответившие верно:')+'</p>'+
     TM.map((t,i)=>`<div class="bar"><b style="color:${t.c};min-width:120px">${t.n}</b>${(q[1]==='m'?L:['Верно','Неверно']).map((x,k)=>`<button class="btn ${offPick[i]===k?'':'alt'}" data-of="${i}:${k}">${x}</button>`).join('')}</div>`).join('')+
-    pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button></div></div>`;
+    pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='q'){
     const got=players.filter(ans).length;
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · ответили ${got} из ${players.length}</div><h2>${esc(q[2])}</h2>`;
-    if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt"><span class="n">${players.filter(p=>ans(p)&&ans(p).c===k).length}</span><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
-    h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button></div></div>`;
+    if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}"><span class="n">${players.filter(p=>ans(p)&&ans(p).c===k).length}</span>${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
+    h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='judge'){
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
     TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${ans(p)?esc(ans(p).t):'—'}</span></label>`).join('')).join('')+
-    '<div class="bar"><button class="btn" id="aw">Начислить очки</button></div></div>';
+    '<div class="bar"><button class="btn" id="aw">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>';
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.off?(S.cnt[i]?'верно':'неверно'):'верно '+S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
@@ -673,7 +684,8 @@ function host(a){
   a.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>useCard(+b.dataset.pk));
   a.querySelectorAll('[data-help]').forEach(e=>e.onchange=()=>saveS({help:put(S.help,+e.dataset.help,+e.value)}));
   a.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>takeCard(...b.dataset.take.split(':').map(Number)));
-  a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{showAns=false;start(+b.dataset.q)});
+  a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{showAns=false;start(+b.dataset.q);const c=$('app').querySelector('.card h2');if(c)c.parentNode.scrollIntoView()});
+  a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
   if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
