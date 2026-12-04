@@ -98,6 +98,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .tag.g{color:var(--ok)}.tag.r{color:var(--bad)}.tag.n{color:var(--mut)}
 .rl h3{margin:20px 0 6px;font-size:19px}.rl ul{margin:6px 0;padding-left:20px}.rl li{margin:5px 0}
 .spb{border:2px solid var(--ok);border-radius:10px;padding:10px 12px;margin:12px 0}
+.cf.r-r{box-shadow:0 0 22px 3px #38bdf8aa,0 14px 50px #000c}
+.cf.r-e{box-shadow:0 0 28px 6px #a855f7aa,0 14px 50px #000c}
+.cf.r-s{box-shadow:0 0 0 3px #c084fc,0 0 38px 10px #a855f7aa,0 14px 50px #000c}
+.fr{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;margin:8px 0;background:var(--card)}
+.fr .pl{font-size:34px}.fr .nm{font-size:clamp(18px,3vw,28px);font-weight:800;color:var(--c)}.fr .sc{margin-left:auto;font-size:clamp(30px,5vw,56px);font-weight:800;color:var(--c);line-height:1}
+.cf.r-l{box-shadow:0 0 0 3px #fbbf24,0 0 38px 10px #fbbf24aa,0 14px 50px #000c}
+.cf .ct small{display:block;font-size:.78em;letter-spacing:.1em;opacity:.9}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -113,21 +120,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 const TM=[{n:'Истцы',c:'var(--c0)'},{n:'Ответчики',c:'var(--c1)'},{n:'Третьи лица',c:'var(--c2)'}];
 const L=['А','Б','В'];
 const CAT=["Основы процесса", "Подведомственность и подсудность", "Участники и производства", "Принципы и стадии", "Сроки, извещения, ВКС"];
+const RAR={c:{n:'обычная',w:60},r:{n:'редкая',w:25},e:{n:'эпическая',w:11},l:{n:'легендарная',w:4},s:{n:'секретная',w:0}};
+const SECRET_P=0.25;
 const CARDS={
- x2:{n:'Увеличение исковых требований',d:'Бонус: очки всей команды за этот вопрос ×2.'},
- min:{n:'Возражение на иск',d:'Бонус: даже если команда ошибётся, она получит половину очков вопроса.'},
- claim:{n:'Самостоятельные требования',d:'+10 себе, −5 каждому сопернику.'},
- call:{n:'Звонок Игорю',d:'Не знаете ответ — за вас отвечает другая команда. Ответит верно — очки ваши, нет — вам −4.',help:1},
- test:{n:'Подсказка эксперта',d:'Любой один открытый вопрос (✎) ваша команда получает в виде теста.'},
- steal:{n:'Взыскание долга',d:'При верном ответе +10 себе и −10 самому сильному сопернику.'},
- peace:{n:'Мировое соглашение',d:'+15 вам и по +5 соперникам.'},
- safe:{n:'Неприкосновенность',d:'Бонус: команда гарантированно получает не меньше 5 очков за этот вопрос.'},
- gift:{n:'Госпошлина возвращена',d:'+15 очков сразу.',now:1},
- out:{n:'Отвод команды',d:'Штраф: команда не сможет ответить на следующий чужой вопрос. На свои вопросы отвечает как обычно.',bad:1},
- once:{n:'Без права на изменение',d:'Штраф: на следующем вопросе первый ответ команды окончательный, исправить нельзя.',bad:1},
- mega:{n:'Решение Верховного Суда',d:'Очки за вопрос ×3 и ещё +20, если большинство команды ответило верно.'},
- none:{n:'Пустая карточка',d:'Ничего не происходит.',now:1,empty:1},
- costs:{n:'Судебные расходы',d:'По +5 каждому сопернику сразу.',bad:1,now:1}
+ gift:{n:'Госпошлина возвращена',d:'+15 очков сразу.',r:'c',now:1},
+ claim:{n:'Самостоятельные требования',d:'+10 вам, −5 каждому сопернику.',r:'c',now:1},
+ peace:{n:'Мировое соглашение',d:'+15 вам и +5 каждому сопернику.',r:'c',now:1},
+ steal:{n:'Взыскание долга',d:'+10 вам и −10 самому сильному сопернику.',r:'r',now:1},
+ appeal:{n:'Апелляция',d:'Если у вас наименьший счёт: +20, иначе +5.',r:'r',now:1},
+ lottery:{n:'Судебная лотерея',d:'Случайно +5, +15 или +30 очков.',r:'r',now:1},
+ seize:{n:'Обеспечительные меры',d:'+15 вам и −10 каждому сопернику.',r:'e',now:1},
+ jackpot:{n:'Крупный иск удовлетворён',d:'+30 очков сразу.',r:'e',now:1},
+ mega:{n:'Решение Верховного Суда',d:'+50 очков сразу.',r:'l',now:1},
+ swap:{n:'Пересмотр дела',d:'Вы меняетесь очками с самым сильным соперником. Если вы и так впереди: +15.',r:'l',now:1},
+ costs:{n:'Судебные расходы',d:'Каждый соперник получает +5.',r:'c',bad:1,now:1},
+ fine:{n:'Штраф суда',d:'−10 очков.',r:'c',bad:1,now:1},
+ penya:{n:'Пеня',d:'−5 очков.',r:'c',bad:1,now:1},
+ arrest:{n:'Арест счёта',d:'−20 очков.',r:'r',bad:1,now:1},
+ gifto:{n:'Невыгодная сделка',d:'Каждый соперник получает +10.',r:'r',bad:1,now:1},
+ tax:{n:'Налог',d:'Вы теряете 20% очков (округляется).',r:'r',bad:1,now:1},
+ big:{n:'Крупный штраф',d:'−30 очков.',r:'e',bad:1,now:1},
+ lost:{n:'Проигранный процесс',d:'−20 вам и +10 каждому сопернику.',r:'e',bad:1,now:1},
+ bankrupt:{n:'Банкротство',d:'Вы теряете половину очков.',r:'l',bad:1,now:1},
+ none:{n:'Пустая карточка',d:'Ничего не происходит.',r:'c',now:1,empty:1},
+ sgen:{n:'Дар слабейшему',d:'Отдайте часть очков самой слабой команде, сколько — решаете вы. От 50: передача и +10 обеим командам. От 1 до 49: просто передача. Ноль: вы теряете 10.',r:'s',now:1,sec:1},
+ snot:{n:'Проверка конспекта',d:'Покажите конспект преподавателю. Если конспект слабый, преподаватель сам решает, сколько очков снять.',r:'s',now:1,sec:1},
+ sdon:{n:'Благотворительность',d:'Выбор: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 вам, а если вы лидер по очкам, −30.',r:'s',now:1,sec:1,once:1}
 };
 // [-, тип m|o, вопрос, варианты (для o открываются карточкой «Тест»), ответ (зашифрован в ENC), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
 const Q=[
@@ -255,7 +273,7 @@ let screens=[],lastMsg=0,scrPeer=null;
 const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
 const DEMO=P.has('demo');
 let S={phase:'idle',g:1,qi:-1,end:0,scores:[0,0,0],used:[],ok:[],gain:[0,0,0],cnt:[0,0,0],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']};
-let rules=false,rsig='',authed=false,showAns=false,sheet=false,loginErr='',offPick=[null,null,null];
+let rules=false,rsig='',authed=false,showAns=false,sheet=false,loginErr='',offPick=[null,null,null],offAt=[null,null,null];
 let me=null,players=[],PM={},conns={},draft='',nameDraft='',judge={},resetArm=false,ready=false,status='Подключение…',peer=null,hostConn=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);ls.set('kviz-uid',uid)}
@@ -285,9 +303,9 @@ let SHOW=false;
 const SHOWQ={m:[['Пробный вопрос: сколько команд в квизе?',['две','три','пять'],1],['Пробный вопрос: кто начисляет очки за открытые ответы?',['игроки','никто','ведущий'],2],['Пробный вопрос: кто рассматривает гражданские дела?',['суд','почта','библиотека'],0]],
   o:[['Пробный открытый вопрос: назовите команды квиза.',['Истцы, Ответчики, Третьи лица','Судьи, Адвокаты, Свидетели','Первые, Вторые, Третьи'],0,'Истцы, Ответчики, Третьи лица'],['Пробный открытый вопрос: сколько всего команд?',['две','три','четыре'],1,'Три']]};
 function openShow(){
-  SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;offPick=[null,null,null];PM={};players=[];
+  SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;offPick=[null,null,null];offAt=[null,null,null];PM={};players=[];
   Q.forEach((q,i)=>{const m=q[5]<=20&&q[6]<5,x=m?SHOWQ.m[i%3]:SHOWQ.o[i%2];Q[i]=[0,m?'m':'o',x[0],x[1],m?x[2]:x[3],q[5],q[6],x[2]]});
-  S=Object.assign({},S,{off:true,one:false,phase:'idle',qi:-1,end:0,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','',''],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],gold:[0,0,0],rv:null});
+  S=Object.assign({},S,{sdon:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','',''],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],gold:[0,0,0],rv:null});
   render();
 }
 function showForm(a){
@@ -478,8 +496,23 @@ function demo(a){
 
 /* ---------- карточки на весь экран ---------- */
 const IC={
+sdon:'<circle cx="100" cy="100" r="46" fill="#fde047"/><text x="100" y="116" text-anchor="middle" font-size="44" font-weight="800" fill="#4c1d95">+30</text><path d="M52 160C70 140 130 140 148 160" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>',
+sgen:'<path d="M100 156C40 112 52 54 100 82 148 54 160 112 100 156Z" fill="#fff"/><circle cx="100" cy="108" r="24" fill="#fde047"/><text x="100" y="118" text-anchor="middle" font-size="28" font-weight="800" fill="#4c1d95">₽</text>',
+snot:'<rect x="54" y="30" width="92" height="128" rx="8" fill="#fff"/><path d="M72 62H128M72 86H128M72 110H112" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="146" cy="150" r="26" fill="#fde047"/><text x="146" y="161" text-anchor="middle" font-size="34" font-weight="800" fill="#4c1d95">?</text>',
+appeal:'<rect x="56" y="74" width="88" height="96" rx="8" fill="#fff"/><path d="M100 28V78M74 54L100 28 126 54" stroke="#fde047" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 106H128M72 128H128M72 150H110" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>',
+lottery:'<rect x="48" y="48" width="104" height="104" rx="18" fill="#fff"/><g fill="#14532d"><circle cx="76" cy="76" r="9"/><circle cx="124" cy="76" r="9"/><circle cx="100" cy="100" r="9"/><circle cx="76" cy="124" r="9"/><circle cx="124" cy="124" r="9"/></g>',
+seize:'<rect x="40" y="90" width="120" height="70" rx="10" fill="#fff"/><path d="M40 102C40 52 160 52 160 102Z" fill="#fde047"/><rect x="90" y="108" width="20" height="26" rx="4" fill="#0f766e"/>',
+jackpot:'<rect x="28" y="58" width="144" height="84" rx="14" fill="#fff"/><text x="100" y="120" text-anchor="middle" font-size="54" font-weight="800" fill="#14532d">777</text><g fill="#fde047"><path d="M30 34l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M166 160l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>',
+swap:'<path d="M36 76H150M124 50L152 76 124 102" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 128H50M76 102L48 128 76 154" stroke="#fde047" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+penya:'<circle cx="100" cy="104" r="58" fill="#fff"/><path d="M100 64V104L128 120" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/><text x="166" y="42" font-size="30" font-weight="800" fill="#fde047" text-anchor="middle">−5</text>',
+arrest:'<rect x="52" y="88" width="96" height="82" rx="12" fill="#fff"/><path d="M70 88V66a30 30 0 0 1 60 0V88" stroke="#fde047" stroke-width="12" fill="none"/><text x="100" y="146" text-anchor="middle" font-size="38" font-weight="800" fill="#7f1d1d">−20</text>',
+gifto:'<rect x="48" y="86" width="104" height="76" rx="8" fill="#fff"/><rect x="42" y="64" width="116" height="26" rx="6" fill="#fde047"/><path d="M100 64V162" stroke="#7f1d1d" stroke-width="10"/><path d="M100 64C80 30 56 46 72 62ZM100 64C120 30 144 46 128 62Z" fill="#fff"/><text x="170" y="40" font-size="28" font-weight="800" fill="#fde047" text-anchor="middle">+10</text>',
+tax:'<circle cx="68" cy="68" r="22" fill="#fff"/><circle cx="132" cy="132" r="22" fill="#fff"/><path d="M152 46L48 154" stroke="#fde047" stroke-width="15" stroke-linecap="round"/>',
+big:'<circle cx="100" cy="84" r="48" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="100" y="102" text-anchor="middle" font-size="50" font-weight="800" fill="#7f1d1d">−30</text><path d="M100 146V176M84 160L100 178 116 160" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+lost:'<g transform="rotate(-35 100 80)"><rect x="52" y="30" width="96" height="40" rx="9" fill="#fff"/><rect x="94" y="66" width="13" height="74" rx="5" fill="#fde047"/></g><rect x="52" y="150" width="96" height="14" rx="5" fill="#fff"/><text x="168" y="62" font-size="30" font-weight="800" fill="#fde047" text-anchor="middle">−20</text>',
+bankrupt:'<circle cx="100" cy="100" r="60" fill="#fde047" stroke="#fff" stroke-width="5"/><path d="M104 40L90 84 114 108 92 160" stroke="#7f1d1d" stroke-width="7" fill="none" stroke-linejoin="round"/><text x="100" y="122" text-anchor="middle" font-size="60" font-weight="800" fill="#7f1d1d">½</text>',
 rush:'<circle cx="100" cy="108" r="62" fill="#fff"/><path d="M100 108V46A62 62 0 0 1 100 170Z" fill="#fde047"/><path d="M100 108V68" stroke="#7f1d1d" stroke-width="9" stroke-linecap="round"/><rect x="86" y="22" width="28" height="16" rx="5" fill="#fff"/>',
-mega:'<polygon points="30,150 38,60 72,100 100,42 128,100 162,60 170,150" fill="#fde047" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="100" y="140" text-anchor="middle" font-size="44" font-weight="800" fill="#14532d">×3</text>',
+mega:'<polygon points="30,150 38,60 72,100 100,42 128,100 162,60 170,150" fill="#fde047" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="100" y="140" text-anchor="middle" font-size="44" font-weight="800" fill="#14532d">+50</text>',
 once:'<rect x="52" y="88" width="96" height="80" rx="12" fill="#fff"/><path d="M70 88V66a30 30 0 0 1 60 0V88" stroke="#fde047" stroke-width="12" fill="none"/><text x="100" y="146" text-anchor="middle" font-size="54" font-weight="800" fill="#7f1d1d">1</text>',
 test:'<g fill="#fff"><rect x="40" y="38" width="120" height="32" rx="9"/><rect x="40" y="130" width="120" height="32" rx="9"/></g><rect x="40" y="84" width="120" height="32" rx="9" fill="#fde047"/><path d="M86 100l9 9 18-18" stroke="#14532d" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 x2:'<text x="100" y="128" text-anchor="middle" font-size="96" font-weight="800" fill="#fff">×2</text><g fill="#fde047"><path d="M28 40l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/><path d="M168 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>',
@@ -501,13 +534,16 @@ none:'<rect x="44" y="44" width="112" height="112" rx="14" fill="none" stroke="#
 costs:'<ellipse cx="100" cy="150" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><ellipse cx="100" cy="128" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><ellipse cx="100" cy="106" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><text x="100" y="70" text-anchor="middle" font-size="46" font-weight="800" fill="#fff">+5</text>'
 };
 function art(id){
-  const bad=CARDS[id].bad,em=CARDS[id].empty,a=bad?'#7f1d1d':em?'#334155':'#0f766e',b=bad?'#e4572e':em?'#64748b':'#22c55e';
+  const sec=CARDS[id].sec,bad=CARDS[id].bad,em=CARDS[id].empty,a=sec?'#4c1d95':bad?'#7f1d1d':em?'#334155':'#0f766e',b=sec?'#c026d3':bad?'#e4572e':em?'#64748b':'#22c55e';
   return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(CARDS[id].n)}"><defs><linearGradient id="ag${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="200" rx="14" fill="url(#ag${id})"/>${IC[id]||''}</svg>`;
 }
 const BACK='<svg viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs><rect width="200" height="300" rx="16" fill="url(#bk)"/><rect x="10" y="10" width="180" height="280" rx="11" fill="none" stroke="#fde68a" stroke-width="3"/><rect x="18" y="18" width="164" height="264" rx="8" fill="none" stroke="#fde68a" stroke-width="1" stroke-dasharray="3 5"/><g stroke="#fde68a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M100 62V196M70 196H130M100 62m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M46 86H154"/><path d="M46 86L26 136M46 86L66 136M26 136Q46 160 66 136M154 86L134 136M154 86L174 136M134 136Q154 160 174 136"/></g><g fill="#fde68a" opacity=".85"><path d="M100 226l5 11 11 2-8 8 2 12-10-6-10 6 2-12-8-8 11-2z" transform="translate(0 -6)"/></g></svg>';
-function frontCard(id){
-  const c=CARDS[id],k=c.bad?'#c0392b':c.empty?'#64748b':'#15803d';
-  return `<div class="cf" style="--k:${k}"><div class="ct">${c.bad?'⚠ ШТРАФ':c.empty?'○ ПУСТО':'★ БОНУС'}</div><div class="ca">${art(id)}</div><div class="cn">${esc(c.n)}</div><div class="cd">${esc(c.d)}</div></div>`;
+const HID='<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#c026d3"/></linearGradient></defs><rect width="200" height="200" rx="14" fill="url(#agH)"/><text x="100" y="140" text-anchor="middle" font-size="130" font-weight="800" fill="#fff">?</text></svg>';
+function frontCard(id,hide){
+  const c=CARDS[id];
+  if(c.sec&&hide)return `<div class="cf r-s" style="--k:#6d28d9"><div class="ct">🔒 СЕКРЕТНАЯ</div><div class="ca">${HID}</div><div class="cn">Секретная карточка</div><div class="cd">Что в ней, станет известно, когда её откроют.</div></div>`;
+  const k=c.sec?'#6d28d9':c.bad?'#c0392b':c.empty?'#64748b':'#15803d';
+  return `<div class="cf r-${c.r}" style="--k:${k}"><div class="ct">${c.sec?'🔒 СЕКРЕТНАЯ':c.bad?'⚠ ШТРАФ':c.empty?'○ ПУСТО':'★ БОНУС'}<br><small>${c.empty||c.sec?'':RAR[c.r].n.toUpperCase()}</small></div><div class="ca">${art(id)}</div><div class="cn">${esc(c.n)}</div><div class="cd">${esc(c.d)}</div></div>`;
 }
 let seenRv,dismissedRv=0,hideOff='',ovSig='',stKey='',stage='show',stTimers=[];
 function goStage(k,st){
@@ -517,7 +553,7 @@ function goStage(k,st){
   render();
 }
 function ovModel(){
-  if(S.rv&&S.rv.s!==dismissedRv&&S.phase!=='q'&&S.phase!=='judge')return{kind:'rv',t:S.rv.t,id:S.rv.id,s:S.rv.s};
+  if(S.rv&&S.rv.s!==dismissedRv&&S.phase!=='q'&&S.phase!=='judge')return{kind:'rv',t:S.rv.t,id:S.rv.id,s:S.rv.s,x:S.rv.x||''};
   if(S.phase!=='idle'&&S.phase!=='rev')return null;
   let t,act=false;
   if(isScreen)t=[0,1,2].find(i=>S.offer&&S.offer[i]);
@@ -544,7 +580,7 @@ function renderOv(){
   const t=TM[m.t];
   ov.style.setProperty('--c',t.c);ov.hidden=false;
   if(m.kind==='rv'){
-    ov.innerHTML=`<h2>Команда «${esc(t.n)}» вытянула карточку</h2>${frontCard(m.id)}<button class="ghost" id="ovx">Закрыть</button>`;
+    ov.innerHTML=`<h2>Команда «${esc(t.n)}» вытянула карточку</h2>${frontCard(m.id)}${m.x?`<h2>${esc(m.x)}</h2>`:''}<button class="ghost" id="ovx">Закрыть</button>`;
     ov.onclick=()=>{dismissedRv=m.s;render()};
     return;
   }
@@ -552,7 +588,7 @@ function renderOv(){
   const btns=m.act?`<div class="bar" style="justify-content:center;margin:0">${stage==='show'?'<button class="ghost" id="ovsk">Запомнили, перемешать</button>':''}<button class="ghost" id="ovh">Свернуть</button></div>`:'';
   if(stage==='show'){
     const so=m.o.slice().sort((x,y)=>rank(x)-rank(y));
-    ov.innerHTML=`<h2>Команда «${esc(t.n)}»: смотрим, что в карточках</h2>${boostNote(m.t)}<div class="deck">${so.map(frontCard).join('')}</div><div class="pv"><p class="mut">Запомните. Сейчас их перемешают.</p>${preview(m.o)}</div>${btns}`;
+    ov.innerHTML=`<h2>Команда «${esc(t.n)}»: смотрим, что в карточках</h2>${boostNote(m.t)}<div class="deck">${so.map(id=>frontCard(id,true)).join('')}</div><div class="pv"><p class="mut">Запомните. Сейчас их перемешают.</p>${preview(m.o)}</div>${btns}`;
   }else if(stage==='shuf'){
     ov.innerHTML=`<h2>Перемешиваем…</h2><div class="deck shuf">${m.o.map(()=>`<div class="fc" style="cursor:default">${BACK}</div>`).join('')}</div><p class="mut" style="margin:0">Где какая карточка, теперь неизвестно.</p>`;
   }else{
@@ -570,34 +606,34 @@ function renderOv(){
 const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'← Вернуться':'↻ Попробовать заново')+'</button></div>';
 document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
 
-const ctag=id=>{const c=CARDS[id];return c.empty?['n','Пустая']:c.bad?['r',c.now?'Штраф · сразу':'Штраф · на следующем вопросе']:c.now?['g','Бонус · сразу']:id==='mega'?['g','Бонус · редкий']:['g','Бонус · включает ведущий'];};
-const CEX={mega:'Выпадает только после серии: вся команда ответила верно два раза подряд.',out:'Ждёт ближайшего чужого вопроса. На своём вопросе и на финале не срабатывает.',test:'Работает только на открытых вопросах (✎). На тестах карточка не нужна.',call:'Включайте на вопросе, когда команда не знает ответ.',steal:'Нужен верный ответ команды. Очки снимаются у соперника с наибольшим счётом.',x2:'Умножаются очки, которые команда получила за вопрос.',gift:'Карточка не занимает слот, очки начисляются сразу.',costs:'Карточка не занимает слот, соперники получают очки сразу.',none:'Выпадает в каждой тройке, чтобы не все карточки были значимыми.'};
+const ctag=id=>{const c=CARDS[id];return c.empty?['n','Пустая']:[c.bad?'r':'g',(c.bad?'Штраф':'Бонус')+' · '+RAR[c.r].n]};
+const CEX={lottery:'Размер выигрыша определяется случайно в момент открытия.',appeal:'Наименьший счёт сравнивается с остальными командами.',swap:'Самая сильная карточка для отстающей команды.',tax:'Чем больше очков, тем больше потеря.',bankrupt:'Бьёт по лидеру сильнее всего.',mega:'Выпадает редко. Бывает и после серии верных ответов.',none:'Лежит в большинстве троек. Иногда вместо неё выпадает секретная карточка.'};
 const cardRow=id=>{const c=CARDS[id],t=ctag(id);return `<div class="rc">${art(id)}<div><b>${esc(c.n)}</b><span class="tag ${t[0]}">${t[1]}</span><p>${esc(c.d)}</p>${CEX[id]?`<p class="mut">${esc(CEX[id])}</p>`:''}</div></div>`};
+const srt=a=>a.slice().sort((x,y)=>'crel'.indexOf(CARDS[x].r)-'crel'.indexOf(CARDS[y].r));
 function rulesHtml(){
   const g=ids=>ids.map(cardRow).join('');
   return `<div class="card rl"><h2>Правила игры</h2>
-<p class="mut">Сейчас: <b>${S.nc?'режим без карточек':'карточки включены'}</b>. Перехват: <b>${smL()}</b>.</p>
+<p class="mut">Сейчас: <b>${S.nc?'режим без карточек':'карточки включены'}</b>.</p>
 <h3>Ход игры</h3><ul>
 <li>Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков. Финальный вопрос для всех стоит 100 очков.</li>
 <li>Команды выбирают клетки по очереди: Истцы, Ответчики, Третьи лица. Финальный вопрос выбирать не нужно.</li>
 <li>Отвечают <b>все команды сразу</b>. На тест (А, Б, В) даётся 45 секунд, на открытый вопрос (✎) 90 секунд. Ответ можно менять до конца времени. Открытые ответы оценивает ведущий.</li>
 <li>Команда получает очки вопроса по доле игроков, ответивших верно. Так команды разного размера в равных условиях. Без телефонов команда отвечает целиком: верно — все очки, неверно — ноль.</li>
 <li>Счёт команды не уходит ниже нуля.</li></ul>
-<h3>Перехват</h3><ul>
-<li>Если команда, выбравшая вопрос, не ответила верно (кроме финала), его перехватывает другая команда, ответившая верно.</li>
-<li>Награда за перехват: ${S.nc?'<b>+10 очков</b>':'выбор одной карточки из трёх бонусов. В режиме без карточек это +10 очков'}.</li>
-<li>Если верно ответили сразу две команды, решает правило, выбранное ведущим: <b>кто быстрее</b> (чей верный ответ пришёл раньше), <b>жребий</b> или <b>команды сами</b> договариваются, а ведущий отмечает итог. Без телефонов команды отвечают устно, и «кто быстрее» определяет ведущий.</li>
-<li>Сейчас: ${SM_DESC[smode()]}.</li></ul>
 <h3>Как работают карточки</h3><ul>
-<li>Первый раз карточки выпадают после первого ответа команды, потом — после верного ответа, если прошлая карточка уже потрачена.</li>
+<li>Первый раз карточки выпадают после первого ответа команды, потом — после верного ответа.</li>
 <li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают, и команда выбирает одну вслепую. Засчитывается первое нажатие.</li>
-<li><b>Бонус</b> ведущий включает во время вопроса, когда команда об этом просит. У команды одновременно только одна карточка. Мгновенные бонусы срабатывают сразу.</li>
-<li><b>Штраф</b> срабатывает сам на следующем вопросе, а мгновенный — сразу. Штрафы не отнимают набранные очки.</li>
-<li>Если команда отстаёт и у неё наименьший счёт, бонус в её тройке будет из самых сильных.</li>
-<li>Если вся команда дважды подряд ответила верно, следующая тройка рискованная: «Решение Верховного Суда» и два штрафа.</li></ul>
-<h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы, очки и перехват (+10 очков). Все карточки ниже тогда не выпадают.</p>
-<h3>Бонусы (баффы)</h3>${g(['x2','min','safe','claim','steal','peace','call','test','mega','gift'])}
-<h3>Штрафы (дебаффы)</h3>${g(['out','once','costs'])}
+<li><b>Все карточки мгновенные.</b> Эффект срабатывает сразу, как карточку открыли. Ничего включать не нужно, карточки не копятся.</li>
+<li><b>Редкость.</b> Чем реже карточка, тем она сильнее. Сначала разыгрывается редкость: обычная 60%, редкая 25%, эпическая 11%, легендарная 4%. Потом карточка этой редкости. Легендарные бывают и среди штрафов.</li>
+<li>Очки команды не уходят ниже нуля.</li>
+<li><b>Секретные карточки.</b> Иногда вместо пустой карточки в тройке лежит секретная. Что в ней, никто не знает, пока её не откроют. Некоторые эффекты ведущий вписывает сам.</li>
+<li><b>Благотворительность.</b> Одна особая секретная карточка, один раз за игру, ближе к середине (в обычный жребий она не входит). Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 команде, а если она лидирует по очкам, −30.</li>
+<li>Если команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li>
+<li>Если вся команда дважды подряд ответила верно, следующая тройка рискованная: один очень мощный бонус и два штрафа.</li></ul>
+<h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
+<h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы и очки. Все карточки ниже тогда не выпадают.</p>
+<h3>Бонусы (баффы)</h3>${g(srt(GOODS()))}
+<h3>Штрафы (дебаффы)</h3>${g(srt(BADS()))}
 <h3>Пустая карточка</h3>${g(['none'])}
 <div class="bar"><button class="btn" data-rb type="button">← К игре</button></div></div>`;
 }
@@ -617,39 +653,64 @@ function render0(){
   if(status!=='ok'&&!(isHost&&S.off)){a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>')}
 }
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const BEST=['x2','claim','steal','peace','gift'];
+const BEST=['appeal','steal','seize','jackpot','swap'];
 const behind=(sc,i)=>sc[i]===Math.min(...sc)&&sc[i]<Math.max(...sc);
-function draw(boost){
-  const all=Object.keys(CARDS).filter(k=>k!=='mega'),good=shuffle(boost?BEST:all.filter(k=>!CARDS[k].bad&&!CARDS[k].empty)),bad=shuffle(all.filter(k=>CARDS[k].bad));
-  return shuffle([good[0],'none',bad[0]]);
+/* редкость: сначала тир (60/25/11/4), потом карточка внутри тира */
+function pickW(pool){
+  const t={c:[],r:[],e:[],l:[]};pool.forEach(k=>t[CARDS[k].r].push(k));
+  const av=Object.keys(t).filter(x=>t[x].length);let x=Math.random()*av.reduce((a,b)=>a+RAR[b].w,0);
+  for(const b of av){x-=RAR[b].w;if(x<0)return shuffle(t[b])[0]}
+  return shuffle(pool)[0];
+}
+const BADS=()=>Object.keys(CARDS).filter(k=>CARDS[k].bad),GOODS=()=>Object.keys(CARDS).filter(k=>!CARDS[k].bad&&!CARDS[k].empty&&!CARDS[k].sec),SECRETS=()=>Object.keys(CARDS).filter(k=>CARDS[k].sec&&!CARDS[k].once);
+function draw(boost,sd){
+  return shuffle([boost?shuffle(BEST)[0]:pickW(GOODS()),sd?'sdon':Math.random()<SECRET_P?shuffle(SECRETS())[0]:'none',pickW(BADS())]);
 }
 /* что лежит в трёх карточках: сначала бонусы, потом неприятность, чтобы порядок не выдавал их места */
-const rank=id=>CARDS[id].bad?2:CARDS[id].empty?1:0;
-const preview=o=>o.slice().sort((x,y)=>rank(x)-rank(y)).map(id=>`<p style="margin:6px 0"><b class="${CARDS[id].bad?'bad':CARDS[id].empty?'mut':'good'}">${CARDS[id].bad?'⚠':CARDS[id].empty?'○':'★'} ${CARDS[id].n}.</b> ${CARDS[id].d}</p>`).join('');
+const rank=id=>CARDS[id].bad?2:(CARDS[id].empty||CARDS[id].sec)?1:0;
+const preview=o=>o.slice().sort((x,y)=>rank(x)-rank(y)).map(id=>{const c=CARDS[id];if(c.sec)return '<p style="margin:6px 0"><b class="mut">🔒 Секретная карточка.</b> Что в ней, станет известно, когда её откроют.</p>';return `<p style="margin:6px 0"><b class="${c.bad?'bad':c.empty?'mut':'good'}">${c.bad?'⚠':c.empty?'○':'★'} ${c.n}${c.empty?'':' · '+RAR[c.r].n}.</b> ${c.d}</p>`}).join('');
 const put=(arr,i,v)=>arr.map((x,j)=>j===i?v:x);
-const drawHot=()=>shuffle(['mega'].concat(shuffle(Object.keys(CARDS).filter(k=>CARDS[k].bad)).slice(0,2)));
-const drawGold=()=>shuffle(Object.keys(CARDS).filter(k=>k!=='mega'&&!CARDS[k].bad&&!CARDS[k].empty)).slice(0,3);
+const drawHot=()=>{const a=pickW(BADS()),b=pickW(BADS().filter(k=>k!==a));return shuffle([shuffle(['mega','swap','seize','jackpot'])[0],a,b])};
+const drawGold=()=>shuffle(GOODS().filter(k=>CARDS[k].r!=='l')).slice(0,3);
 function takeCard(i,k){
   const o=S.offer[i];if(!o||!o[k]||S.phase==='q'||S.phase==='judge')return;
-  const id=o[k],c=CARDS[id];let sc=S.scores.slice();
-  if(id==='gift')sc[i]+=15;
-  if(id==='fine')sc[i]=Math.max(0,sc[i]-10);
-  if(id==='costs')sc=sc.map((v,j)=>j===i?v:v+5);
-  saveS({scores:sc,offer:put(S.offer,i,null),card:put(S.card,i,c.now?S.card[i]:id),gold:put(S.gold||[0,0,0],i,0),last:put(S.last,i,(c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d),rv:{t:i,id,s:Date.now()}});
+  const id=o[k],c=CARDS[id],sc=S.scores.slice();
+  const opp=[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
+  const add=(j,v)=>{sc[j]=Math.max(0,sc[j]+v)};
+  const lead=()=>opp.slice().sort((a,b)=>sc[b]-sc[a])[0];
+  let x='';
+  const pq=(S.pq||[]).slice();if(c.sec)pq.push({t:i,id});
+  switch(id){
+    case 'gift':add(i,15);break;
+    case 'claim':add(i,10);opp.forEach(j=>add(j,-5));break;
+    case 'peace':add(i,15);opp.forEach(j=>add(j,5));break;
+    case 'steal':{const l=lead();add(i,10);if(l!==undefined)add(l,-10);break}
+    case 'appeal':{const lo=behind(sc,i);add(i,lo?20:5);x=lo?'вы отстаёте: +20':'вы не последние: +5';break}
+    case 'lottery':{const v=[5,15,30][Math.floor(Math.random()*3)];add(i,v);x='выпало +'+v;break}
+    case 'seize':add(i,15);opp.forEach(j=>add(j,-10));break;
+    case 'jackpot':add(i,30);break;
+    case 'mega':add(i,50);break;
+    case 'swap':{const l=lead();if(l!==undefined&&sc[l]>sc[i]){const t=sc[i];sc[i]=sc[l];sc[l]=t;x='очками поменялись с «'+TM[l].n+'»'}else{add(i,15);x='вы впереди: +15'}break}
+    case 'costs':opp.forEach(j=>add(j,5));break;
+    case 'fine':add(i,-10);break;
+    case 'penya':add(i,-5);break;
+    case 'arrest':add(i,-20);break;
+    case 'gifto':opp.forEach(j=>add(j,10));break;
+    case 'tax':{const v=Math.round(sc[i]*0.2);add(i,-v);x='−'+v;break}
+    case 'big':add(i,-30);break;
+    case 'lost':add(i,-20);opp.forEach(j=>add(j,10));break;
+    case 'bankrupt':{const v=Math.floor(sc[i]/2);add(i,-v);x='−'+v;break}
+  }
+  saveS({scores:sc,pq,offer:put(S.offer,i,null),card:put(S.card,i,null),gold:put(S.gold||[0,0,0],i,0),last:put(S.last,i,(c.sec?'🔒 ':c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d+(x?' → '+x:'')),rv:{t:i,id,s:Date.now(),x}});
 }
 const boostNote=i=>S.gold&&S.gold[i]?'<p class="good"><b>Перехват! Все три карточки — бонусы.</b>'+(S.card[i]?' Если выпадет бонус на вопрос, он заменит прежнюю карточку.':'')+'</p>':S.hot&&S.hot[i]?'<p class="good"><b>Серия верных ответов! Ставки выше: один очень мощный бонус и два штрафа.</b></p>':S.boost&&S.boost[i]?'<p class="good"><b>Команда отстаёт: бонусы из самых сильных!</b></p>':'';
 function offerHtml(i){
   return boostNote(i)+'<p class="mut">В этих трёх карточках:</p>'+preview(S.offer[i])+'<p class="mut">Теперь они перемешаны. Выберите одну вслепую:</p>'+`<div class="bar">${S.offer[i].map((_,k)=>`<button class="btn alt" data-take="${i}:${k}" style="border-color:${TM[i].c};min-width:80px;font-size:24px">🂠 ${k+1}</button>`).join('')}</div>`;
 }
-function cardLine(i){
-  if(S.neg[i]&&S.phase!=='idle')return '⚠ '+CARDS[S.neg[i]].n;
-  if(S.offer[i])return 'выпали карточки, выберите одну';
-  const id=S.card[i];if(!id)return 'карточки пока нет';
-  return (CARDS[id].bad?'⚠ ':'★ ')+CARDS[id].n+(S.arm[i]?' — АКТИВНА':'');
-}
+function cardLine(i){return S.offer[i]?'выпали карточки, выберите одну':''}
 function scoreboard(){
   const n=[0,0,0];players.forEach(p=>n[p.team]++);
-  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}${S.nc?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
+  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}${S.nc||!cardLine(i)?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
 }
 
 /* ---------- ТЕЛЕФОН ИГРОКА ---------- */
@@ -669,8 +730,8 @@ function player(a){
     });return;
   }
   const t=TM[me.team],q=Q[S.qi],my=me.ans&&me.ans[key()];
-  let h=`<p>${S.one?'Телефон команды':`<b style="color:${t.c}">${esc(me.name)}</b> · команда`} <b style="color:${t.c}">«${t.n}»</b></p>`+scoreboard();
-  if(S.phase==='idle'||!q){h+='<div class="card"><h2>Ждём следующий вопрос</h2><p>'+(S.used.length<Q.length?chooser():'Игра окончена')+'</p><p class="mut">Смотрите на экран преподавателя.</p></div>'}
+  let h=`<p>${S.one?'Телефон команды':`<b style="color:${t.c}">${esc(me.name)}</b> · команда`} <b style="color:${t.c}">«${t.n}»</b></p>`+scoreboard()+pqNote();
+  if(S.phase==='idle'||!q){h+=finished()?finalHtml(false):'<div class="card"><h2>Ждём следующий вопрос</h2><p>'+chooser()+'</p><p class="mut">Смотрите на экран преподавателя.</p></div>'}
   else if(S.phase==='q'&&S.neg[me.team]==='out'){h+='<div class="card"><h2>Отвод: на этот чужой вопрос ваша команда не отвечает</h2><p class="mut">Так сработала карточка вашей команды.</p></div>'}
   else if(S.phase==='q'){
     h+=`<div class="card" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm" data-team="${me.team}">${left(me.team)}</span> с</div><h2>${esc(q[2])}</h2>`;
@@ -680,7 +741,7 @@ function player(a){
   }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
   else{
     const ok=S.ok.includes(uid);
-    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(S.rk||'')}</p><p><b>Команда:</b> ${S.gain[me.team]>=0?'+':''}${S.gain[me.team]} очк.${S.note[me.team]?' ('+esc(S.note[me.team])+')':''}</p>${S.sp&&S.sp.includes(me.team)?'<p class="good"><b>Ваша команда может взять перехват: договоритесь с другими верными командами, ведущий отметит итог.</b></p>':''}</div>`;
+    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(S.rk||'')}</p><p><b>Команда:</b> ${S.gain[me.team]>=0?'+':''}${S.gain[me.team]} очк.${S.note[me.team]?' ('+esc(S.note[me.team])+')':''}</p></div>`;
   }
   const mt=me.team;
   if(S.offer[mt]&&(S.phase==='idle'||S.phase==='rev'))h+='<div class="card"><p><b>Вашей команде выпали карточки!</b> Договоритесь, кто нажимает: засчитается первое нажатие.</p>'+offerHtml(mt)+'</div>';
@@ -701,27 +762,76 @@ function send(v){
 }
 
 /* ---------- ЭКРАН ПРЕПОДАВАТЕЛЯ ---------- */
+let pdraft='';
+const pqOpp=i=>[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
+function resolveGen(v){
+  const e=(S.pq||[])[0];if(!e||e.id!=='sgen')return;
+  const i=e.t,sc=S.scores.slice(),r=pqOpp(i).sort((a,b)=>sc[a]-sc[b])[0];
+  v=Math.floor(v);if(!(v>=0)||v>sc[i]){alert('Введите число от 0 до '+sc[i]);return}
+  let note;
+  if(v===0){sc[i]=Math.max(0,sc[i]-10);note='команда ничего не отдала и теряет 10'}
+  else if(r===undefined){note='отдать некому, ничего не изменилось'}
+  else{sc[i]-=v;sc[r]+=v;note='команда отдала '+v+' очк. команде «'+TM[r].n+'»';if(v>=50){sc[i]+=10;sc[r]+=10;note+=', обе команды получили по +10'}}
+  pdraft='';saveS({scores:sc,pq:S.pq.slice(1),last:put(S.last,i,'🔒 '+CARDS.sgen.n+': '+note)});
+}
+function resolveDon(yes){
+  const e=(S.pq||[])[0];if(!e||e.id!=='sdon')return;
+  const i=e.t,sc=S.scores.slice(),opp=pqOpp(i),r=opp.slice().sort((a,b)=>sc[a]-sc[b])[0];
+  const lead=opp.every(j=>sc[i]>=sc[j])&&sc[i]>0;let note;
+  if(yes){if(r===undefined)note='отдать некому, ничего не изменилось';else{sc[r]+=30;note='команда отдала +30 команде «'+TM[r].n+'»'}}
+  else{const m=lead?30:10;sc[i]=Math.max(0,sc[i]-m);note='команда отказалась и теряет '+m+(lead?' (она лидер)':'')}
+  saveS({scores:sc,pq:S.pq.slice(1),last:put(S.last,i,'🔒 '+CARDS.sdon.n+': '+note)});
+}
+function resolveNotes(v){
+  const e=(S.pq||[])[0];if(!e||e.id!=='snot')return;
+  const i=e.t,sc=S.scores.slice();
+  v=Math.floor(v);if(!(v>=0)){alert('Введите число от 0');return}
+  sc[i]=Math.max(0,sc[i]-v);
+  pdraft='';saveS({scores:sc,pq:S.pq.slice(1),last:put(S.last,i,'🔒 '+CARDS.snot.n+': '+(v?'преподаватель снял '+v+' очк.':'конспект в порядке, очки не сняты'))});
+}
+function pendHtml(){
+  const e=(S.pq||[])[0];if(!e)return '';
+  const t=TM[e.t],sc=S.scores[e.t],more=S.pq.length>1?`<p class="mut" style="margin:6px 0 0">Ещё в очереди: ${S.pq.length-1}</p>`:'';
+  if(e.id==='sdon'){const o=pqOpp(e.t),r=o.slice().sort((a,b)=>S.scores[a]-S.scores[b])[0],lead=o.every(j=>S.scores[e.t]>=S.scores[j])&&S.scores[e.t]>0;
+    return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.sdon.n}»</b><p style="margin:6px 0">Команда выбирает: дать самой слабой команде${r===undefined?'':' («'+esc(TM[r].n)+'»)'} +30 очков или отказаться. Отказ: минус ${lead?'30 (команда лидирует)':'10'} команде.</p><div class="bar" style="margin:0"><button class="btn" id="pyes" type="button">Дать +30</button><button class="btn alt" id="pno" type="button">Отказаться (−${lead?30:10})</button></div>${more}</div>`}
+  if(e.id==='sgen'){const r=pqOpp(e.t).sort((a,b)=>S.scores[a]-S.scores[b])[0];
+    return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.sgen.n}»</b><p style="margin:6px 0">Команда отдаёт очки самой слабой команде${r===undefined?'':' («'+esc(TM[r].n)+'»)'}. Сколько, решает команда (у неё ${sc}). От 50: передача и +10 обеим. От 1 до 49: просто передача. Ноль: минус 10 команде.</p><div class="bar" style="margin:0"><input type="number" id="pa" min="0" max="${sc}" value="${esc(pdraft)}" placeholder="Сколько отдаёт" style="max-width:190px"><button class="btn" id="pgo" type="button">Применить</button></div>${more}</div>`}
+  return `<div class="spb" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(t.n)}»: «${CARDS.snot.n}»</b><p style="margin:6px 0">Команда показывает конспект вам. Впишите, сколько очков снять (0 — всё в порядке). У команды сейчас ${sc}.</p><div class="bar" style="margin:0"><input type="number" id="pa" min="0" value="${esc(pdraft)}" placeholder="Снять очков" style="max-width:190px"><button class="btn" id="pgo" type="button">Применить</button></div>${more}</div>`;
+}
+const pqNote=()=>{const e=(S.pq||[])[0];if(!e)return '';return `<div class="card" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(TM[e.t].n)}»</b><p style="margin:6px 0 0">${e.id==='sdon'?'Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ стоит команде −10, а лидеру по очкам −30.':e.id==='sgen'?'Команда решает, сколько очков отдать самой слабой команде. От 50: обе команды получают +10. От 1 до 49: просто передача. Ноль: команда теряет 10.':'Покажите конспект преподавателю. Если конспект слабый, преподаватель снимет очки команды.'}</p></div>`};
+const finished=()=>S.fin||S.used.length>=Q.length;
+function finalHtml(isHost){
+  const o=[0,1,2].sort((a,b)=>S.scores[b]-S.scores[a]),top=S.scores[o[0]],ws=o.filter(i=>S.scores[i]===top);
+  const place=i=>1+[0,1,2].filter(j=>S.scores[j]>S.scores[i]).length,med=['🥇','🥈','🥉'];
+  const title=ws.length===1?`Победитель: «${esc(TM[ws[0]].n)}»`:`Ничья: ${ws.map(i=>'«'+esc(TM[i].n)+'»').join(' и ')}`;
+  const wins=S.wins||[0,0,0];
+  return `<div class="card"><h2>🏆 Итоги игры</h2><p class="verdict good" style="margin:0 0 6px">${title}</p>${o.map(i=>`<div class="fr" style="--c:${TM[i].c}"><span class="pl">${med[place(i)-1]}</span><div><div class="nm">${esc(TM[i].n)}</div><div class="mut">Вопросов с верным ответом: ${wins[i]} из ${S.used.length}</div></div><div class="sc">${S.scores[i]}</div></div>`).join('')}${(S.pq||[]).length?'<p class="mut">Ведущий ещё решает секретную карточку, очки могут измениться.</p>':''}${isHost?`<div class="bar">${S.used.length<Q.length?'<button class="btn" id="bk" type="button">← Вернуться к полю</button>':''}<button class="btn alt" id="rs" type="button">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div>`:''}</div>`;
+}
+const WHO={rush:'времени вдвое меньше',half:'очки за вопрос ÷2',risk:'ошибка стоит −5'};
 function start(i){
-  offPick=[null,null,null];
+  if((S.pq||[]).length){alert('Сначала завершите секретную карточку: впишите результат.');return}
+  offPick=[null,null,null];offAt=[null,null,null];
   const neg=[null,null,null],who=['','',''],card=S.card.slice();let out=[];
   const dur=(Q[i][1]==='m'?45:90)*1000;
   card.forEach((id,t)=>{
     if(!id||!CARDS[id]||!CARDS[id].bad)return;
     /* отвод ждёт чужого вопроса: на своём и на общем финале команда отвечает как обычно */
     if(id==='out'&&(Q[i][6]>=5||t===S.used.length%3))return;
-    neg[t]=id;card[t]=null;
+    neg[t]=id;card[t]=null;if(WHO[id])who[t]=WHO[id];
     if(id==='out'){out=out.concat(players.filter(p=>p.team===t).map(p=>p.id));who[t]='команда не отвечает на этот чужой вопрос'}
   });
   saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
 }
 function undoQuestion(){
   if(S.phase!=='q'&&S.phase!=='judge')return;
-  players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=[null,null,null];
+  players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=[null,null,null];offAt=[null,null,null];
   saveS(Object.assign({},S.undo,{phase:'idle',qi:-1,end:0,arm:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','','']}));
 }
 const asTest=t=>S.card[t]==='test'&&!!S.arm[t];
 const ansShow=(q,v)=>!v?'—':typeof v.c==='number'?L[v.c]+'. '+q[3][v.c]:v.t;
 const optList=q=>q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
+const qStart=()=>S.end-(Q[S.qi][1]==='m'?45:90)*1000;
+const fmt=ms=>(Math.max(0,ms)/1000).toFixed(1).replace('.',',')+' с';
 const tEnd=t=>S.neg[t]==='rush'?S.end-S.cut:S.end;
 const left=t=>Math.max(0,Math.ceil((tEnd(t)-Date.now())/1000));
 function useCard(i){
@@ -743,7 +853,7 @@ function grantSteal(i){
   else{offer[i]=drawGold();gold[i]=1;had[i]=1;hot[i]=0;boost[i]=0;add('перехват (решение ведущего), выбирают из трёх бонусов')}
   saveS({sp:null,offer,gold,had,hot,boost,note,scores,gain});
 }
-const spHtml=()=>S.sp?`<div class="spb"><b>Перехват!</b> Верно ответили ${S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')}. ${S.off&&smode()==='fast'?'Кто ответил первым? Нажмите эту команду:':'Команды договариваются сами, кто берёт перехват. Нажмите ту, о которой договорились:'}<div class="bar">${S.sp.map(i=>`<button class="btn alt" data-sp="${i}" style="border-color:${TM[i].c};color:${TM[i].c}">${TM[i].n}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0">Если не выбрать, перехват достанется по жребию.</p></div>`:'';
+const spHtml=()=>S.sp?`<div class="spb"><b>Перехват!</b> Верно ответили ${S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')}. ${S.off&&smode()==='fast'?'Кто ответил первым? Нажмите эту команду:':'Команды договариваются сами, кто берёт перехват. Нажмите ту, о которой договорились:'}<div class="bar">${S.sp.map(i=>`<button class="btn alt" data-sp="${i}" style="border-color:${TM[i].c};color:${TM[i].c}">${TM[i].n}${S.off&&offAt[i]!==null?' · '+fmt(offAt[i]):''}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0">Если не выбрать, перехват достанется по жребию.</p></div>`:'';
 function award(ok){
   const n=[0,0,0],r=[0,0,0],did=[0,0,0];
   if(S.off)[0,1,2].forEach(i=>{n[i]=1;r[i]=ok.includes(i)?1:0;did[i]=offPick[i]===null?0:1});
@@ -753,12 +863,19 @@ function award(ok){
   const win=i=>n[i]>0&&r[i]/n[i]>=0.5;
   const g=n.map((x,i)=>x?Math.round(pts*r[i]/x):0);
   const add=(i,t)=>{note[i]+=(note[i]?'; ':'')+t};
+  /* вопрос выбранной команды: если она ответила верно, остальным очки не идут; если нет, их верные ответы засчитываются */
+  const tq=S.used.length%3;
+  if(Q[S.qi][6]<5&&win(tq))[0,1,2].forEach(j=>{if(j!==tq&&g[j]>0){g[j]=0;add(j,'очки получает только команда, выбравшая вопрос')}});
   [0,1,2].forEach(i=>{
     const c=used(i);
     if(c==='call'){const h=S.help[i];if(win(i))add(i,'звонок не понадобился');else if(win(h)){g[i]=pts;add(i,TM[h].n+' выручили')}else{g[i]=-4;add(i,TM[h].n+' не выручили, −4')}}
     if(c==='x2'){g[i]*=2;add(i,'×2')}
     if(c==='mega'){g[i]*=3;if(win(i))g[i]+=20;add(i,'решение Верховного Суда')}
     if(c==='min'){g[i]=Math.max(g[i],Math.round(pts/2));add(i,'возражение на иск')}
+  });
+  [0,1,2].forEach(i=>{
+    if(S.neg[i]==='half'&&g[i]>0){g[i]=Math.round(g[i]/2);add(i,'штраф: половина очков')}
+    if(S.neg[i]==='risk'&&n[i]>0&&!win(i)){g[i]-=5;add(i,'повышенный риск: −5')}
   });
   [0,1,2].forEach(i=>{
     const c=used(i),others=[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
@@ -771,26 +888,11 @@ function award(ok){
   const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||[0,0,0]).slice();
   /* серия: вся команда ответила верно два раза подряд и больше */
   const streak=(S.streak||[0,0,0]).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||[0,0,0]).slice();
-  [0,1,2].forEach(i=>{if(S.nc||!did[i]||card[i]||offer[i])return;if(!had[i]||r[i]>0){hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&behind(ns,i)?1:0;offer[i]=hot[i]?drawHot():draw(boost[i]);had[i]=1}});
-  /* перехват: выбиравшая вопрос команда не справилась, а другая ответила верно */
-  const turn=S.used.length%3,gold=(S.gold||[0,0,0]).map((v,i)=>offer[i]===S.offer[i]?v:0);
-  let sp=null;
-  if(Q[S.qi][6]<5&&(n[turn]||S.neg[turn]==='out')&&!win(turn)){
-    const can=[0,1,2].filter(i=>i!==turn&&win(i));
-    if(can.length){
-      const sm=smode(),first=i=>Math.min(...players.filter(p=>p.team===i&&ok.includes(p.id)).map(p=>(p.at&&p.at[key()])||Infinity));
-      let w=null,how='перехват';
-      if(can.length===1)w=can[0];
-      else if(sm==='self'||(sm==='fast'&&S.off))sp=can;
-      else if(sm==='fast'){w=can.slice().sort((a,b)=>first(a)-first(b))[0];how='перехват: ответили быстрее'}
-      else{w=shuffle(can)[0];how='перехват по жребию'}
-      if(w!==null){
-        if(S.nc){ns[w]+=10;gain[w]+=10;add(w,how+', +10 очков')}
-        else{offer[w]=drawGold();gold[w]=1;had[w]=1;hot[w]=0;boost[w]=0;add(w,how+', выбирают из трёх бонусов')}
-      }
-    }
-  }
-  saveS({phase:'rev',sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
+  let sdon=!!S.sdon;
+  [0,1,2].forEach(i=>{if(S.nc||!did[i]||card[i]||offer[i])return;if(!had[i]||r[i]>0){hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd);had[i]=1}});
+  const sp=null,gold=[0,0,0];
+  const wins=(S.wins||[0,0,0]).map((v,i)=>v+(win(i)?1:0));
+  saveS({phase:'rev',sdon,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
 }
 function boardHtml(){
   let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
@@ -815,13 +917,13 @@ function joinUrl(){return location.origin+location.pathname+'?r='+(isScreen?SC.c
 function screenView(a){
   if(!ready){a.innerHTML='<div class="card">'+esc(status)+backBtn()+'</div>';return}
   const q=Q[S.qi];
-  let h=scoreboard();
+  let h=scoreboard()+pqNote();
   const head=()=>`<div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
   const opts=()=>q[1]==='m'?q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join(''):'';
   if(S.phase==='idle'||!q){
     const join=S.off?'':`<div class="card"><p>${S.one?'Капитаны (один телефон на команду)':'Игроки'}: отсканируйте QR или откройте ссылку. Подключено: <b>${players.length}${S.one?' из 3':''}</b></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px"></div><p class="mut" style="overflow-wrap:anywhere">${esc(joinUrl())}</p></div>`;
     const board='<div class="card">'+(S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()}</p>`)+boardHtml()+'</div>';
-    h+=S.used.length?board+join:join+board;
+    h+=finished()?finalHtml(false):S.used.length?board+join:join+board;
   }else if(S.phase==='q'){
     h+='<div class="card">'+head()+opts()+(S.off&&q[1]==='o'&&[0,1,2].some(asTest)?optList(q):'');
     h+=TM.map((t,i)=>S.neg[i]?`<p class="bad"><b>${t.n}:</b> ${CARDS[S.neg[i]].n}. ${CARDS[S.neg[i]].d} ${esc(S.who[i])}</p>`:'').join('');
@@ -830,7 +932,7 @@ function screenView(a){
     h+='<div class="card">'+head()+'<p class="mut">Ведущий проверяет ответы…</p></div>';
   }else{
     h+=`<div class="card">${head()}<p class="verdict good">Ответ: ${esc(S.rk||'')}</p>`+
-    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+(S.sp?'<p class="good"><b>Перехват!</b> Верно ответили '+S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')+'. Команды договариваются, кто берёт.</p>':'')+'</div>';
+    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+'</div>';
   }
   if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
   if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+backBtn()+'</div>'+h;
@@ -840,24 +942,26 @@ function screenView(a){
 function host(a){
   const q=Q[S.qi],ans=p=>p.ans&&p.ans[key()];
   let h=scoreboard();
-  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="sm">Перехват: ${smL()}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  h+=pendHtml();
   const hint=()=>`<p class="good"><b>Ответ (видите только вы): ${esc(ansText(S.qi))}</b></p>`;
   if(sheet){h+=sheetHtml()}
+  else if(finished()&&(S.phase==='idle'||!q)){h+=finalHtml(true)}
   else if(S.phase==='idle'||!q){
     const free=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));
     h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">${S.one?'Подключено команд: <b>'+players.length+' из 3</b>. Капитан открывает ссылку (или сканирует QR) и выбирает команду.':'Подключено игроков: <b>'+players.length+'</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.'}</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>`}
     ${S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()} <span class="mut">(✎ — ответ текстом, оцениваете вы)</span></p>`}
     ${offers()}
     ${boardHtml()}
-    <div class="bar"><button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
-    <p class="rules">Полные правила и все карточки — кнопка «Правила» вверху. Сейчас: ${S.nc?'режим без карточек':'карточки включены'}; перехват — ${SM_DESC[smode()]}.</p>`;
+    <div class="bar">${S.used.length?'<button class="btn alt" id="fn">Подвести итоги</button>':''}<button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
+    <p class="rules">Полные правила и все карточки — кнопка «Правила» вверху. Сейчас: ${S.nc?'режим без карточек':'карточки включены'}.</p>`;
   }else if(S.phase==='q'&&S.off){
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}">${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
     if(q[1]==='o'&&[0,1,2].some(asTest))h+='<p class="good"><b>Подсказка эксперта: прочитайте команде варианты</b></p>'+optList(q);
     h+=hint()+'<p class="mut">'+(q[1]==='m'?'Отметьте, какой вариант выбрала каждая команда:':'Отметьте команды, ответившие верно:')+'</p>'+
     TM.map((t,i)=>`<div class="bar"><b style="color:${t.c};min-width:120px">${t.n}</b>${(q[1]==='m'?L:['Верно','Неверно']).map((x,k)=>`<button class="btn ${offPick[i]===k?'':'alt'}" data-of="${i}:${k}">${x}</button>`).join('')}</div>`).join('')+
-    pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
+    `<p class="mut" style="margin:8px 0 4px">⏱ Кто быстрее: нажмите на команду в момент её ответа (повторное нажатие сбрасывает).</p><div class="bar">${TM.map((t,i)=>`<button class="btn alt" data-at="${i}" style="border-color:${t.c};color:${t.c}">⏱ ${t.n}${offAt[i]!==null?' · '+fmt(offAt[i]):''}</button>`).join('')}</div>`+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='q'){
     const got=players.filter(ans).length;
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · ответили ${got} из ${players.length}</div><h2>${esc(q[2])}</h2>`;
@@ -865,12 +969,12 @@ function host(a){
     h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='judge'){
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
-    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${esc(ansShow(q,ans(p)))}</span></label>`).join('')).join('')+
+    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${esc(ansShow(q,ans(p)))}</span>${p.at&&p.at[key()]?`<span class="mut">⏱ ${fmt(p.at[key()]-qStart())}</span>`:''}</label>`).join('')).join('')+
     '<div class="bar"><button class="btn" id="aw">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>';
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.off?(S.cnt[i]?'верно':'неверно'):'верно '+S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
-    spHtml()+'<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>'+offers();
+    '<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>'+offers();
   }
   a.innerHTML=h;
   if(SHOW){$('md').hidden=true;a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--ok)"><b>Режим показа:</b> пробные вопросы, только этот телефон.</div>')}
@@ -879,10 +983,10 @@ function host(a){
   $('nc').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}
     const z=[null,null,null];
     saveS(S.nc?{nc:false}:{nc:true,card:z,offer:z,neg:z,help:z,arm:[0,0,0],last:['','',''],who:['','',''],gold:[0,0,0],hot:[0,0,0],boost:[0,0,0]})};
-  $('sm').onclick=()=>{const c=smode();saveS({sm:S.off?(c==='rand'?'fast':c==='fast'?'self':'rand'):c==='fast'?'rand':c==='rand'?'self':'fast'})};
   $('sh').onclick=()=>{sheet=!sheet;render()};
   $('out').onclick=()=>{if(SHOW){location.reload();return}try{sessionStorage.removeItem('kviz-a2')}catch(e){}location.reload()};
   if($('sa'))$('sa').onclick=()=>{showAns=!showAns;render()};
+  a.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const i=+b.dataset.at;offAt[i]=offAt[i]===null?Date.now()-qStart():null;render()});
   a.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.of.split(':').map(Number);offPick[i]=k;render()});
   if($('oa'))$('oa').onclick=()=>award([0,1,2].filter(i=>offPick[i]===(q[1]==='m'?q[4]:0)));
   if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:150,height:150});
@@ -894,12 +998,17 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({sp:null,gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,sdon:false,pq:[],wins:[0,0,0],sp:null,gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
-  a.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>grantSteal(+b.dataset.sp));
-  if($('nx'))$('nx').onclick=()=>{if(S.sp)grantSteal(S.sp[Math.floor(Math.random()*S.sp.length)]);saveS({phase:'idle'})};
+  if($('fn'))$('fn').onclick=()=>saveS({fin:true});
+  if($('bk'))$('bk').onclick=()=>saveS({fin:false});
+  if($('pa'))$('pa').oninput=e=>{pdraft=e.target.value};
+  if($('pyes'))$('pyes').onclick=()=>resolveDon(true);
+  if($('pno'))$('pno').onclick=()=>resolveDon(false);
+  if($('pgo'))$('pgo').onclick=()=>{const e=(S.pq||[])[0],r=$('pa').value.trim();if(!e)return;if(r===''||isNaN(+r)){alert('Введите число');return}e.id==='sgen'?resolveGen(+r):resolveNotes(+r)};
+  if($('nx'))$('nx').onclick=()=>saveS({phase:'idle'});
 }
 </script>
 </body>
