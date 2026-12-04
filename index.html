@@ -104,12 +104,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script>
 const TM=[{n:'Истцы',c:'var(--c0)'},{n:'Ответчики',c:'var(--c1)'},{n:'Третьи лица',c:'var(--c2)'}];
 const L=['А','Б','В'];
-const CAT=['Основы и подведомственность','Участники процесса','Стороны и иск','Свидетели и доказательства','Стадии и ход процесса'];
+const CAT=["Основы процесса", "Подведомственность и подсудность", "Участники и производства", "Принципы и стадии", "Сроки, извещения, ВКС"];
 const CARDS={
  x2:{n:'Увеличение исковых требований',d:'Очки за вопрос ×2.'},
  min:{n:'Возражение на иск',d:'Получите не меньше половины очков вопроса.'},
  claim:{n:'Самостоятельные требования',d:'+10 себе, −5 каждому сопернику.'},
  call:{n:'Звонок Игорю',d:'Не знаете ответ — за вас отвечает другая команда. Ответит верно — очки ваши, нет — вам −4.',help:1},
+ test:{n:'Подсказка эксперта',d:'Любой один открытый вопрос (✎) ваша команда получает в виде теста.'},
  time:{n:'Отложить заседание',d:'+30 секунд на вопрос.'},
  steal:{n:'Взыскание долга',d:'При верном ответе +10 себе и −10 самому сильному сопернику.'},
  peace:{n:'Мировое соглашение',d:'+15 вам и по +5 соперникам.'},
@@ -124,38 +125,36 @@ const CARDS={
  none:{n:'Пустая карточка',d:'Ничего не происходит.',now:1,empty:1},
  costs:{n:'Судебные расходы',d:'По +5 каждому сопернику сразу.',bad:1,now:1}
 };
-// [тема курса, тип m|o, вопрос, варианты, ответ (зашифрован в ENC), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
+// [-, тип m|o, вопрос, варианты (для o открываются карточкой «Тест»), ответ (зашифрован в ENC), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
 const Q=[
-[1,"m","Предмет гражданского процессуального права — это…",["гражданское судопроизводство и связанная с ним деятельность по защите права","любые споры между гражданами","только деятельность судьи"],null,10,0],
-[4,"m","Правосудие по гражданским делам осуществляет только…",["суд общей юрисдикции","любой государственный орган","нотариус"],null,20,0],
-[2,"m","Что бывает при нарушении принципа-директивы?",["научная дискуссия","безусловная отмена решения вышестоящим судом","ничего, это рекомендация"],null,30,0],
-[6,"m","Выбор между судом, нотариатом, КТС и третейским судом — это вопрос…",["подсудности","подведомственности","подследственности"],null,40,0],
-[6,"o","Одним предложением: чем подведомственность отличается от подсудности?",null,null,50,0],
-[10,"m","Наличие представителя у стороны…",["лишает права участвовать лично","не лишает права участвовать лично","допустимо только с разрешения суда"],null,10,1],
-[11,"m","Характер деятельности прокурора в гражданском процессе…",["правоприменительный","надзорный","арбитражный"],null,20,1],
-[7,"m","Гражданская процессуальная дееспособность — это способность…",["иметь процессуальные права","своими действиями осуществлять права и исполнять обязанности в суде","подавать только встречные иски"],null,30,1],
-[12,"m","Суд не известил прокурора, участие которого обязательно. Последствие?",["никаких","основание к отмене решения","штраф для судьи"],null,40,1],
-[8,"m","Истец и ответчик совпали в одном лице уже в ходе процесса. Что делает суд?",["возвращает заявление без рассмотрения","прекращает производство по делу","приостанавливает дело"],null,50,1],
-[9,"m","Средства защиты ответчика от иска…",["отзыв и встречный иск","только апелляция","только мировое соглашение"],null,10,2],
-[9,"m","Процессуальное соучастие — это несколько истцов или ответчиков, интересы которых…",["противоречат друг другу","не противоречат друг другу","совпадают с интересами суда"],null,20,2],
-[18,"m","Предмет иска — это…",["фактические обстоятельства дела","конкретное материально-правовое требование истца к ответчику","размер госпошлины"],null,30,2],
-[18,"o","Из каких двух требований состоит иск?",null,null,40,2],
-[9,"o","Что хочет истец в материальном и в процессуальном смысле (пример — взыскание долга)?",null,null,50,2],
-[16,"m","Какая сила у доказательств в суде?",["заранее установленная","ни одно не имеет заранее установленной силы","её определяют стороны"],null,10,3],
-[14,"m","Хранитель арестованного или спорного имущества…",["участник процесса","не является участником процесса","лицо, участвующее в деле"],null,20,3],
-[15,"m","Суд связан юридическими фактами, на которые указали стороны?",["да, полностью","нет, не связан","только в делах с прокурором"],null,30,3],
-[13,"m","Кто не может быть свидетелем?",["священнослужитель — о том, что узнал на исповеди","сосед стороны","бывший коллега стороны"],null,40,3],
-[13,"o","Назовите трёх лиц, которые не могут быть свидетелями по своей роли.",null,null,50,3],
-[5,"m","Кассационный суд проверяет…",["решения, не вступившие в силу","вступившие в силу акты первой и апелляционной инстанций","только решения Верховного Суда"],null,10,4],
-[21,"m","Краткий протокол судебного заседания составляют, если…",["ведётся звуко- и видеозапись заседания","судья отсутствует","дело простое"],null,20,4],
-[20,"m","Что грозит стороне, которая без причины отказалась от переговоров?",["ничего","судебные расходы, даже если она выиграла","отмена иска"],null,30,4],
-[22,"o","Что такое протокол судебного заседания?",null,null,40,4],
-[20,"o","Назовите способы примирения и урегулирования спора, которые рассматривает тема 20.",null,null,50,4],
-[7,"o","Назовите двух субъектов процесса, которые не являются его участниками.",null,null,100,5]
+[0, "m", "Если Гражданский кодекс — это «статика» права, то гражданский процесс — это…", ["динамика: порядок защиты права в суде", "статика: права в нормальном состоянии", "только регистрация сделок"], null, 10, 0],
+[0, "m", "Какой метод отличает гражданский процесс от уголовного?", ["диспозитивный: дело движется волей истца", "метод административного приказа", "жёстко императивный: дело ведёт следствие"], null, 20, 0],
+[0, "o", "В каких трёх значениях понимают гражданское процессуальное право?", ["отрасль права, наука и учебная дисциплина", "суд, прокуратура и нотариат", "закон, указ и декрет"], null, 30, 0],
+[0, "o", "Назовите не менее трёх задач гражданского судопроизводства.", ["правильное и своевременное разрешение дел, укрепление законности, предупреждение правонарушений", "назначение наказания, розыск виновных, надзор за следствием", "регистрация сделок, выдача лицензий, сбор налогов"], null, 40, 0],
+[0, "o", "Назовите четыре основных вида гражданского судопроизводства.", ["уголовное, административное, хозяйственное, третейское", "исковое, приказное, по делам из административных и иных публичных правоотношений, особое", "апелляционное, кассационное, надзорное, исполнительное"], null, 50, 0],
+[0, "m", "Долг бесспорный и вытекает из нотариально удостоверенного договора. Куда можно обратиться?", ["в комиссию по трудовым спорам", "к нотариусу", "только в Верховный Суд"], null, 10, 1],
+[0, "m", "Спор о правах на дачу рассматривается по месту нахождения дачи. Какая это подсудность?", ["исключительная", "договорная", "альтернативная"], null, 20, 1],
+[0, "o", "Что такое договорная подсудность и какую подсудность соглашением изменить нельзя?", ["суд выбирает истца; нельзя изменить общую", "стороны сами выбирают суд; нельзя изменить исключительную и родовую", "нотариус выбирает суд; нельзя изменить альтернативную"], null, 30, 1],
+[0, "o", "Где предъявляется встречный иск и как называется такая подсудность?", ["по месту рассмотрения первоначального иска; подсудность по связи дел", "по месту жительства ответчика по встречному иску; общая", "в любом суде по выбору; альтернативная"], null, 40, 1],
+[0, "o", "Назовите суды, входящие в систему судов общей юрисдикции Беларуси.", ["районные (городские), областные (Минский городской), экономические суды, апелляционный экономический суд, Верховный Суд", "Конституционный Суд, третейские суды, КТС", "только районные суды и Высший Хозяйственный Суд"], null, 50, 1],
+[0, "m", "Как называются стороны в приказном производстве?", ["обвинитель и обвиняемый", "взыскатель и должник", "истец и ответчик"], null, 10, 2],
+[0, "m", "В каком производстве есть заявитель, но нет ответчика?", ["в приказном", "в особом", "в исковом"], null, 20, 2],
+[0, "o", "Какие два вида третьих лиц бывают в исковом производстве?", ["государственные и частные", "заявляющие и не заявляющие самостоятельные требования на предмет спора", "основные и запасные"], null, 30, 2],
+[0, "o", "Кто есть кто в деле из административных и иных публичных правоотношений? Назовите участников спора.", ["истец, ответчик и обвинитель", "взыскатель, должник и поручитель", "заявитель, заинтересованное лицо и иные лица, чьи права могут быть затронуты"], null, 40, 2],
+[0, "o", "Приказное производство: проводится ли заседание и в какой срок выносится определение о судебном приказе?", ["заседания нет; 5 дней со дня поступления заявления", "заседание с прениями; 15 дней", "заседание обязательно; 1 месяц"], null, 50, 2],
+[0, "m", "Суд должен лично воспринимать и исследовать доказательства. Это принцип…", ["гласности", "непосредственности", "диспозитивности"], null, 10, 3],
+[0, "m", "Ураган снёс крышу суда, и заседание отложили. Ураган — это…", ["процессуальное действие", "процессуальное событие", "судебное постановление"], null, 20, 3],
+[0, "o", "Чем процессуальные действия отличаются от процессуальных событий?", ["события оформляются иском, действия нет", "действия зависят от воли людей, события не зависят", "действия совершает только суд, события только стороны"], null, 30, 3],
+[0, "o", "Назовите стадии, на которых проверяют или пересматривают судебные постановления.", ["возбуждение, подготовка, разбирательство", "апелляция, кассация, надзор, пересмотр по вновь открывшимся обстоятельствам", "претензия, медиация, нотариат"], null, 40, 3],
+[0, "o", "Назовите по порядку этапы движения дела в суде первой инстанции: от начала до итога.", ["разбирательство, возбуждение, исполнение, подготовка", "претензия, апелляция, кассация, надзор", "возбуждение, подготовка, судебное разбирательство, вынесение постановления"], null, 50, 3],
+[0, "m", "Чем оформляется использование видеоконференцсвязи?", ["решением суда", "устной просьбой секретарю", "определением суда"], null, 10, 4],
+[0, "m", "Последний день процессуального срока выпал на нерабочий день. Когда срок окончится?", ["в предыдущий рабочий день", "в первый следующий рабочий день", "в этот же нерабочий день"], null, 20, 4],
+[0, "o", "Чем отличаются судебное извещение и вызов: кому адресовано каждое?", ["различий нет, оба только для ответчика", "извещают свидетелей; вызывают только стороны", "извещают лиц, участвующих в деле; вызывают иных участников, например свидетелей и экспертов"], null, 30, 4],
+[0, "o", "Срок исчисляется месяцами, а в последнем месяце нет нужного числа. Когда он истекает и до какого часа можно совершить действие?", ["днём раньше; до конца работы суда", "в первый день следующего месяца; до 18 часов", "в последний день этого месяца; до 24 часов"], null, 40, 4],
+[0, "o", "Какие сроки суд может продлить или сократить и освобождает ли истечение срока от обязанности?", ["только назначенные судом; от обязанности не освобождает", "никакие; освобождает", "любые законные; освобождает"], null, 50, 4],
+[0, "o", "Меры процессуального воздействия: что значит правило однократности и освобождает ли мера от исполнения обязанности?", ["меру применяют раз за весь процесс; освобождает", "за одно нарушение применяется одна мера; от обязанности не освобождает", "за нарушение применяют все меры сразу; освобождает"], null, 100, 5]
 ];
-/* варианты ответа только на первых двух уровнях (10 и 20), дальше ответ пишут текстом */
-Q.forEach(q=>{if(q[6]<5&&q[5]>20)q[1]='o'});
-const ENC={s:'4tVxlsyWT5Qe9MztjelwNw==',i:'FwMcbzWmqRNjLLyH',d:'7BfiOvsYIc9RX6yWDIScQH7OJ7K38/WWQDhGFf2FCbsRjFD4RDETUpWdQe/ES0YQgnwFf76NvH+e8Hpq3EZJNn8mDprwWI0XQe+AmYDNR3K1IKdZbzivHMLWPzEfHlEF2NeAJzNLy02STvdml+b1TVq80famk2kSLGTGAHMK4ccRhupQnBsCDzJjFRvRWqi5zITJolp0dY8q+fp3Sk1GlTOwT+2ilT7b/lSh34q54Z0HKACCnfxaWAYAAsuXKu1B8OBe1htsbklgDB2XSfgOGoq3C+FA4XCDV27ncHR3cUw/MlYufmwxrsO5B8tLmWCg77zQ7RSE/CMkrotPdMXn2Xvg9nhEANcvvgPaJkj5CZQzyWSjZCNZfNkzB73bFAJql5Dak/qcoy9Ft/ss7RYufzZeD2qn6wg73kO3qp/nx3QXf8W6izYAHKMMgLTjiuqKODCIllYWQkA9UOJb5lvnEHtC/uBbhKmUxas5If+9ZQTZhsJa4FbCy4sb++Y2kmH54OwomJKEyRGu0eIsBoN+1DP6QafJX+Br7bZ768MCSY3eBZkJOgAm2mRQVJzrB454nSXuaeo8GVhQbO8GokLcAo3PInmZa38ZQHqGYy+pqtCCDO3CApuw5CSJ5uBiB24CNxvBQ0tmTscN9Ry6wBYLFHppSnlE4PmfV/KpAVR/VrGWMeDmbKSWzKbOxhYiIoZebtuvCU+g9liYz8KOVrVUfp2m/hcpbrpwxso7+xk79JoGjO1dGT+8uOX0IKEzgW6J1PClXS6Of8YcxZNk2vibzBoAzduy5ZMasz2cAHzrQp7Kx3+cc68gUXe75GWppwajkxBViKlI6bc3a200XwL52oeuarGkvlIUgXbxgx1oFClCzUWQslIrUd6ZAe6wEoRqkhjWUNh73PYI0pdVQtaTh6V2fFBIhmSShu1bbt5y8R7NYGApsitt2qxqVdYCu9sPkSev/NC3cKzYGHhImClLJMYp9NRbFZrOMCWy1ReEkl7vrRwQixbhgdeJhwAPBUheyvp8hqkpdU0CMtE+N9Nan0+7uRHEJhChH9AO1VaBBdpPASNdEvN8VACod6z/T58gb2lO8pNQgABd2ZkvEHVMAtWtqQ0f4194WTvZdvKwLf9F89K+p8rpX70XiCP1lU11uGDsAOe3oMx1OouS9Yjay/iPvyMO5mfkA5n+wvoaKDkXS84IiUfHb8cU8oMgKUMwWGhLCYvr57ikVIrHV0bztN33KvDWdzges2JZrriY4MrljFEaPX2M/ZwsREMXkYYSvolsLP0bmDQEpn0f1uMnSDVuBrU7NmC4vqjDJLVrNVHE+x6hDMjNE5qmHpnOoRYA0oi//C8OXuyVMffPCfZKJqBxivxphXgsGIZtg9Q7HVXF+u2+gVgfBchmS+cmLmyntV3yI2TWmLhUgqdnvNKG+4dTvxpahjfKqrauE7Lgsgmh+MFENA25yaGMUmjb5r2dUvUblmaMPTIPkpGk4KeNJdcgicxNW92YRN2Z/j0xgecqh2kWWzetv0ssCVlSStrKxbCQBQp/CjPOZwciygm1dUv4mcHOvKasWpB3GsLR0ZN1ykcrMfOUYEtda5fhcmGCngMJGN1ShRcGrHdfx/3HRtxYyvpROaajnZiIIX9FUPiGObl+LuY8Tnm7L0BTiKAhAHoME6d28d3frtFAsDx0ib8KD/aQ4S0vu2MbdccqIMJAE37ZCsUg9kULFNZ8nRUVopSytWqwXVNahwR1UPKeYjwqcEIMD8mEQHRQpSPR0jpkX+JnzbTg5vTLVrqR4r/2iAdRZO0BQPPCQY2xWkpk9Rj3FhD/+3QckmvDAo8/3kLq2EWkFrUc2FV1m4sDzHFRQroppcgX70tC5EKyPzvJQcSJiYmdmF6Fc79Isce0qE5fimTH9oUBfm7SluhJbVvMrztPWObjrHNBDeAA/sH667AaPNqUOxAGrnWwL1AtZRB1l60nwEgqvl94GcNR7uMs4g=='};
+const ENC={"s": "HgbD7TJyFdFCgQRn/IOBLA==", "i": "lxYTSXm/TkVJzyYv", "d": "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"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=new URLSearchParams(location.search);
@@ -164,6 +163,80 @@ let isHost=!code,isScreen=false;
 const WORD='гражданский процесс',SCREEN_ID='kviz-screen-grazhdanskiy-process';
 /* свой ID: PeerJS не придётся запрашивать его у сервера отдельным запросом */
 function ownId(){return 'kviz-c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+/* ---------- СВОЙ СЕРВЕР: Firebase Realtime Database ----------
+   Вставьте между кавычками адрес базы, например https://имя-default-rtdb.europe-west1.firebasedatabase.app
+   Пока пусто, игра работает через старый публичный сервер PeerJS. */
+const DB_URL='https://pravo-a2ab8-default-rtdb.europe-west1.firebasedatabase.app';
+function makeDbPeer(base){
+  base=base.trim().replace(/\/+$/,'')+'/kviz';
+  const BEAT=5000,DEAD=20000;
+  const req=async(path,method,body)=>{const r=await fetch(base+path+'.json',{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
+  const emitter=()=>{const h={};return{on(e,f){(h[e]=h[e]||[]).push(f)},emit(e,v){(h[e]||[]).forEach(f=>f(v))}}};
+  return function DbPeer(fixed){
+    const id=fixed||ownId(),inst=ownId(),p=emitter(),conns={},seen=new Set();
+    let es=null,timer=null,ticks=0,chain=Promise.resolve();
+    p.id=id;p.open=false;p.destroyed=false;p.disconnected=false;
+    const fail=type=>{if(!p.destroyed)p.emit('error',{type})};
+    /* сообщения уходят строго по очереди */
+    const post=(to,msg)=>chain=chain.then(()=>req('/box/'+to,'POST',Object.assign({from:id},msg))).catch(()=>fail('network'));
+    /* отметка «я в сети»; в ответ приходит время сервера, часы устройств не важны */
+    const beat=async()=>(await req('/on/'+id,'PUT',{n:inst,t:{'.sv':'timestamp'}})).t;
+    const alive=async to=>{const now=await beat(),x=await req('/on/'+to);return x&&now-x.t<DEAD?x:null};
+    function makeConn(remote,cid){
+      const c=emitter();c.open=false;c.remote=remote;c.cid=cid;c.ri=null;
+      c.send=d=>{if(c.open)post(remote,{c:cid,k:'data',d:JSON.stringify(d)})};
+      c.drop=()=>{if(conns[cid]!==c)return;delete conns[cid];c.open=false;c.emit('close')};
+      c.close=()=>{post(remote,{c:cid,k:'close'});c.drop()};
+      conns[cid]=c;return c;
+    }
+    function handle(m){
+      if(p.destroyed||!m||!m.from)return;
+      let c=conns[m.c];
+      if(m.k==='open'){c=makeConn(m.from,m.c);p.emit('connection',c);c.open=true;post(m.from,{c:m.c,k:'ok'});c.emit('open')}
+      else if(m.k==='ok'){if(c){c.open=true;c.emit('open')}}
+      else if(m.k==='data'){if(c)c.emit('data',JSON.parse(m.d));else post(m.from,{c:m.c,k:'close'})}
+      else if(m.k==='close'&&c)c.drop();
+    }
+    function take(key,m){
+      if(!m||seen.has(key))return;seen.add(key);
+      req('/box/'+id+'/'+key,'DELETE').catch(()=>{});handle(m);
+    }
+    function onEvent(e){
+      const x=JSON.parse(e.data);if(!x||!x.data)return;
+      if(x.path==='/')Object.keys(x.data).sort().forEach(k=>take(k,x.data[k]));
+      else take(x.path.slice(1),x.data);
+    }
+    async function check(){
+      if(p.destroyed)return;
+      try{
+        await beat();
+        if(++ticks%2)return;
+        for(const c of Object.values(conns)){const x=await alive(c.remote);if(!x||(c.ri&&c.ri!==x.n))c.drop()}
+      }catch(e){}
+    }
+    p.connect=to=>{
+      const c=makeConn(to,ownId());
+      alive(to).then(x=>{if(p.destroyed)return;if(!x){delete conns[c.cid];fail('peer-unavailable');return}c.ri=x.n;post(to,{c:c.cid,k:'open'})}).catch(()=>{delete conns[c.cid];fail('network')});
+      return c;
+    };
+    p.destroy=()=>{
+      if(p.destroyed)return;
+      Object.values(conns).forEach(c=>c.close());
+      p.destroyed=true;p.open=false;clearInterval(timer);if(es)es.close();
+    };
+    p.reconnect=()=>{if(!p.destroyed&&es&&es.readyState===2)listen()};
+    function listen(){
+      es=new EventSource(base+'/box/'+id+'.json');
+      es.addEventListener('put',e=>{if(p.destroyed)return;if(!p.open){p.open=true;p.emit('open',id)}onEvent(e)});
+      es.addEventListener('patch',e=>{const x=JSON.parse(e.data);Object.keys(x.data||{}).sort().forEach(k=>take(k,x.data[k]))});
+      es.addEventListener('cancel',()=>fail('db-rules'));
+      es.onerror=()=>{if(es.readyState===2)fail('network')};
+    }
+    req('/box/'+id,'DELETE').then(beat).then(()=>{if(p.destroyed)return;listen();timer=setInterval(check,BEAT)}).catch(e=>fail(/40[13]/.test(e.message)?'db-rules':'network'));
+    return p;
+  };
+}
+if(DB_URL)window.Peer=makeDbPeer(DB_URL);
 let screens=[],lastMsg=0,scrPeer=null;
 const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
 const DEMO=P.has('demo');
@@ -175,7 +248,7 @@ let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);l
 const rid=()=>Math.random().toString(36).slice(2,8);
 
 if(isHost){
-  let sv=null;try{sv=JSON.parse(ls.get('kviz-host3')||'null')}catch(e){}
+  let sv=null;try{sv=JSON.parse(ls.get('kviz-host4')||'null')}catch(e){}
   if(sv&&sv.code){code=sv.code;S=Object.assign(S,sv.S);PM=sv.PM||{}}else code=rid();
   players=Object.values(PM);
 }
@@ -187,8 +260,8 @@ async function unlock(login,pass){
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},k,b64(ENC.d))));
 }
 function openHost(A){
-  A.forEach((v,i)=>{Q[i][4]=Q[i][1]==='o'&&typeof v==='number'?Q[i][3][v]:v});authed=true;
-  try{sessionStorage.setItem('kviz-a',JSON.stringify(A))}catch(e){}
+  A.forEach((v,i)=>{if(Q[i][1]==='o'){Q[i][4]=v[0];Q[i][7]=v[1]}else Q[i][4]=v});authed=true;
+  try{sessionStorage.setItem('kviz-a2',JSON.stringify(A))}catch(e){}
   render();goOnline();keepAwake();
 }
 function loginView(a){
@@ -204,7 +277,7 @@ function sheetHtml(){
   return '<div class="card"><h2>Все ответы</h2>'+Q.map((q,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><b>${esc(q[2])}</b><div class="good">${esc(ansText(i))}</div></div>`).join('')+'</div>';
 }
 
-function persist(){if(isHost)ls.set('kviz-host3',JSON.stringify({code,S,PM}))}
+function persist(){if(isHost)ls.set('kviz-host4',JSON.stringify({code,S,PM}))}
 
 setInterval(()=>{const e=$('tm');if(e){const r=Math.max(0,Math.ceil((S.end-Date.now())/1000));e.textContent=r}},500);
 
@@ -225,7 +298,7 @@ function startScreenHost(){
   scrPeer.on('connection',c=>{c.on('open',()=>{screens.push(c);sendScreens()})});
   scrPeer.on('disconnected',()=>{try{scrPeer.reconnect()}catch(e){}});
   scrPeer.on('error',e=>{
-    if(!['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type))return;
+    if(!['unavailable-id','network','server-error','socket-error','socket-closed','db-rules'].includes(e.type))return;
     const old=scrPeer;setTimeout(()=>{if(scrPeer!==old||old.open)return;try{old.destroy()}catch(x){}startScreenHost()},4000);
   });
 }
@@ -271,7 +344,7 @@ function startHost(tries){
   peer.on('error',e=>{
     if(e.type==='unavailable-id'&&tries<10){try{peer.destroy()}catch(x){}setTimeout(()=>startHost(tries+1),2500);return}
     status='Ошибка сети: '+e.type+'. Пробуем снова…';ready=true;render();
-    if(['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e.type)){const old=peer;setTimeout(()=>{if(peer!==old||old.open)return;try{old.destroy()}catch(x){}startHost(0)},5000)}
+    if(['network','server-error','socket-error','socket-closed','unavailable-id','db-rules'].includes(e.type)){const old=peer;setTimeout(()=>{if(peer!==old||old.open)return;try{old.destroy()}catch(x){}startHost(0)},5000)}
   });
   peer.on('connection',c=>{
     c.on('data',m=>onHostMsg(c,m));
@@ -330,14 +403,14 @@ function goOnline(){
   if(netOn)return;netOn=true;
   withPeer(()=>{
     if(isHost){startHost(0);startScreenHost()}else startPlayer();
-    setTimeout(()=>{if(status!=='ok'&&/Подключение/.test(status)){status='Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. '+(isHost?'Можно играть в режиме без подключения.':'Попробуйте другой Wi-Fi или мобильный интернет.');ready=true;render()}},12000);
+    setTimeout(()=>{if(status!=='ok'&&/Подключение/.test(status)){status=(DB_URL?'База Firebase не отвечает. Проверьте адрес базы и интернет. ':'Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. ')+(isHost?'Можно играть в режиме без подключения.':'Попробуйте другой Wi-Fi или мобильный интернет.');ready=true;render()}},12000);
   });
 }
 if(DEMO)setTimeout(render);
 else if(isHost&&(()=>{try{return sessionStorage.getItem('kviz-screen')==='1'}catch(e){return false}})())setTimeout(openScreen);
 else if(isHost){
   ready=true;
-  let A=null;try{A=JSON.parse(sessionStorage.getItem('kviz-a')||'null')}catch(e){}
+  let A=null;try{A=JSON.parse(sessionStorage.getItem('kviz-a2')||'null')}catch(e){}
   setTimeout(()=>{A&&A.length===Q.length?openHost(A):render()});
 }else setTimeout(goOnline);
 
@@ -365,6 +438,7 @@ function demo(a){
 
 /* ---------- карточки на весь экран ---------- */
 const IC={
+test:'<g fill="#fff"><rect x="40" y="38" width="120" height="32" rx="9"/><rect x="40" y="130" width="120" height="32" rx="9"/></g><rect x="40" y="84" width="120" height="32" rx="9" fill="#fde047"/><path d="M86 100l9 9 18-18" stroke="#14532d" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 x2:'<text x="100" y="128" text-anchor="middle" font-size="96" font-weight="800" fill="#fff">×2</text><g fill="#fde047"><path d="M28 40l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/><path d="M168 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>',
 min:'<path d="M100 28L160 50V104C160 145 130 170 100 182 70 170 40 145 40 104V50Z" fill="#fff" stroke="#fde047" stroke-width="6"/><text x="100" y="125" text-anchor="middle" font-size="70" font-weight="800" fill="#0f766e">½</text>',
 claim:'<polygon points="100,22 120,74 176,78 133,113 148,168 100,138 52,168 67,113 24,78 80,74" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="100" y="118" text-anchor="middle" font-size="40" font-weight="800" fill="#14532d">+10</text>',
@@ -515,7 +589,7 @@ function player(a){
   else if(S.phase==='q'&&S.out.includes(uid)){h+='<div class="card"><h2>Вы отстранены на этот вопрос</h2><p class="mut">Так сработала карточка вашей команды.</p></div>'}
   else if(S.phase==='q'){
     h+=`<div class="card" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span> с</div><h2>${esc(q[2])}</h2>`;
-    if(q[1]==='m')h+=q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
+    if(q[1]==='m'||asTest(me.team))h+=(q[1]==='o'?'<p class="good"><b>Подсказка эксперта: для вашей команды это тест.</b></p>':'')+q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
     else h+=`<textarea id="tx" placeholder="Ваш ответ" aria-label="Ваш ответ">${esc(draft||(my&&my.t)||'')}</textarea><button class="btn" id="sd">${my?'Отправить заново':'Отправить'}</button>${my?'<p class="mut">Ответ принят.</p>':''}`;
     h+='</div>';
   }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
@@ -559,8 +633,12 @@ function undoQuestion(){
   players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=[null,null,null];
   saveS(Object.assign({},S.undo,{phase:'idle',qi:-1,end:0,arm:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','','']}));
 }
+const asTest=t=>S.card[t]==='test'&&!!S.arm[t];
+const ansShow=(q,v)=>!v?'—':typeof v.c==='number'?L[v.c]+'. '+q[3][v.c]:v.t;
+const optList=q=>q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
 function useCard(i){
   const id=S.card[i];if(S.phase!=='q'||!id||CARDS[id].bad)return;
+  if(id==='test'&&Q[S.qi][1]!=='o'){alert('Этот вопрос и так тест. Карточка пригодится на открытом вопросе (✎).');return}
   if(id==='time'){saveS({end:Math.max(S.end,Date.now())+30000,card:put(S.card,i,null),last:put(S.last,i,'★ Отложить заседание: +30 секунд')});return}
   const on=S.arm[i]?0:1;
   saveS({arm:put(S.arm,i,on),help:put(S.help,i,on&&CARDS[id].help?(i+1)%3:null)});
@@ -624,7 +702,7 @@ function screenView(a){
     const board='<div class="card">'+(S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()}</p>`)+boardHtml()+'</div>';
     h+=S.used.length?board+join:join+board;
   }else if(S.phase==='q'){
-    h+='<div class="card">'+head()+opts();
+    h+='<div class="card">'+head()+opts()+(S.off&&q[1]==='o'&&[0,1,2].some(asTest)?optList(q):'');
     h+=TM.map((t,i)=>S.neg[i]?`<p class="bad"><b>${t.n}:</b> ${CARDS[S.neg[i]].n}. ${CARDS[S.neg[i]].d} ${esc(S.who[i])}</p>`:'').join('');
     h+=`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span>${S.off?'':`<span class="mut">ответили ${SC.got} из ${players.length}</span>`}</div></div>`;
   }else if(S.phase==='judge'){
@@ -655,6 +733,7 @@ function host(a){
   }else if(S.phase==='q'&&S.off){
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}">${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
+    if(q[1]==='o'&&[0,1,2].some(asTest))h+='<p class="good"><b>Подсказка эксперта: прочитайте команде варианты</b></p>'+optList(q);
     h+=hint()+'<p class="mut">'+(q[1]==='m'?'Отметьте, какой вариант выбрала каждая команда:':'Отметьте команды, ответившие верно:')+'</p>'+
     TM.map((t,i)=>`<div class="bar"><b style="color:${t.c};min-width:120px">${t.n}</b>${(q[1]==='m'?L:['Верно','Неверно']).map((x,k)=>`<button class="btn ${offPick[i]===k?'':'alt'}" data-of="${i}:${k}">${x}</button>`).join('')}</div>`).join('')+
     pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
@@ -665,7 +744,7 @@ function host(a){
     h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='judge'){
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
-    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${ans(p)?esc(ans(p).t):'—'}</span></label>`).join('')).join('')+
+    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${esc(ansShow(q,ans(p)))}</span></label>`).join('')).join('')+
     '<div class="bar"><button class="btn" id="aw">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>';
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
@@ -675,7 +754,7 @@ function host(a){
   a.innerHTML=h;
   $('md').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}saveS({off:!S.off,phase:'idle'})};
   $('sh').onclick=()=>{sheet=!sheet;render()};
-  $('out').onclick=()=>{try{sessionStorage.removeItem('kviz-a')}catch(e){}location.reload()};
+  $('out').onclick=()=>{try{sessionStorage.removeItem('kviz-a2')}catch(e){}location.reload()};
   if($('sa'))$('sa').onclick=()=>{showAns=!showAns;render()};
   a.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.of.split(':').map(Number);offPick[i]=k;render()});
   if($('oa'))$('oa').onclick=()=>award([0,1,2].filter(i=>offPick[i]===(q[1]==='m'?q[4]:0)));
@@ -689,7 +768,8 @@ function host(a){
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
   if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
-  if($('cl'))$('cl').onclick=()=>{q[1]==='m'?award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id)):saveS({phase:'judge'})};
+  if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
+    judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
   if($('nx'))$('nx').onclick=()=>saveS({phase:'idle'});
 }
