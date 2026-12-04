@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Квиз: гражданский процесс</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#d5dbe8;--ok:#1f9d55;--bad:#d64545;--c0:#e4572e;--c1:#12998d;--c2:#7b4bb7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--card:#1a2133;--ink:#e8ecf5;--mut:#98a3bf;--line:#2c3550;--ok:#43c47a;--bad:#ef6b6b;--c0:#ff7a50;--c1:#2fc4b6;--c2:#a47be0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141f;--card:#1a2133;--ink:#e8ecf5;--mut:#98a3bf;--line:#2c3550;--ok:#43c47a;--bad:#ef6b6b;--c0:#ff7a50;--c1:#2fc4b6;--c2:#a47be0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Golos Text',system-ui,sans-serif;line-height:1.45}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(22px,4vw,34px);font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.sub,.mut{color:var(--mut)}
+.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.team{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:10px 12px}
+.team b{color:var(--c)}
+.pts{font-size:38px;font-weight:800;color:var(--c);line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+.card h2{font-size:clamp(19px,3vw,27px);margin:4px 0 12px;font-weight:800;line-height:1.25}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:10px}
+.tile{font:600 15px 'Golos Text',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 4px;cursor:pointer}
+.tile small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.tile[disabled]{opacity:.35;cursor:default}
+.btn{font:700 16px 'Golos Text',sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:12px 16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.4}
+.opt{display:block;width:100%;text-align:left;font:600 17px 'Golos Text',sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer}
+.opt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opt.wrong{border-color:var(--bad)}
+.opt .n{float:right;color:var(--mut);font-weight:600}
+textarea,input[type=text]{width:100%;font:17px 'Golos Text',sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:110px;margin-bottom:10px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.timer{font-size:30px;font-weight:800;min-width:60px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pick .opt{text-align:center;margin:0}
+.ans{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:flex-start}
+.ans b{min-width:120px}
+.verdict{font-size:22px;font-weight:800}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.perk{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.3}.perk b{color:var(--c)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.bh{background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 4px;text-align:center;font-weight:800;font-size:clamp(10px,1.7vw,15px);line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:54px}
+.cell{font:800 clamp(18px,3.2vw,32px) 'Golos Text',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:14px 2px;cursor:pointer}
+.cell small{display:block;font-size:clamp(9px,1.2vw,11px);font-weight:400;color:var(--mut)}
+.cell[disabled]{opacity:.22;cursor:default;text-decoration:line-through}
+.rules{font-size:14px;color:var(--mut);margin-top:16px}
+@media (max-width:700px){.teams{gap:6px}.pts{font-size:28px}.ans{flex-direction:column;gap:2px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Квиз: гражданский процесс</h1>
+  <div id="app" class="mut">Подключение…</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const TM=[{n:'Истцы',c:'var(--c0)'},{n:'Ответчики',c:'var(--c1)'},{n:'Третьи лица',c:'var(--c2)'}];
+const L=['А','Б','В'];
+const CAT=['Основы и подведомственность','Участники процесса','Стороны и иск','Свидетели и доказательства','Стадии и ход процесса'];
+const PK=[{n:'Увеличение исковых требований',d:'очки за вопрос ×2'},{n:'Возражение на иск',d:'минимум половина очков вопроса'},{n:'Самостоятельные требования',d:'+10 себе, −5 каждому сопернику'}];
+// [тема курса, тип m|o, вопрос, варианты, ответ (индекс или текст), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
+const Q=[
+[1,'m',"Предмет гражданского процессуального права — это…",["гражданское судопроизводство и связанная с ним деятельность по защите права", "любые споры между гражданами", "только деятельность судьи"],0,10,0],
+[4,'m',"Правосудие по гражданским делам осуществляет только…",["суд общей юрисдикции", "любой государственный орган", "нотариус"],0,20,0],
+[2,'m',"Что бывает при нарушении принципа-директивы?",["научная дискуссия", "безусловная отмена решения вышестоящим судом", "ничего, это рекомендация"],1,30,0],
+[6,'m',"Выбор между судом, нотариатом, КТС и третейским судом — это вопрос…",["подсудности", "подведомственности", "подследственности"],1,40,0],
+[6,'o',"Одним предложением: чем подведомственность отличается от подсудности?",null,"Подведомственность — какой орган (суд или внесудебный) рассматривает спор; подсудность — какой конкретно суд внутри судебной системы.",50,0],
+[10,'m',"Наличие представителя у стороны…",["лишает права участвовать лично", "не лишает права участвовать лично", "допустимо только с разрешения суда"],1,10,1],
+[11,'m',"Характер деятельности прокурора в гражданском процессе…",["правоприменительный", "надзорный", "арбитражный"],1,20,1],
+[7,'m',"Гражданская процессуальная дееспособность — это способность…",["иметь процессуальные права", "своими действиями осуществлять права и исполнять обязанности в суде", "подавать только встречные иски"],1,30,1],
+[12,'m',"Суд не известил прокурора, участие которого обязательно. Последствие?",["никаких", "основание к отмене решения", "штраф для судьи"],1,40,1],
+[8,'m',"Истец и ответчик совпали в одном лице уже в ходе процесса. Что делает суд?",["возвращает заявление без рассмотрения", "прекращает производство по делу", "приостанавливает дело"],1,50,1],
+[9,'m',"Средства защиты ответчика от иска…",["отзыв и встречный иск", "только апелляция", "только мировое соглашение"],0,10,2],
+[9,'m',"Процессуальное соучастие — это несколько истцов или ответчиков, интересы которых…",["противоречат друг другу", "не противоречат друг другу", "совпадают с интересами суда"],1,20,2],
+[18,'m',"Предмет иска — это…",["фактические обстоятельства дела", "конкретное материально-правовое требование истца к ответчику", "размер госпошлины"],1,30,2],
+[18,'o',"Из каких двух требований состоит иск?",null,"Требование истца к ответчику (выполнить обязанность) и требование истца к суду (защитить право решением).",40,2],
+[9,'o',"Что хочет истец в материальном и в процессуальном смысле (пример — взыскание долга)?",null,"Материальный интерес — получить деньги; процессуальный — решение суда об удовлетворении иска.",50,2],
+[16,'m',"Какая сила у доказательств в суде?",["заранее установленная", "ни одно не имеет заранее установленной силы", "её определяют стороны"],1,10,3],
+[14,'m',"Хранитель арестованного или спорного имущества…",["участник процесса", "не является участником процесса", "лицо, участвующее в деле"],1,20,3],
+[15,'m',"Суд связан юридическими фактами, на которые указали стороны?",["да, полностью", "нет, не связан", "только в делах с прокурором"],1,30,3],
+[13,'m',"Кто не может быть свидетелем?",["священнослужитель — о том, что узнал на исповеди", "сосед стороны", "бывший коллега стороны"],0,40,3],
+[13,'o',"Назовите трёх лиц, которые не могут быть свидетелями по своей роли.",null,"Например: священнослужитель (об исповеди), судья (о совещательной комнате), представитель, медиатор, примиритель (о том, что узнали при исполнении обязанностей).",50,3],
+[5,'m',"Кассационный суд проверяет…",["решения, не вступившие в силу", "вступившие в силу акты первой и апелляционной инстанций", "только решения Верховного Суда"],1,10,4],
+[21,'m',"Краткий протокол судебного заседания составляют, если…",["ведётся звуко- и видеозапись заседания", "судья отсутствует", "дело простое"],0,20,4],
+[20,'m',"Что грозит стороне, которая без причины отказалась от переговоров?",["ничего", "судебные расходы, даже если она выиграла", "отмена иска"],1,30,4],
+[22,'o',"Что такое протокол судебного заседания?",null,"Судебный документ, в котором фиксируются факт производства по делу, содержание и результаты процессуальных действий.",40,4],
+[20,'o',"Назовите способы примирения и урегулирования спора, которые рассматривает тема 20.",null,"Мировое соглашение, переговоры сторон при содействии адвокатов, медиация.",50,4],
+[7,'o',"Назовите двух субъектов процесса, которые не являются его участниками.",null,"Например: секретарь судебного заседания, судебный исполнитель, суд (помощник судьи).",100,5]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=new URLSearchParams(location.search);
+let code=P.get('r');
+const isHost=!code;
+let S={phase:'idle',g:1,qi:-1,end:0,scores:[0,0,0],used:[],ok:[],gain:[0,0,0],cnt:[0,0,0],arm:[0,0,0],pu:[0,0,0],note:['','','']};
+let me=null,players=[],PM={},conns={},draft='',nameDraft='',judge={},resetArm=false,ready=false,status='Подключение…',peer=null,hostConn=null;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);ls.set('kviz-uid',uid)}
+const rid=()=>Math.random().toString(36).slice(2,8);
+
+if(isHost){
+  let sv=null;try{sv=JSON.parse(ls.get('kviz-host3')||'null')}catch(e){}
+  if(sv&&sv.code){code=sv.code;S=Object.assign(S,sv.S);PM=sv.PM||{}}else code=rid();
+  players=Object.values(PM);
+}
+function persist(){if(isHost)ls.set('kviz-host3',JSON.stringify({code,S,PM}))}
+
+setInterval(()=>{const e=$('tm');if(e){const r=Math.max(0,Math.ceil((S.end-Date.now())/1000));e.textContent=r}},500);
+
+/* ---------- сеть: преподаватель ---------- */
+function sendTo(id){const c=conns[id];if(c&&c.open)c.send({t:'st',S,rem:Math.max(0,S.end-Date.now()),me:PM[id]||null})}
+function pushAll(){Object.keys(conns).forEach(sendTo)}
+function startHost(tries){
+  peer=new Peer('kviz-'+code);
+  peer.on('open',()=>{status='ok';ready=true;persist();render()});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries<10){try{peer.destroy()}catch(x){}setTimeout(()=>startHost(tries+1),2500);return}
+    status='Ошибка сети: '+e.type;ready=true;render();
+  });
+  peer.on('connection',c=>{
+    c.on('data',m=>onHostMsg(c,m));
+    c.on('close',()=>{Object.keys(conns).forEach(k=>{if(conns[k]===c)delete conns[k]})});
+  });
+}
+function onHostMsg(c,m){
+  if(!m||typeof m.uid!=='string')return;
+  const id=m.uid.slice(0,20);
+  if(m.t==='hello'){conns[id]=c;sendTo(id)}
+  else if(m.t==='join'){
+    const nm=String(m.name||'').trim().slice(0,40),tm=+m.team;
+    if(!nm||!(tm>=0&&tm<3))return;
+    conns[id]=c;
+    PM[id]={id,name:nm,team:tm,ans:(PM[id]&&PM[id].ans)||{}};
+    players=Object.values(PM);persist();sendTo(id);render();
+  }else if(m.t==='ans'){
+    if(!PM[id]||S.phase!=='q'||Date.now()>S.end+1500||m.k!==key())return;
+    const v=m.v||{};
+    PM[id].ans[m.k]=typeof v.c==='number'?{c:v.c}:{t:String(v.t||'').slice(0,500)};
+    persist();render();
+  }
+}
+function saveS(p){S=Object.assign({},S,p);persist();pushAll();render()}
+function key(){return S.g+':'+S.qi}
+
+/* ---------- сеть: игрок ---------- */
+function startPlayer(){
+  try{if(peer)peer.destroy()}catch(e){}
+  peer=new Peer();
+  peer.on('open',connect);
+  peer.on('error',e=>{
+    status=e.type==='peer-unavailable'?'Преподаватель ещё не открыл игру. Пробуем снова…':'Нет связи: '+e.type+'. Пробуем снова…';
+    render();setTimeout(()=>{e.type==='peer-unavailable'&&peer&&!peer.destroyed&&peer.open?connect():startPlayer()},3000);
+  });
+}
+function connect(){
+  const c=peer.connect('kviz-'+code,{reliable:true});hostConn=c;
+  c.on('open',()=>{status='ok';c.send({t:'hello',uid})});
+  c.on('data',m=>{if(m&&m.t==='st'){S=Object.assign({},S,m.S,{end:Date.now()+m.rem});me=m.me;ready=true;render()}});
+  c.on('close',()=>{status='Связь потеряна. Переподключаемся…';render();setTimeout(startPlayer,2000)});
+}
+
+window.addEventListener('error',e=>{status='Ошибка: '+(e.message||'скрипт'); try{render()}catch(x){}});
+function withPeer(cb){
+  if(window.Peer)return cb();
+  const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload=cb;
+  s.onerror=()=>{status='Не загрузилась библиотека PeerJS. Проверьте интернет или откройте страницу не внутри Claude, а по адресу github.io.';ready=true;render()};
+  document.head.appendChild(s);
+}
+if(isHost){ready=true;render()}
+withPeer(()=>{
+  if(isHost)startHost(0);else startPlayer();
+  setTimeout(()=>{if(status!=='ok'&&/Подключение/.test(status)){status='Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. Попробуйте другой Wi-Fi или мобильный интернет.';ready=true;render()}},12000);
+});
+
+function render(){
+  const a=$('app');
+  if(!isHost&&!ready){a.innerHTML='<div class="card">'+esc(status)+'</div>';return}
+  isHost?host(a):player(a);
+  if(status!=='ok'){a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>')}
+}
+function scoreboard(){
+  const n=[0,0,0];players.forEach(p=>n[p.team]++);
+  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${isHost?`<span class="mut">игроков: ${n[i]}</span>`:''}<div class="perk">★ ${PK[i].n}: <b>${S.pu[i]?'использована':S.arm[i]?'АКТИВНА':'доступна'}</b></div></div>`).join('')+'</div>';
+}
+
+/* ---------- ТЕЛЕФОН ИГРОКА ---------- */
+function player(a){
+  if(!me){
+    a.innerHTML=`<div class="card"><h2>Присоединиться</h2><p class="mut">Введите имя и выберите команду.</p>
+    <input type="text" id="nm" placeholder="Ваше имя" maxlength="40" value="${esc(nameDraft)}" aria-label="Ваше имя">
+    <div class="pick">${TM.map((t,i)=>`<button class="opt" style="--c:${t.c};border-color:${t.c}" data-t="${i}">${t.n}</button>`).join('')}</div></div>`;
+    $('nm').oninput=e=>{nameDraft=e.target.value};
+    a.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+      const n=nameDraft.trim();if(!n){$('nm').focus();return}
+      me={name:n,team:+b.dataset.t,ans:{}};if(hostConn&&hostConn.open)hostConn.send({t:'join',uid,name:n,team:+b.dataset.t});render();
+    });return;
+  }
+  const t=TM[me.team],q=Q[S.qi],my=me.ans&&me.ans[key()];
+  let h=`<p><b style="color:${t.c}">${esc(me.name)}</b> · команда «${t.n}»</p>`+scoreboard();
+  if(S.phase==='idle'||!q){h+='<div class="card"><h2>Ждём следующий вопрос</h2><p>'+(S.used.length<Q.length?chooser():'Игра окончена')+'</p><p class="mut">Смотрите на экран преподавателя.</p></div>'}
+  else if(S.phase==='q'){
+    h+=`<div class="card" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span> с</div><h2>${esc(q[2])}</h2>`;
+    if(q[1]==='m')h+=q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
+    else h+=`<textarea id="tx" placeholder="Ваш ответ" aria-label="Ваш ответ">${esc(draft||(my&&my.t)||'')}</textarea><button class="btn" id="sd">${my?'Отправить заново':'Отправить'}</button>${my?'<p class="mut">Ответ принят.</p>':''}`;
+    h+='</div>';
+  }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
+  else{
+    const ok=S.ok.includes(uid);
+    h+=`<div class="card"><div class="verdict ${ok?'good':'bad'}">${ok?'Верно!':(my?'Не совсем':'Нет ответа')}</div><h2>${esc(q[2])}</h2><p><b>Правильный ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p></div>`;
+  }
+  a.innerHTML=h;
+  a.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>send({c:+b.dataset.o}));
+  if($('tx'))$('tx').oninput=e=>{draft=e.target.value};
+  if($('sd'))$('sd').onclick=()=>{const v=$('tx').value.trim();if(v)send({t:v})};
+}
+function send(v){
+  if(S.phase!=='q'||Date.now()>S.end+1500)return;
+  me=Object.assign({},me,{ans:Object.assign({},me.ans,{[key()]:v})});
+  if(hostConn&&hostConn.open)hostConn.send({t:'ans',uid,k:key(),v});draft='';render();
+}
+
+/* ---------- ЭКРАН ПРЕПОДАВАТЕЛЯ ---------- */
+function start(i){saveS({phase:'q',qi:i,end:Date.now()+(Q[i][1]==='m'?45:90)*1000,ok:[],gain:[0,0,0],arm:[0,0,0],note:['','',''] });judge={}}
+function award(ok){
+  const n=[0,0,0],r=[0,0,0];players.forEach(p=>{n[p.team]++;if(ok.includes(p.id))r[p.team]++});
+  const pts=Q[S.qi][5],arm=S.arm||[0,0,0],note=['','',''];
+  const g=n.map((x,i)=>x?Math.round(pts*r[i]/x):0);
+  if(arm[0]&&n[0]){g[0]*=2;note[0]='×2'}
+  if(arm[1]&&n[1]){const m=Math.round(pts/2);if(g[1]<m){g[1]=m;note[1]='возражение: минимум очков'}else note[1]='возражение не понадобилось'}
+  if(arm[2]&&n[2]){g[2]+=10;note[2]='+10 себе, −5 соперникам';[0,1].forEach(i=>{if(n[i])g[i]-=5})}
+  const ns=S.scores.map((s,i)=>Math.max(0,s+g[i])),gain=ns.map((v,i)=>v-S.scores[i]);
+  saveS({phase:'rev',ok,gain,cnt:r,note,scores:ns,pu:S.pu.map((u,i)=>(u||arm[i])?1:0),arm:[0,0,0],used:S.used.concat(S.qi)});
+}
+function boardHtml(){
+  let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const i=c*5+r,x=Q[i];h+=`<button class="cell" data-q="${i}" ${S.used.includes(i)?'disabled':''}>${x[5]}${x[1]==='o'?'<small>✎ текстом</small>':''}</button>`}
+  return h+'</div><div class="bar"><button class="btn" data-q="25" '+(S.used.includes(25)?'disabled':'')+'>★ Вопрос для всех · '+Q[25][5]+' очк. ✎</button></div>';
+}
+function chooser(){const t=TM[S.used.length%3];return `Выбирает вопрос: <b style="color:${t.c}">${t.n}</b>`}
+function pkRow(){
+  const n=[0,0,0];players.forEach(p=>n[p.team]++);
+  return '<div class="bar">'+TM.map((t,i)=>`<button class="btn alt" data-pk="${i}" style="border-color:${t.c};color:${t.c}" ${(S.pu[i]||!n[i])?'disabled':''}>${S.arm[i]?'✓ ':'★ '}${PK[i].n}</button>`).join('')+'</div><p class="mut">'+TM.map((t,i)=>`${t.n}: ${PK[i].d}`).join(' · ')+'</p>';
+}
+function joinUrl(){return location.origin+location.pathname+'?r='+code}
+function host(a){
+  const q=Q[S.qi],ans=p=>p.ans&&p.ans[key()];
+  let h=scoreboard();
+  if(S.phase==='idle'||!q){
+    const free=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));
+    h+=`<div class="card"><p class="mut">Подключено игроков: <b>${players.length}</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>
+    ${S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()} <span class="mut">(✎ — ответ текстом, оцениваете вы)</span></p>`}
+    ${boardHtml()}
+    <div class="bar"><button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
+    <p class="rules">Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков, и финальный вопрос для всех за 100. Команды выбирают клетки по очереди. Команда получает долю очков вопроса по доле игроков, ответивших верно, поэтому команды разного размера в равных условиях. Открытые ответы (✎) оцениваете вы. У каждой команды одна «плюшка» на игру, её включают кнопкой во время вопроса: Истцы — «Увеличение исковых требований» (очки за вопрос ×2), Ответчики — «Возражение на иск» (не меньше половины очков вопроса), Третьи лица — «Самостоятельные требования» (+10 себе, −5 каждому сопернику).</p>`;
+  }else if(S.phase==='q'){
+    const got=players.filter(ans).length;
+    h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · ответили ${got} из ${players.length}</div><h2>${esc(q[2])}</h2>`;
+    if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt"><span class="n">${players.filter(p=>ans(p)&&ans(p).c===k).length}</span><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
+    h+=pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button></div></div>`;
+  }else if(S.phase==='judge'){
+    h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
+    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${ans(p)?esc(ans(p).t):'—'}</span></label>`).join('')).join('')+
+    '<div class="bar"><button class="btn" id="aw">Начислить очки</button></div></div>';
+  }else{
+    h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
+    TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: верно ${S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
+    '<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>';
+  }
+  a.innerHTML=h;
+  if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:150,height:150});
+  if($('jl'))$('jl').onclick=e=>e.target.select();
+  a.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pk;saveS({arm:S.arm.map((v,j)=>j===i?(v?0:1):v)})});
+  a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>start(+b.dataset.q));
+  a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
+  if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],pu:[0,0,0],note:['','','']})};
+  if($('cl'))$('cl').onclick=()=>{q[1]==='m'?award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id)):saveS({phase:'judge'})};
+  if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
+  if($('nx'))$('nx').onclick=()=>saveS({phase:'idle'});
+}
+</script>
+</body>
+</html>
