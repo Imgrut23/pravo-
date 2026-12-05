@@ -6,18 +6,18 @@
 <title>Квиз: гражданский процесс</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#d5dbe8;--ok:#1f9d55;--bad:#d64545;--c0:#e4572e;--c1:#12998d;--c2:#7b4bb7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--card:#1a2133;--ink:#e8ecf5;--mut:#98a3bf;--line:#2c3550;--ok:#43c47a;--bad:#ef6b6b;--c0:#ff7a50;--c1:#2fc4b6;--c2:#a47be0;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10141f;--card:#1a2133;--ink:#e8ecf5;--mut:#98a3bf;--line:#2c3550;--ok:#43c47a;--bad:#ef6b6b;--c0:#ff7a50;--c1:#2fc4b6;--c2:#a47be0;color-scheme:dark}
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#d5dbe8;--ok:#1f9d55;--bad:#d64545;--c0:#e4572e;--c1:#12998d;--c2:#7b4bb7;--c3:#2563c9;--c4:#a86b00;--c5:#c2367a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--card:#1a2133;--ink:#e8ecf5;--mut:#98a3bf;--line:#2c3550;--ok:#43c47a;--bad:#ef6b6b;--c0:#ff7a50;--c1:#2fc4b6;--c2:#a47be0;--c3:#6ea8ff;--c4:#e8b13c;--c5:#f272b0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141f;--card:#1a2133;--ink:#e8ecf5;--mut:#98a3bf;--line:#2c3550;--ok:#43c47a;--bad:#ef6b6b;--c0:#ff7a50;--c1:#2fc4b6;--c2:#a47be0;--c3:#6ea8ff;--c4:#e8b13c;--c5:#f272b0;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Golos Text',system-ui,sans-serif;line-height:1.45}
 .wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
 h1{font-size:clamp(22px,4vw,34px);font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
 .sub,.mut{color:var(--mut)}
-.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:14px 0}
 .team{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:10px 12px}
-.team b{color:var(--c)}
+.team{min-width:0;overflow-wrap:anywhere}.team b{color:var(--c)}
 .pts{font-size:38px;font-weight:800;color:var(--c);line-height:1.1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
 .card h2{font-size:clamp(19px,3vw,27px);margin:4px 0 12px;font-weight:800;line-height:1.25}
@@ -38,7 +38,7 @@ textarea{min-height:110px;margin-bottom:10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .timer{font-size:30px;font-weight:800;min-width:60px}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
 .pick .opt{text-align:center;margin:0}
 .ans{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:flex-start}
 .ans b{min-width:120px}
@@ -89,7 +89,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes sh3{0%{transform:none}20%{transform:translateX(-112%) rotate(4deg)}40%{transform:translateX(-224%) rotate(-5deg)}60%{transform:translateX(-112%) rotate(4deg)}80%{transform:translateX(-224%)}100%{transform:none}}
 @keyframes deal{from{opacity:0;transform:translateY(60px) rotate(8deg)}}
 @keyframes flipin{0%{transform:rotateY(90deg) scale(.7);opacity:0}100%{transform:none;opacity:1}}
-@media (max-width:700px){.teams{gap:6px}.pts{font-size:28px}.ans{flex-direction:column;gap:2px}}
+@media (max-width:700px){.teams{gap:6px}.team{padding:8px}.team b{font-size:14px}.pts{font-size:28px}.ans{flex-direction:column;gap:2px}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}.top h1{margin:0}
 .rc{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .rc svg{width:68px;height:68px;flex:none;border-radius:12px}
@@ -117,7 +117,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const TM=[{n:'Истцы',c:'var(--c0)'},{n:'Ответчики',c:'var(--c1)'},{n:'Третьи лица',c:'var(--c2)'}];
+const DEF_TEAMS=[{n:'Истцы',c:'var(--c0)'},{n:'Ответчики',c:'var(--c1)'},{n:'Третьи лица',c:'var(--c2)'}];
+const COLORS=[0,1,2,3,4,5].map(i=>'var(--c'+i+')'),MIN_TEAMS=2,MAX_TEAMS=COLORS.length;
+const TM=DEF_TEAMS.slice();
+const ids=()=>TM.map((_,i)=>i),fill=v=>TM.map(()=>v);
+const turnOf=()=>(S.turn!==undefined?S.turn:S.used.length)%TM.length;
+const cleanName=v=>String(v||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,24);
 const L=['А','Б','В'];
 const CAT=["Основы процесса", "Подведомственность и подсудность", "Участники и производства", "Принципы и стадии", "Сроки, извещения, ВКС"];
 const RAR={c:{n:'обычная',w:60},r:{n:'редкая',w:25},e:{n:'эпическая',w:11},l:{n:'легендарная',w:4},s:{n:'секретная',w:0}};
@@ -274,8 +279,8 @@ if(DB_URL)window.Peer=makeDbPeer(DB_URL);
 let screens=[],lastMsg=0,scrPeer=null;
 const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
 const DEMO=P.has('demo');
-let S={phase:'idle',g:1,qi:-1,end:0,scores:[0,0,0],used:[],ok:[],gain:[0,0,0],cnt:[0,0,0],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']};
-let rules=false,rsig='',authed=false,showAns=false,sheet=false,loginErr='',offPick=[null,null,null],offAt=[null,null,null];
+let S={phase:'idle',g:1,qi:-1,end:0,scores:fill(0),used:[],ok:[],gain:fill(0),cnt:fill(0),arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')};
+let rules=false,rsig='',authed=false,showAns=false,sheet=false,loginErr='',offPick=fill(null),offAt=fill(null);
 let me=null,players=[],PM={},conns={},draft='',nameDraft='',judge={},resetArm=false,ready=false,status='Подключение…',peer=null,hostConn=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);ls.set('kviz-uid',uid)}
@@ -305,9 +310,9 @@ let SHOW=false;
 const SHOWQ={m:[['Пробный вопрос: сколько команд в квизе?',['две','три','пять'],1],['Пробный вопрос: кто начисляет очки за открытые ответы?',['игроки','никто','ведущий'],2],['Пробный вопрос: кто рассматривает гражданские дела?',['суд','почта','библиотека'],0]],
   o:[['Пробный открытый вопрос: назовите команды квиза.',['Истцы, Ответчики, Третьи лица','Судьи, Адвокаты, Свидетели','Первые, Вторые, Третьи'],0,'Истцы, Ответчики, Третьи лица'],['Пробный открытый вопрос: сколько всего команд?',['две','три','четыре'],1,'Три']]};
 function openShow(){
-  SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;offPick=[null,null,null];offAt=[null,null,null];PM={};players=[];
+  SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;S.teams=DEF_TEAMS;syncTM();offPick=fill(null);offAt=fill(null);PM={};players=[];
   Q.forEach((q,i)=>{const m=q[5]<=20&&q[6]<5,x=m?SHOWQ.m[i%3]:SHOWQ.o[i%2];Q[i]=[0,m?'m':'o',x[0],x[1],m?x[2]:x[3],q[5],q[6],x[2]]});
-  S=Object.assign({},S,{sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','',''],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],gold:[0,0,0],rv:null});
+  S=Object.assign({},S,{prev:null,turn:0,pause:0,t0:0,teams:DEF_TEAMS,sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill(''),streak:fill(0),hot:fill(0),boost:fill(0),gold:fill(0),rv:null});
   render();
 }
 function showForm(a){
@@ -331,17 +336,17 @@ function sheetHtml(){
 
 function persist(){if(isHost&&!SHOW)ls.set('kviz-host5',JSON.stringify({code,S,PM}))}
 
-setInterval(()=>{const e=$('tm');if(e){const end=e.dataset.team!==undefined?tEnd(+e.dataset.team):S.end;e.textContent=Math.max(0,Math.ceil((end-Date.now())/1000))}},500);
+setInterval(()=>{const e=$('tm');if(e){const end=e.dataset.team!==undefined?tEnd(+e.dataset.team):S.end;e.textContent=secs(end)}},500);
 
 /* ---------- сеть: преподаватель ---------- */
-function sendTo(id){const c=conns[id];if(c&&c.open)c.send({t:'st',S:Object.assign({},S,{taken:TM.map((_,t)=>players.some(p=>p.team===t&&conns[p.id]&&conns[p.id].open))}),rem:Math.max(0,S.end-Date.now()),me:PM[id]||null})}
+function sendTo(id){const c=conns[id];if(c&&c.open)c.send({t:'st',S:Object.assign({},S,{taken:TM.map((_,t)=>players.some(p=>p.team===t&&conns[p.id]&&conns[p.id].open))}),rem:Math.max(0,remain(S.end)),me:PM[id]||null})}
 function pushAll(){Object.keys(conns).forEach(sendTo)}
 /* ---------- экран на компьютере: получает только то, что можно показать всем (без ответов) ---------- */
 function sendScreens(){
   if(!isHost||!authed||SHOW)return;
   screens=screens.filter(c=>c.open);
   if(!screens.length)return;
-  const m={t:'scr',S,rem:Math.max(0,S.end-Date.now()),code,teams:players.map(p=>p.team),got:players.filter(p=>p.ans&&p.ans[key()]).length};
+  const m={t:'scr',S,rem:Math.max(0,remain(S.end)),code,teams:players.map(p=>p.team),got:players.filter(p=>p.ans&&p.ans[key()]).length};
   screens.forEach(c=>c.send(m));
 }
 setInterval(sendScreens,3000);
@@ -409,7 +414,7 @@ function onHostMsg(c,m){
   if(m.t==='hello'){conns[id]=c;sendTo(id)}
   else if(m.t==='join'){
     const nm=String(m.name||'').trim().slice(0,40),tm=+m.team;
-    if(!nm||!(tm>=0&&tm<3))return;
+    if(!nm||!(tm>=0&&tm<TM.length))return;
     conns[id]=c;
     let kept=(PM[id]&&PM[id].ans)||{};
     if(S.one){
@@ -423,14 +428,118 @@ function onHostMsg(c,m){
   }else if(m.t==='card'){
     if(PM[id])takeCard(PM[id].team,+m.k);
   }else if(m.t==='ans'){
-    if(!PM[id]||S.phase!=='q'||S.neg[PM[id].team]==='out'||Date.now()>tEnd(PM[id].team)+1500||m.k!==key())return;
+    if(!PM[id]||S.phase!=='q'||S.pause||S.neg[PM[id].team]==='out'||Date.now()>tEnd(PM[id].team)+1500||m.k!==key())return;
     if(S.neg[PM[id].team]==='once'&&PM[id].ans[m.k]){sendTo(id);return}
     const v=m.v||{};
     PM[id].ans[m.k]=typeof v.c==='number'?{c:v.c}:{t:String(v.t||'').slice(0,500)};
     PM[id].at=Object.assign({},PM[id].at,{[m.k]:Date.now()});persist();render();
   }
 }
-function saveS(p){S=Object.assign({},S,p);persist();pushAll();render()}
+/* список команд живёт в S.teams, чтобы игроки и экран видели те же команды, что и ведущий */
+function syncTM(){
+  const list=S.teams&&S.teams.length?S.teams:DEF_TEAMS;
+  TM.splice(0,TM.length,...list.map(t=>({n:cleanName(t.n),c:COLORS.includes(t.c)?t.c:COLORS[0]})));
+  if(offPick.length!==TM.length){offPick=fill(null);offAt=fill(null)}
+}
+const TEAM_KEYS={scores:0,gain:0,cnt:0,arm:0,card:null,offer:null,had:0,help:null,neg:null,who:'',last:'',note:'',streak:0,hot:0,boost:0,gold:0,wins:0};
+const teamsLocked=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return true}return false};
+function addTeam(raw){
+  if(teamsLocked())return false;
+  const n=cleanName(raw);
+  if(!n){alert('Введите название команды.');return false}
+  if(TM.length>=MAX_TEAMS){alert('Можно не больше '+MAX_TEAMS+' команд.');return false}
+  if(TM.some(t=>t.n.toLowerCase()===n.toLowerCase())){alert('Команда с таким названием уже есть.');return false}
+  const p={teams:TM.concat({n,c:COLORS.find(c=>!TM.some(t=>t.c===c))}),undo:null,prev:null,turn:turnOf()};
+  for(const k in TEAM_KEYS)p[k]=ids().map(i=>S[k]&&S[k][i]!==undefined?S[k][i]:TEAM_KEYS[k]).concat(TEAM_KEYS[k]);
+  saveS(p);return true;
+}
+function removeTeam(x){
+  if(teamsLocked()||!TM[x])return;
+  if(TM.length<=MIN_TEAMS){alert('Должно остаться не меньше '+MIN_TEAMS+' команд.');return}
+  if(!confirm('Убрать команду «'+TM[x].n+'»? Её очки ('+S.scores[x]+') пропадут.'))return;
+  const move=i=>i>x?i-1:i;
+  const t=turnOf(),p={teams:TM.filter((_,i)=>i!==x),undo:null,prev:null,rv:null,turn:move(t)%(TM.length-1)};
+  for(const k in TEAM_KEYS)p[k]=ids().map(i=>S[k]&&S[k][i]!==undefined?S[k][i]:TEAM_KEYS[k]).filter((_,i)=>i!==x);
+  p.help=p.help.map(()=>null);
+  const sp=(S.sp||[]).filter(i=>i!==x).map(move);p.sp=sp.length?sp:null;
+  p.pq=(S.pq||[]).filter(e=>e.t!==x||e.id==='sigor').map(e=>Object.assign({},e,{t:e.t===x?0:move(e.t)}));
+  /* телефоны убранной команды возвращаются к выбору команды, остальные остаются в своих */
+  Object.keys(PM).forEach(id=>{const m=PM[id];if(m.team===x)delete PM[id];else PM[id]=Object.assign({},m,{team:move(m.team)})});
+  players=Object.values(PM);pdraft='';prdraft=null;offPick=[];
+  saveS(p);
+}
+function renameTeam(x){
+  if(!TM[x]||teamsLocked())return;
+  const raw=prompt('Новое название команды:',TM[x].n);if(raw===null)return;
+  const n=cleanName(raw);
+  if(!n){alert('Введите название команды.');return}
+  if(TM.some((t,i)=>i!==x&&t.n.toLowerCase()===n.toLowerCase())){alert('Команда с таким названием уже есть.');return}
+  if(S.one)Object.keys(PM).forEach(id=>{if(PM[id].team===x)PM[id]=Object.assign({},PM[id],{name:n})});
+  players=Object.values(PM);
+  saveS({teams:put(TM,x,{n,c:TM[x].c})});
+}
+function addScore(x,v){
+  const val=Math.max(0,S.scores[x]+v),d=val-S.scores[x];if(!d)return;
+  /* ручная правка должна пережить отмену последнего вопроса */
+  const prev=S.prev&&Object.assign({},S.prev,{scores:put(S.prev.scores,x,Math.max(0,S.prev.scores[x]+d))});
+  saveS({scores:put(S.scores,x,val),prev});
+}
+function setTurn(x){if(!teamsLocked())saveS({turn:x,prev:null})}
+const PREV_KEYS=['scores','used','wins','streak','hot','boost','gold','had','offer','sdon','sigor','pq','rv','sp','gain','cnt','ok','rk'];
+function undoAward(){
+  if(!S.prev||teamsLocked())return;
+  if(!confirm('Отменить последний вопрос? Очки и карточки вернутся как до него, вопрос снова станет доступен.'))return;
+  const k=S.g+':'+S.used[S.used.length-1];
+  players.forEach(p=>{if(p.ans)delete p.ans[k]});judge={};offPick=fill(null);offAt=fill(null);pdraft='';prdraft=null;
+  saveS(Object.assign({sdon:false,sigor:false,pq:[],rv:null,sp:null},S.prev,{prev:null,undo:null,fin:false,phase:'idle',pause:0,qi:-1,end:0,arm:fill(0),help:fill(null),neg:fill(null),out:[],who:fill('')}));
+}
+const undoBtn=()=>S.prev?'<button class="btn alt" type="button" data-ua>↶ Отменить последний вопрос</button>':'';
+const timeBtns=()=>`<button class="btn alt" type="button" data-pause>${S.pause?'▶ Продолжить':'⏸ Пауза'}</button><button class="btn alt" type="button" data-plus>+15 с</button>`;
+function togglePause(){
+  if(S.phase!=='q')return;
+  if(S.pause){saveS({end:Date.now()+S.pause,pause:0});return}
+  const ms=S.end-Date.now();if(ms>0)saveS({pause:ms});
+}
+function plusTime(){
+  if(S.phase!=='q')return;
+  saveS(S.pause?{pause:S.pause+15000,end:S.end+15000}:{end:Math.max(S.end,Date.now())+15000});
+}
+function resultsText(){
+  return '🏆 Итоги квиза «Гражданский процесс»\n'+ids().sort((a,b)=>S.scores[b]-S.scores[a]).map(i=>(1+ids().filter(j=>S.scores[j]>S.scores[i]).length)+'. '+TM[i].n+': '+S.scores[i]+' очк. (верных ответов: '+((S.wins||[])[i]||0)+' из '+S.used.length+')').join('\n');
+}
+function copyResults(b){
+  const text=resultsText(),manual=()=>prompt('Скопируйте текст:',text);
+  if(!navigator.clipboard){manual();return}
+  navigator.clipboard.writeText(text).then(()=>{b.textContent='✓ Скопировано'},manual);
+}
+/* ---------- звук на экране компьютера ---------- */
+let sound=false,actx=null,lastSec=null,wasFin=null;
+function beep(freq,at,dur){
+  const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+at;
+  o.frequency.value=freq;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur);
+}
+function toggleSound(){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();sound=!sound;if(sound)beep(660,0,.15)}catch(e){alert('Этот браузер не даёт включить звук.')}
+  render();
+}
+setInterval(()=>{
+  if(!isScreen||!ready)return;
+  const fin=!!finished()&&S.phase!=='q'&&S.phase!=='judge';
+  if(sound&&fin&&wasFin===false)[523,659,784,1047].forEach((f,i)=>beep(f,i*.18,i===3?.7:.25));
+  wasFin=fin;
+  const sec=S.phase==='q'&&!S.pause?secs(S.end):null;
+  if(sound&&sec!==null&&lastSec!==null&&sec<lastSec){if(sec===0)beep(220,0,.8);else if(sec<=5)beep(880,0,.12)}
+  lastSec=sec;
+},250);
+let teamsOpen=false,teamDraft='';
+function teamsHtml(){
+  const btn=(attr,label,off)=>`<button class="btn alt" type="button" ${attr} ${off?'disabled':''}>${label}</button>`;
+  return '<div class="card"><h2>Команды и очки</h2>'+TM.map((t,i)=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b style="color:${t.c};overflow-wrap:anywhere">${t.n}: ${S.scores[i]}</b>${turnOf()===i?' <span class="mut">· выбирает вопрос</span>':''}<div class="bar" style="margin-top:6px;gap:6px">${btn(`data-sc="${i}:-10"`,'−10')}${btn(`data-sc="${i}:10"`,'+10')}${btn(`data-rn="${i}"`,'Переименовать')}${btn(`data-tr="${i}"`,'Дать ход',turnOf()===i)}${btn(`data-rm="${i}"`,'Убрать',TM.length<=MIN_TEAMS)}</div></div>`).join('')+
+    (TM.length<MAX_TEAMS?`<form id="tf" class="bar"><input type="text" id="tn" maxlength="24" placeholder="Название новой команды" aria-label="Название новой команды" autocomplete="off" value="${esc(teamDraft)}" style="flex:1;min-width:180px;width:auto"><button class="btn">Добавить</button></form>`:'')+
+    `<p class="mut">От ${MIN_TEAMS} до ${MAX_TEAMS} команд. Менять список, названия и очередь можно между вопросами, очки — в любой момент. Новая команда начинает с 0 очков.</p></div>`;
+}
+function saveS(p){S=Object.assign({},S,p);syncTM();persist();pushAll();render()}
 function key(){return S.g+':'+S.qi}
 
 /* ---------- сеть: игрок ---------- */
@@ -560,8 +669,8 @@ function ovModel(){
   if(S.rv&&S.rv.s!==dismissedRv&&S.phase!=='q'&&S.phase!=='judge')return{kind:'rv',t:S.rv.t,id:S.rv.id,s:S.rv.s,x:S.rv.x||''};
   if(S.phase!=='idle'&&S.phase!=='rev')return null;
   let t,act=false;
-  if(isScreen)t=[0,1,2].find(i=>S.offer&&S.offer[i]);
-  else if(isHost){if(S.off){t=[0,1,2].find(i=>S.offer[i]);act=true}}
+  if(isScreen)t=ids().find(i=>S.offer&&S.offer[i]);
+  else if(isHost){if(S.off){t=ids().find(i=>S.offer[i]);act=true}}
   else if(me&&S.offer&&S.offer[me.team]){t=me.team;act=true}
   if(t===undefined)return null;
   if(act&&hideOff===t+S.offer[t].join())return null;
@@ -620,7 +729,7 @@ function rulesHtml(){
 <p class="mut">Сейчас: <b>${S.nc?'режим без карточек':'карточки включены'}</b>.</p>
 <h3>Ход игры</h3><ul>
 <li>Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков. Финальный вопрос для всех стоит 100 очков.</li>
-<li>Команды выбирают клетки по очереди: Истцы, Ответчики, Третьи лица. Финальный вопрос выбирать не нужно.</li>
+<li>Команды выбирают клетки по очереди: ${TM.map(t=>t.n).join(', ')}. Финальный вопрос выбирать не нужно.</li>
 <li>Отвечают <b>все команды сразу</b>. На тест (А, Б, В) даётся 45 секунд, на открытый вопрос (✎) 90 секунд. Ответ можно менять до конца времени. Открытые ответы оценивает ведущий.</li>
 <li>Команда получает очки вопроса по доле игроков, ответивших верно. Так команды разного размера в равных условиях. Без телефонов команда отвечает целиком: верно — все очки, неверно — ноль.</li>
 <li>Счёт команды не уходит ниже нуля.</li></ul>
@@ -643,7 +752,7 @@ function rulesHtml(){
 }
 function toggleRules(){rules=!rules;rsig='';$('rb').textContent=rules?'← К игре':'Правила';window.scrollTo(0,0);render()}
 $('rb').onclick=toggleRules;
-function render(){render0();try{renderOv()}catch(e){}}
+function render(){syncTM();render0();try{renderOv()}catch(e){}}
 function render0(){
   const a=$('app');
   if(rules){const h=rulesHtml();if(rsig!==h){a.innerHTML=h;rsig=h;a.querySelectorAll('[data-rb]').forEach(b=>b.onclick=toggleRules)}return}
@@ -679,7 +788,7 @@ const drawGold=()=>shuffle(GOODS().filter(k=>CARDS[k].r!=='l')).slice(0,3);
 function takeCard(i,k){
   const o=S.offer[i];if(!o||!o[k]||S.phase==='q'||S.phase==='judge')return;
   const id=o[k],c=CARDS[id],sc=S.scores.slice();
-  const opp=[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
+  const opp=ids().filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
   const add=(j,v)=>{sc[j]=Math.max(0,sc[j]+v)};
   const lead=()=>opp.slice().sort((a,b)=>sc[b]-sc[a])[0];
   let x='';
@@ -705,7 +814,7 @@ function takeCard(i,k){
     case 'lost':add(i,-20);opp.forEach(j=>add(j,10));break;
     case 'bankrupt':{const v=Math.floor(sc[i]/2);add(i,-v);x='−'+v;break}
   }
-  saveS({scores:sc,pq,offer:put(S.offer,i,null),card:put(S.card,i,null),gold:put(S.gold||[0,0,0],i,0),last:put(S.last,i,(c.sec?'🔒 ':c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d+(x?' → '+x:'')),rv:{t:i,id,s:Date.now(),x}});
+  saveS({scores:sc,pq,offer:put(S.offer,i,null),card:put(S.card,i,null),gold:put(S.gold||fill(0),i,0),last:put(S.last,i,(c.sec?'🔒 ':c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d+(x?' → '+x:'')),rv:{t:i,id,s:Date.now(),x}});
 }
 const boostNote=i=>S.gold&&S.gold[i]?'<p class="good"><b>Перехват! Все три карточки — бонусы.</b>'+(S.card[i]?' Если выпадет бонус на вопрос, он заменит прежнюю карточку.':'')+'</p>':S.hot&&S.hot[i]?'<p class="good"><b>Серия верных ответов! Ставки выше: один очень мощный бонус и два штрафа.</b></p>':S.boost&&S.boost[i]?'<p class="good"><b>Команда отстаёт: бонусы из самых сильных!</b></p>':'';
 function offerHtml(i){
@@ -713,7 +822,7 @@ function offerHtml(i){
 }
 function cardLine(i){return S.offer[i]?'выпали карточки, выберите одну':''}
 function scoreboard(){
-  const n=[0,0,0];players.forEach(p=>n[p.team]++);
+  const n=fill(0);players.forEach(p=>n[p.team]++);
   return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}${S.nc||!cardLine(i)?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
 }
 
@@ -741,6 +850,7 @@ function player(a){
     h+=`<div class="card" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm" data-team="${me.team}">${left(me.team)}</span> с</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m'||asTest(me.team))h+=(q[1]==='o'?'<p class="good"><b>Подсказка эксперта: для вашей команды это тест.</b></p>':'')+q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
     else h+=`<textarea id="tx" placeholder="Ваш ответ" aria-label="Ваш ответ">${esc(draft||(my&&my.t)||'')}</textarea><button class="btn" id="sd">${my?'Отправить заново':'Отправить'}</button>${my?'<p class="mut">Ответ принят.</p>':''}`;
+    if(S.pause)h+='<p class="verdict">⏸ Пауза: ответы пока не принимаются.</p>';
     h+='</div>';
   }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
   else{
@@ -759,7 +869,7 @@ function player(a){
   if($('sd'))$('sd').onclick=()=>{const v=$('tx').value.trim();if(v)send({t:v})};
 }
 function send(v){
-  if(S.phase!=='q'||S.neg[me.team]==='out'||Date.now()>tEnd(me.team)+1500)return;
+  if(S.phase!=='q'||S.pause||S.neg[me.team]==='out'||Date.now()>tEnd(me.team)+1500)return;
   if(me.ans&&me.ans[key()]&&S.neg[me.team]==='once')return;
   me=Object.assign({},me,{ans:Object.assign({},me.ans,{[key()]:v})});
   if(hostConn&&hostConn.open)hostConn.send({t:'ans',uid,k:key(),v});draft='';render();
@@ -767,7 +877,7 @@ function send(v){
 
 /* ---------- ЭКРАН ПРЕПОДАВАТЕЛЯ ---------- */
 let pdraft='',prdraft=null;
-const pqOpp=i=>[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
+const pqOpp=i=>ids().filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
 function resolveGen(v){
   const e=(S.pq||[])[0];if(!e||e.id!=='sgen')return;
   const i=e.t,sc=S.scores.slice(),r=pqOpp(i).sort((a,b)=>sc[a]-sc[b])[0];
@@ -818,7 +928,7 @@ function pendHtml(){
     let body;
     if(st===0)body=`<p style="margin:6px 0">Карточка выпала всем командам. Отвечает Игорь?</p><div class="bar" style="margin:0">${b('ans','Игорь ответил','')}${b('noans','Игорь не ответил')}${b('absent','Игоря нет')}</div>`;
     else if(st==='ans')body=form('Игорь ответил.');
-    else if(st==='absent')body=form('Игоря нет: две другие команды решают сами.');
+    else if(st==='absent')body=form('Игоря нет: остальные команды решают сами.');
     else if(st==='noans')body=`<p style="margin:6px 0">Звоним Игорю.</p><div class="bar" style="margin:0">${b('dial','Дозвонились','')}${b('nodial','Не дозвонились')}</div>`;
     else if(st==='dial')body=form('Игорь на связи.');
     else if(st==='nodial')body=`<p style="margin:6px 0">Звоним ближайшему другу (команда решает, кому).</p><div class="bar" style="margin:0">${b('friend','Друг ответил','')}${b('nofriend','Друг не ответил')}</div>`;
@@ -835,44 +945,46 @@ function pendHtml(){
 const pqNote=()=>{const e=(S.pq||[])[0];if(!e)return '';return `<div class="card" style="border-color:#a855f7"><b>🔒 Секретная карточка команды «${esc(TM[e.t].n)}»</b><p style="margin:6px 0 0">${e.id==='sigor'?'Звонок Игорю! Карточка касается всех команд. Ведущий всё разыгрывает.':e.id==='sbon'?'Команда отдаёт очки другой команде. Отдали 20: ей тоже +20. Больше 20: ей всё равно +20. От 1 до 19: ничего. Ноль: команда теряет 20.':e.id==='sdon'?'Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ стоит команде −10, а лидеру по очкам −30.':e.id==='sgen'?'Команда решает, сколько очков отдать самой слабой команде. От 50: обе команды получают +10. От 1 до 49: просто передача. Ноль: команда теряет 10.':'Покажите конспект преподавателю. Если конспект слабый, преподаватель снимет очки команды.'}</p></div>`};
 const finished=()=>S.fin||S.used.length>=Q.length;
 function finalHtml(isHost){
-  const o=[0,1,2].sort((a,b)=>S.scores[b]-S.scores[a]),top=S.scores[o[0]],ws=o.filter(i=>S.scores[i]===top);
-  const place=i=>1+[0,1,2].filter(j=>S.scores[j]>S.scores[i]).length,med=['🥇','🥈','🥉'];
+  const o=ids().sort((a,b)=>S.scores[b]-S.scores[a]),top=S.scores[o[0]],ws=o.filter(i=>S.scores[i]===top);
+  const place=i=>1+ids().filter(j=>S.scores[j]>S.scores[i]).length,med=['🥇','🥈','🥉'];
   const title=ws.length===1?`Победитель: «${esc(TM[ws[0]].n)}»`:`Ничья: ${ws.map(i=>'«'+esc(TM[i].n)+'»').join(' и ')}`;
-  const wins=S.wins||[0,0,0];
-  return `<div class="card"><h2>🏆 Итоги игры</h2><p class="verdict good" style="margin:0 0 6px">${title}</p>${o.map(i=>`<div class="fr" style="--c:${TM[i].c}"><span class="pl">${med[place(i)-1]}</span><div><div class="nm">${esc(TM[i].n)}</div><div class="mut">Вопросов с верным ответом: ${wins[i]} из ${S.used.length}</div></div><div class="sc">${S.scores[i]}</div></div>`).join('')}${(S.pq||[]).length?'<p class="mut">Ведущий ещё решает секретную карточку, очки могут измениться.</p>':''}${isHost?`<div class="bar">${S.used.length<Q.length?'<button class="btn" id="bk" type="button">← Вернуться к полю</button>':''}<button class="btn alt" id="rs" type="button">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div>`:''}</div>`;
+  const wins=S.wins||fill(0);
+  return `<div class="card"><h2>🏆 Итоги игры</h2><p class="verdict good" style="margin:0 0 6px">${title}</p>${o.map(i=>`<div class="fr" style="--c:${TM[i].c}"><span class="pl">${med[place(i)-1]||place(i)+'.'}</span><div><div class="nm">${esc(TM[i].n)}</div><div class="mut">Вопросов с верным ответом: ${wins[i]} из ${S.used.length}</div></div><div class="sc">${S.scores[i]}</div></div>`).join('')}${(S.pq||[]).length?'<p class="mut">Ведущий ещё решает секретную карточку, очки могут измениться.</p>':''}${isHost?`<div class="bar"><button class="btn" type="button" data-copy>Скопировать итоги</button>${undoBtn()}${S.used.length<Q.length?'<button class="btn" id="bk" type="button">← Вернуться к полю</button>':''}<button class="btn alt" id="rs" type="button">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div>`:''}</div>`;
 }
 const WHO={rush:'времени вдвое меньше',half:'очки за вопрос ÷2',risk:'ошибка стоит −5'};
 function start(i){
   if((S.pq||[]).length){alert('Сначала завершите секретную карточку: впишите результат.');return}
-  offPick=[null,null,null];offAt=[null,null,null];
-  const neg=[null,null,null],who=['','',''],card=S.card.slice();let out=[];
+  offPick=fill(null);offAt=fill(null);
+  const neg=fill(null),who=fill(''),card=S.card.slice();let out=[];
   const dur=(Q[i][1]==='m'?45:90)*1000;
   card.forEach((id,t)=>{
     if(!id||!CARDS[id]||!CARDS[id].bad)return;
     /* отвод ждёт чужого вопроса: на своём и на общем финале команда отвечает как обычно */
-    if(id==='out'&&(Q[i][6]>=5||t===S.used.length%3))return;
+    if(id==='out'&&(Q[i][6]>=5||t===turnOf()))return;
     neg[t]=id;card[t]=null;if(WHO[id])who[t]=WHO[id];
     if(id==='out'){out=out.concat(players.filter(p=>p.team===t).map(p=>p.id));who[t]='команда не отвечает на этот чужой вопрос'}
   });
-  saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:[0,0,0],arm:[0,0,0],help:[null,null,null],neg,who,out,card,last:['','',''],note:['','','']});judge={};
+  saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',pause:0,t0:Date.now(),prev:null,turn:turnOf(),sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:fill(0),arm:fill(0),help:fill(null),neg,who,out,card,last:fill(''),note:fill('')});judge={};
 }
 function undoQuestion(){
   if(S.phase!=='q'&&S.phase!=='judge')return;
-  players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=[null,null,null];offAt=[null,null,null];
-  saveS(Object.assign({},S.undo,{phase:'idle',qi:-1,end:0,arm:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','','']}));
+  players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=fill(null);offAt=fill(null);
+  saveS(Object.assign({},S.undo,{pause:0,phase:'idle',qi:-1,end:0,arm:fill(0),help:fill(null),neg:fill(null),out:[],who:fill('')}));
 }
 const asTest=t=>S.card[t]==='test'&&!!S.arm[t];
 const ansShow=(q,v)=>!v?'—':typeof v.c==='number'?L[v.c]+'. '+q[3][v.c]:v.t;
 const optList=q=>q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join('');
-const qStart=()=>S.end-(Q[S.qi][1]==='m'?45:90)*1000;
+const qStart=()=>S.t0||S.end-(Q[S.qi][1]==='m'?45:90)*1000;
+const remain=end=>S.pause?S.pause-(S.end-end):end-Date.now();
+const secs=end=>Math.max(0,Math.ceil(remain(end)/1000));
 const fmt=ms=>(Math.max(0,ms)/1000).toFixed(1).replace('.',',')+' с';
 const tEnd=t=>S.neg[t]==='rush'?S.end-S.cut:S.end;
-const left=t=>Math.max(0,Math.ceil((tEnd(t)-Date.now())/1000));
+const left=t=>secs(tEnd(t));
 function useCard(i){
   const id=S.card[i];if(S.phase!=='q'||!id||CARDS[id].bad)return;
   if(id==='test'&&Q[S.qi][1]!=='o'){alert('Этот вопрос и так тест. Карточка пригодится на открытом вопросе (✎).');return}
   const on=S.arm[i]?0:1;
-  saveS({arm:put(S.arm,i,on),help:put(S.help,i,on&&CARDS[id].help?(i+1)%3:null)});
+  saveS({arm:put(S.arm,i,on),help:put(S.help,i,on&&CARDS[id].help?(i+1)%TM.length:null)});
 }
 const smode=()=>S.sm||(S.off?'rand':'fast');
 const S_OFF_FAST=()=>S.off?'ведущий отмечает, какая из верных команд ответила первой':'перехват получает команда, чей верный ответ пришёл быстрее';
@@ -881,7 +993,7 @@ const SM_LABEL={fast:'кто быстрее',rand:'жребий',self:'кома�
 const SM_DESC={get fast(){return S_OFF_FAST()},rand:'перехват получает одна из верных команд по жребию',self:'команды договариваются сами, и ведущий отмечает, кто берёт перехват'};
 function grantSteal(i){
   if(!S.sp||!S.sp.includes(i))return;
-  const offer=S.offer.slice(),gold=(S.gold||[0,0,0]).slice(),had=S.had.slice(),hot=(S.hot||[0,0,0]).slice(),boost=(S.boost||[0,0,0]).slice(),note=S.note.slice(),scores=S.scores.slice(),gain=S.gain.slice();
+  const offer=S.offer.slice(),gold=(S.gold||fill(0)).slice(),had=S.had.slice(),hot=(S.hot||fill(0)).slice(),boost=(S.boost||fill(0)).slice(),note=S.note.slice(),scores=S.scores.slice(),gain=S.gain.slice();
   const add=t=>{note[i]+=(note[i]?'; ':'')+t};
   if(S.nc){scores[i]+=10;gain[i]+=10;add('перехват (решение ведущего), +10 очков')}
   else{offer[i]=drawGold();gold[i]=1;had[i]=1;hot[i]=0;boost[i]=0;add('перехват (решение ведущего), выбирают из трёх бонусов')}
@@ -889,20 +1001,21 @@ function grantSteal(i){
 }
 const spHtml=()=>S.sp?`<div class="spb"><b>Перехват!</b> Верно ответили ${S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')}. ${S.off&&smode()==='fast'?'Кто ответил первым? Нажмите эту команду:':'Команды договариваются сами, кто берёт перехват. Нажмите ту, о которой договорились:'}<div class="bar">${S.sp.map(i=>`<button class="btn alt" data-sp="${i}" style="border-color:${TM[i].c};color:${TM[i].c}">${TM[i].n}${S.off&&offAt[i]!==null?' · '+fmt(offAt[i]):''}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0">Если не выбрать, перехват достанется по жребию.</p></div>`:'';
 function award(ok){
-  const n=[0,0,0],r=[0,0,0],did=[0,0,0];
-  if(S.off)[0,1,2].forEach(i=>{n[i]=1;r[i]=ok.includes(i)?1:0;did[i]=offPick[i]===null?0:1});
+  const prev={turn:turnOf()};PREV_KEYS.forEach(k=>{if(S[k]!==undefined)prev[k]=JSON.parse(JSON.stringify(S[k]))});Object.assign(prev,S.undo||{});
+  const n=fill(0),r=fill(0),did=fill(0);
+  if(S.off)ids().forEach(i=>{n[i]=1;r[i]=ok.includes(i)?1:0;did[i]=offPick[i]===null?0:1});
   else players.forEach(p=>{if(S.out.includes(p.id)||S.neg[p.team]==='out')return;n[p.team]++;if(ok.includes(p.id))r[p.team]++;if(p.ans&&p.ans[key()])did[p.team]=1});
-  [0,1,2].forEach(i=>{if(S.neg[i]==='out'){n[i]=0;r[i]=0;did[i]=0}});
-  const pts=Q[S.qi][5],note=['','',''],used=i=>!S.nc&&S.arm[i]&&n[i]?S.card[i]:null;
+  ids().forEach(i=>{if(S.neg[i]==='out'){n[i]=0;r[i]=0;did[i]=0}});
+  const pts=Q[S.qi][5],note=fill(''),used=i=>!S.nc&&S.arm[i]&&n[i]?S.card[i]:null;
   const win=i=>n[i]>0&&r[i]/n[i]>=0.5;
   const g=n.map((x,i)=>x?Math.round(pts*r[i]/x):0);
   const add=(i,t)=>{note[i]+=(note[i]?'; ':'')+t};
   /* вопрос выбранной команды: если она ответила верно, остальным очки не идут; если нет, их верные ответы засчитываются */
-  const tq=S.used.length%3,zeroed=[0,0,0];
-  if(Q[S.qi][6]<5&&win(tq))[0,1,2].forEach(j=>{if(j!==tq&&g[j]>0){g[j]=0;zeroed[j]=1;add(j,'очки получает только команда, выбравшая вопрос')}});
+  const tq=turnOf(),zeroed=fill(0);
+  if(Q[S.qi][6]<5&&win(tq))ids().forEach(j=>{if(j!==tq&&g[j]>0){g[j]=0;zeroed[j]=1;add(j,'очки получает только команда, выбравшая вопрос')}});
   /* команда, выбравшая вопрос, ошиблась: очки получает та из верных команд, что ответила быстрее */
   if(Q[S.qi][6]<5&&!win(tq)){
-    const can=[0,1,2].filter(j=>j!==tq&&win(j));
+    const can=ids().filter(j=>j!==tq&&win(j));
     const ft=j=>S.off?(offAt[j]===null?Infinity:offAt[j]):Math.min(...players.filter(p=>p.team===j&&ok.includes(p.id)).map(p=>p.at&&p.at[key()]?p.at[key()]-qStart():Infinity));
     if(can.length>1){
       const srt=can.slice().sort((x,y)=>ft(x)-ft(y)),w=srt[0];
@@ -912,40 +1025,40 @@ function award(ok){
       }
     }
   }
-  [0,1,2].forEach(i=>{
+  ids().forEach(i=>{
     const c=used(i);
     if(c==='call'){const h=S.help[i];if(win(i))add(i,'звонок не понадобился');else if(win(h)){g[i]=pts;add(i,TM[h].n+' выручили')}else{g[i]=-4;add(i,TM[h].n+' не выручили, −4')}}
     if(c==='x2'){g[i]*=2;add(i,'×2')}
     if(c==='mega'){g[i]*=3;if(win(i))g[i]+=20;add(i,'решение Верховного Суда')}
     if(c==='min'){g[i]=Math.max(g[i],Math.round(pts/2));add(i,'возражение на иск')}
   });
-  [0,1,2].forEach(i=>{
+  ids().forEach(i=>{
     if(S.neg[i]==='half'&&g[i]>0){g[i]=Math.round(g[i]/2);add(i,'штраф: половина очков')}
     if(S.neg[i]==='risk'&&n[i]>0&&!win(i)){g[i]-=5;add(i,'повышенный риск: −5')}
   });
-  [0,1,2].forEach(i=>{
-    const c=used(i),others=[0,1,2].filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
+  ids().forEach(i=>{
+    const c=used(i),others=ids().filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
     if(c==='claim'){g[i]+=10;others.forEach(j=>g[j]-=5);add(i,'+10 себе, −5 другим группам')}
     if(c==='peace'){g[i]+=15;others.forEach(j=>g[j]+=5);add(i,'мировое соглашение')}
     if(c==='steal'){if(win(i)&&others.length){const l=others.slice().sort((a,b)=>S.scores[b]-S.scores[a])[0];g[i]+=10;g[l]-=10;add(i,'взыскано 10 у команды «'+TM[l].n+'»')}else add(i,'взыскать не удалось')}
   });
-  [0,1,2].forEach(i=>{if(used(i)==='safe'){g[i]=Math.max(g[i],0)+5;add(i,'неприкосновенность +5')}});
+  ids().forEach(i=>{if(used(i)==='safe'){g[i]=Math.max(g[i],0)+5;add(i,'неприкосновенность +5')}});
   const ns=S.scores.map((s,i)=>Math.max(0,s+g[i])),gain=ns.map((v,i)=>v-S.scores[i]);
-  const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||[0,0,0]).slice();
+  const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||fill(0)).slice();
   /* серия: вся команда ответила верно два раза подряд и больше */
-  const streak=(S.streak||[0,0,0]).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||[0,0,0]).slice();
+  const streak=(S.streak||fill(0)).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||fill(0)).slice();
   let sdon=!!S.sdon,sigor=!!S.sigor;
-  [0,1,2].forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&!hot[i]&&Math.random()<0.02;if(ig)sigor=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd,ig);had[i]=1}});
-  const sp=null,gold=[0,0,0];
-  const wins=(S.wins||[0,0,0]).map((v,i)=>v+(win(i)?1:0));
-  saveS({phase:'rev',sdon,sigor,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:[0,0,0],used:S.used.concat(S.qi)});
+  ids().forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&!hot[i]&&Math.random()<0.02;if(ig)sigor=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd,ig);had[i]=1}});
+  const sp=null,gold=fill(0);
+  const wins=(S.wins||fill(0)).map((v,i)=>v+(win(i)?1:0));
+  saveS({phase:'rev',pause:0,prev,turn:(turnOf()+1)%TM.length,sdon,sigor,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:fill(0),used:S.used.concat(S.qi)});
 }
 function boardHtml(){
   let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
   for(let r=0;r<5;r++)for(let c=0;c<5;c++){const i=c*5+r,x=Q[i];h+=`<button class="cell" data-q="${i}" ${S.used.includes(i)?'disabled':''}>${x[5]}${x[1]==='o'?'<small>✎ текстом</small>':''}</button>`}
   return h+'</div><div class="bar"><button class="btn" data-q="25" '+(S.used.includes(25)?'disabled':'')+'>★ Вопрос для всех · '+Q[25][5]+' очк. ✎</button></div>';
 }
-function chooser(){const t=TM[S.used.length%3];return `Выбирает вопрос: <b style="color:${t.c}">${t.n}</b>`}
+function chooser(){const t=TM[turnOf()];return `Выбирает вопрос: <b style="color:${t.c}">${t.n}</b>`}
 function pkRow(){
   return TM.map((t,i)=>{
     const id=S.card[i],neg=S.neg[i];
@@ -967,13 +1080,13 @@ function screenView(a){
   const head=()=>`<div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
   const opts=()=>q[1]==='m'?q[3].map((o,k)=>`<div class="opt"><b>${L[k]}.</b> ${esc(o)}</div>`).join(''):'';
   if(S.phase==='idle'||!q){
-    const join=S.off?'':`<div class="card"><p>${S.one?'Капитаны (один телефон на команду)':'Игроки'}: отсканируйте QR или откройте ссылку. Подключено: <b>${players.length}${S.one?' из 3':''}</b></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px"></div><p class="mut" style="overflow-wrap:anywhere">${esc(joinUrl())}</p></div>`;
+    const join=S.off?'':`<div class="card"><p>${S.one?'Капитаны (один телефон на команду)':'Игроки'}: отсканируйте QR или откройте ссылку. Подключено: <b>${players.length}${S.one?' из '+TM.length:''}</b></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px"></div><p class="mut" style="overflow-wrap:anywhere">${esc(joinUrl())}</p></div>`;
     const board='<div class="card">'+(S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()}</p>`)+boardHtml()+'</div>';
     h+=finished()?finalHtml(false):S.used.length?board+join:join+board;
   }else if(S.phase==='q'){
-    h+='<div class="card">'+head()+opts()+(S.off&&q[1]==='o'&&[0,1,2].some(asTest)?optList(q):'');
+    h+='<div class="card">'+head()+opts()+(S.off&&q[1]==='o'&&ids().some(asTest)?optList(q):'');
     h+=TM.map((t,i)=>S.neg[i]?`<p class="bad"><b>${t.n}:</b> ${CARDS[S.neg[i]].n}. ${CARDS[S.neg[i]].d} ${esc(S.who[i])}</p>`:'').join('');
-    h+=`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span>${S.off?'':`<span class="mut">ответили ${SC.got} из ${players.length}</span>`}</div></div>`;
+    h+=`<div class="bar"><span class="timer" id="tm">${secs(S.end)}</span>${S.pause?'<b>⏸ Пауза</b>':''}${S.off?'':`<span class="mut">ответили ${SC.got} из ${players.length}</span>`}</div></div>`;
   }else if(S.phase==='judge'){
     h+='<div class="card">'+head()+'<p class="mut">Ведущий проверяет ответы…</p></div>';
   }else{
@@ -982,37 +1095,40 @@ function screenView(a){
   }
   if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
   if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+backBtn()+'</div>'+h;
+  h+=`<div class="bar"><button class="btn alt" type="button" id="snd">${sound?'🔊 Звук включён':'🔇 Включить звук'}</button></div>`;
   a.innerHTML=h;
+  $('snd').onclick=toggleSound;
   if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:220,height:220});
 }
 function host(a){
   const q=Q[S.qi],ans=p=>p.ans&&p.ans[key()];
   let h=scoreboard();
-  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="tmb">${teamsOpen?'Скрыть команды':'Команды и очки ('+TM.length+')'}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  if(teamsOpen)h+=teamsHtml();
   h+=pendHtml();
   const hint=()=>`<p class="good"><b>Ответ (видите только вы): ${esc(ansText(S.qi))}</b></p>`;
   if(sheet){h+=sheetHtml()}
   else if(finished()&&(S.phase==='idle'||!q)){h+=finalHtml(true)}
   else if(S.phase==='idle'||!q){
     const free=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));
-    h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">${S.one?'Подключено команд: <b>'+players.length+' из 3</b>. Капитан открывает ссылку (или сканирует QR) и выбирает команду.':'Подключено игроков: <b>'+players.length+'</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.'}</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>`}
+    h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">${S.one?'Подключено команд: <b>'+players.length+' из '+TM.length+'</b>. Капитан открывает ссылку (или сканирует QR) и выбирает команду.':'Подключено игроков: <b>'+players.length+'</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.'}</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>`}
     ${S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()} <span class="mut">(✎ — ответ текстом, оцениваете вы)</span></p>`}
     ${offers()}
     ${boardHtml()}
-    <div class="bar">${S.used.length?'<button class="btn alt" id="fn">Подвести итоги</button>':''}<button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
+    <div class="bar">${S.used.length?'<button class="btn alt" id="fn">Подвести итоги</button>':''}${undoBtn()}<button class="btn alt" id="rs">${resetArm?'Точно сбросить игру?':'Новая игра'}</button></div></div>
     <p class="rules">Полные правила и все карточки — кнопка «Правила» вверху. Сейчас: ${S.nc?'режим без карточек':'карточки включены'}.</p>`;
   }else if(S.phase==='q'&&S.off){
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}">${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
-    if(q[1]==='o'&&[0,1,2].some(asTest))h+='<p class="good"><b>Подсказка эксперта: прочитайте команде варианты</b></p>'+optList(q);
+    if(q[1]==='o'&&ids().some(asTest))h+='<p class="good"><b>Подсказка эксперта: прочитайте команде варианты</b></p>'+optList(q);
     h+=hint()+'<p class="mut">'+(q[1]==='m'?'Отметьте, какой вариант выбрала каждая команда:':'Отметьте команды, ответившие верно:')+'</p>'+
     TM.map((t,i)=>`<div class="bar"><b style="color:${t.c};min-width:120px">${t.n}</b>${(q[1]==='m'?L:['Верно','Неверно']).map((x,k)=>`<button class="btn ${offPick[i]===k?'':'alt'}" data-of="${i}:${k}">${x}</button>`).join('')}</div>`).join('')+
-    `<p class="mut" style="margin:8px 0 4px">⏱ Кто быстрее: нажмите на команду в момент её ответа (повторное нажатие сбрасывает).</p><div class="bar">${TM.map((t,i)=>`<button class="btn alt" data-at="${i}" style="border-color:${t.c};color:${t.c}">⏱ ${t.n}${offAt[i]!==null?' · '+fmt(offAt[i]):''}</button>`).join('')}</div>`+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="oa">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
+    `<p class="mut" style="margin:8px 0 4px">⏱ Кто быстрее: нажмите на команду в момент её ответа (повторное нажатие сбрасывает).</p><div class="bar">${TM.map((t,i)=>`<button class="btn alt" data-at="${i}" style="border-color:${t.c};color:${t.c}">⏱ ${t.n}${offAt[i]!==null?' · '+fmt(offAt[i]):''}</button>`).join('')}</div>`+pkRow()+`<div class="bar"><span class="timer" id="tm">${secs(S.end)}</span>${timeBtns()}<button class="btn" id="oa">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='q'){
     const got=players.filter(ans).length;
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · ответили ${got} из ${players.length}</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}"><span class="n">${players.filter(p=>ans(p)&&ans(p).c===k).length}</span>${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
-    h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${Math.max(0,Math.ceil((S.end-Date.now())/1000))}</span><button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
+    h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${secs(S.end)}</span>${timeBtns()}<button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='judge'){
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
     TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${esc(ansShow(q,ans(p)))}</span>${p.at&&p.at[key()]?`<span class="mut">⏱ ${fmt(p.at[key()]-qStart())}</span>`:''}</label>`).join('')).join('')+
@@ -1020,21 +1136,29 @@ function host(a){
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.off?(S.cnt[i]?'верно':'неверно'):'верно '+S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
-    '<div class="bar"><button class="btn" id="nx">Дальше</button></div></div>'+offers();
+    '<div class="bar"><button class="btn" id="nx">Дальше</button>'+undoBtn()+'</div></div>'+offers();
   }
   a.innerHTML=h;
   if(SHOW){$('md').hidden=true;a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--ok)"><b>Режим показа:</b> пробные вопросы, только этот телефон.</div>')}
   $('md').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}const next=S.off?{off:false,one:false}:S.one?{off:true,one:false}:{off:false,one:true};
     PM={};players=[];saveS(Object.assign({phase:'idle',out:[]},next))};
   $('nc').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}
-    const z=[null,null,null];
-    saveS(S.nc?{nc:false}:{nc:true,card:z,offer:z,neg:z,help:z,arm:[0,0,0],last:['','',''],who:['','',''],gold:[0,0,0],hot:[0,0,0],boost:[0,0,0]})};
+    const z=fill(null);
+    saveS(S.nc?{nc:false,prev:null}:{nc:true,prev:null,card:z,offer:z,neg:z,help:z,arm:fill(0),last:fill(''),who:fill(''),gold:fill(0),hot:fill(0),boost:fill(0)})};
+  const on=(sel,fn)=>a.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  on('[data-sc]',b=>addScore(...b.dataset.sc.split(':').map(Number)));
+  on('[data-rn]',b=>renameTeam(+b.dataset.rn));
+  on('[data-tr]',b=>setTurn(+b.dataset.tr));
+  on('[data-ua]',undoAward);on('[data-pause]',togglePause);on('[data-plus]',plusTime);on('[data-copy]',copyResults);
+  $('tmb').onclick=()=>{teamsOpen=!teamsOpen;render()};
+  a.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeTeam(+b.dataset.rm));
+  if($('tf')){$('tn').oninput=e=>{teamDraft=e.target.value};$('tf').onsubmit=e=>{e.preventDefault();const v=teamDraft;teamDraft='';if(!addTeam(v)){teamDraft=v;render()}}}
   $('sh').onclick=()=>{sheet=!sheet;render()};
   $('out').onclick=()=>{if(SHOW){location.reload();return}try{sessionStorage.removeItem('kviz-a2')}catch(e){}location.reload()};
   if($('sa'))$('sa').onclick=()=>{showAns=!showAns;render()};
   a.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const i=+b.dataset.at;offAt[i]=offAt[i]===null?Date.now()-qStart():null;render()});
   a.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.of.split(':').map(Number);offPick[i]=k;render()});
-  if($('oa'))$('oa').onclick=()=>award([0,1,2].filter(i=>offPick[i]===(q[1]==='m'?q[4]:0)));
+  if($('oa'))$('oa').onclick=()=>award(ids().filter(i=>offPick[i]===(q[1]==='m'?q[4]:0)));
   if($('qr')&&window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:150,height:150});
   if($('jl'))$('jl').onclick=e=>e.target.select();
   a.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>useCard(+b.dataset.pk));
@@ -1044,7 +1168,7 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,sdon:false,sigor:false,pq:[],wins:[0,0,0],sp:null,gold:[0,0,0],streak:[0,0,0],hot:[0,0,0],boost:[0,0,0],phase:'idle',g:S.g+1,qi:-1,scores:[0,0,0],used:[],ok:[],arm:[0,0,0],card:[null,null,null],offer:[null,null,null],had:[0,0,0],help:[null,null,null],neg:[null,null,null],out:[],who:['','',''],last:['','',''],note:['','','']})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),streak:fill(0),hot:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
@@ -1052,7 +1176,7 @@ function host(a){
   if($('bk'))$('bk').onclick=()=>saveS({fin:false});
   if($('pa'))$('pa').oninput=e=>{pdraft=e.target.value};
   a.querySelectorAll('[data-ig]').forEach(b=>b.onclick=()=>{const k=b.dataset.ig;if(k==='nofriend'){resolveIgor(null);return}igorStep(k)});
-  if($('pigo'))$('pigo').onclick=()=>resolveIgor([0,1,2].map(j=>{const v=parseInt(a.querySelector('[data-iv="'+j+'"]').value,10);return isNaN(v)?0:v}));
+  if($('pigo'))$('pigo').onclick=()=>resolveIgor(ids().map(j=>{const v=parseInt(a.querySelector('[data-iv="'+j+'"]').value,10);return isNaN(v)?0:v}));
   if($('pyes'))$('pyes').onclick=()=>resolveDon(true);
   if($('pno'))$('pno').onclick=()=>resolveDon(false);
   if($('pgo'))$('pgo').onclick=()=>{const e=(S.pq||[])[0],r=$('pa').value.trim();if(!e)return;if(r===''||isNaN(+r)){alert('Введите число');return}e.id==='sgen'?resolveGen(+r):e.id==='sbon'?resolveBon(+r,+$('pr').value):resolveNotes(+r)};
