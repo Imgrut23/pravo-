@@ -768,7 +768,7 @@ function rulesHtml(){
 <li><b>Секретные карточки.</b> Иногда вместо пустой карточки в тройке лежит секретная. Что в ней, никто не знает, пока её не откроют. Некоторые эффекты ведущий вписывает сам.</li>
 <li><b>Благотворительность.</b> Одна особая секретная карточка, один раз за игру, ближе к середине (в обычный жребий она не входит). Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 команде, а если она лидирует по очкам, −30.</li>
 <li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li>
-<li>Если вся команда дважды подряд ответила верно, следующая тройка рискованная: один очень мощный бонус и два штрафа.</li></ul>
+<li>Серия у каждой команды своя. Если вся команда ответила верно три раза подряд или больше, её следующая тройка рискованная: один очень мощный бонус и два штрафа.</li></ul>
 <h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
 <h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы и очки. Все карточки ниже тогда не выпадают.</p>
 <h3>Бонусы (баффы)</h3>${g(srt(GOODS()))}
@@ -850,7 +850,7 @@ function offerHtml(i){
 function cardLine(i){return S.offer[i]?'выпали карточки, выберите одну':''}
 function scoreboard(){
   const n=fill(0);players.forEach(p=>n[p.team]++);
-  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}${S.nc||!cardLine(i)?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
+  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}<div class="perk">${(S.streak||[])[i]?'🔥 Серия: <b>'+S.streak[i]+'</b>':'Серия: 0'}</div>${S.nc||!cardLine(i)?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
 }
 
 /* ---------- ТЕЛЕФОН ИГРОКА ---------- */
@@ -1073,10 +1073,10 @@ function award(ok){
   ids().forEach(i=>{if(used(i)==='safe'){g[i]=Math.max(g[i],0)+5;add(i,'неприкосновенность +5')}});
   const ns=S.scores.map((s,i)=>Math.max(0,s+g[i])),gain=ns.map((v,i)=>v-S.scores[i]);
   const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||fill(0)).slice();
-  /* серия: вся команда ответила верно два раза подряд и больше */
+  /* серия: у каждой команды своя, считается от трёх верных ответов подряд */
   const streak=(S.streak||fill(0)).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||fill(0)).slice();
   let sdon=!!S.sdon,sigor=!!S.sigor;
-  ids().forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{hot[i]=streak[i]>=2?1:0;boost[i]=!hot[i]&&Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&!hot[i]&&Math.random()<0.02;if(ig)sigor=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd,ig);had[i]=1}});
+  ids().forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{hot[i]=streak[i]>=3?1:0;boost[i]=!hot[i]&&Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&!hot[i]&&Math.random()<0.02;if(ig)sigor=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd,ig);had[i]=1}});
   const sp=null,gold=fill(0);
   const wins=(S.wins||fill(0)).map((v,i)=>v+(win(i)?1:0));
   saveS({phase:'rev',pause:0,prev,turn:(turnOf()+1)%TM.length,sdon,sigor,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:fill(0),used:S.used.concat(S.qi)});
