@@ -312,7 +312,7 @@ const SHOWQ={m:[['Пробный вопрос: сколько команд в к
 function openShow(){
   SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;S.teams=DEF_TEAMS;syncTM();offPick=fill(null);offAt=fill(null);PM={};players=[];
   Q.forEach((q,i)=>{const m=q[5]<=20&&q[6]<5,x=m?SHOWQ.m[i%3]:SHOWQ.o[i%2];Q[i]=[0,m?'m':'o',x[0],x[1],m?x[2]:x[3],q[5],q[6],x[2]]});
-  S=Object.assign({},S,{prev:null,turn:0,pause:0,t0:0,teams:DEF_TEAMS,sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill(''),streak:fill(0),hot:fill(0),boost:fill(0),gold:fill(0),rv:null});
+  S=Object.assign({},S,{prev:null,turn:0,pause:0,t0:0,teams:DEF_TEAMS,sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill(''),boost:fill(0),gold:fill(0),rv:null});
   render();
 }
 function showForm(a){
@@ -443,7 +443,7 @@ function syncTM(){
   TM.splice(0,TM.length,...list.map(t=>({n:cleanName(t.n),c:COLORS.includes(t.c)?t.c:COLORS[0]})));
   if(offPick.length!==TM.length){offPick=fill(null);offAt=fill(null)}
 }
-const TEAM_KEYS={scores:0,gain:0,cnt:0,arm:0,card:null,offer:null,had:0,help:null,neg:null,who:'',last:'',note:'',streak:0,hot:0,boost:0,gold:0,wins:0};
+const TEAM_KEYS={scores:0,gain:0,cnt:0,arm:0,card:null,offer:null,had:0,help:null,neg:null,who:'',last:'',note:'',boost:0,gold:0,wins:0};
 const teamsLocked=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return true}return false};
 function addTeam(raw){
   if(teamsLocked())return false;
@@ -487,7 +487,7 @@ function addScore(x,v){
   saveS({scores:put(S.scores,x,val),prev});
 }
 function setTurn(x){if(!teamsLocked())saveS({turn:x,prev:null})}
-const PREV_KEYS=['scores','used','wins','streak','hot','boost','gold','had','offer','sdon','sigor','pq','rv','sp','gain','cnt','ok','rk'];
+const PREV_KEYS=['scores','used','wins','boost','gold','had','offer','sdon','sigor','pq','rv','sp','gain','cnt','ok','rk'];
 function undoAward(){
   if(!S.prev||teamsLocked())return;
   if(!confirm('Отменить последний вопрос? Очки и карточки вернутся как до него, вопрос снова станет доступен.'))return;
@@ -746,7 +746,7 @@ const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'�
 document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
 
 const ctag=id=>{const c=CARDS[id];return c.empty?['n','Пустая']:[c.bad?'r':'g',(c.bad?'Штраф':'Бонус')+' · '+RAR[c.r].n]};
-const CEX={lottery:'Размер выигрыша определяется случайно в момент открытия.',appeal:'Наименьший счёт сравнивается с остальными командами.',swap:'Самая сильная карточка для отстающей команды.',tax:'Чем больше очков, тем больше потеря.',bankrupt:'Бьёт по лидеру сильнее всего.',mega:'Выпадает редко. Бывает и после серии верных ответов.',none:'Лежит в большинстве троек. Иногда вместо неё выпадает секретная карточка.'};
+const CEX={lottery:'Размер выигрыша определяется случайно в момент открытия.',appeal:'Наименьший счёт сравнивается с остальными командами.',swap:'Самая сильная карточка для отстающей команды.',tax:'Чем больше очков, тем больше потеря.',bankrupt:'Бьёт по лидеру сильнее всего.',mega:'Выпадает редко.',none:'Лежит в большинстве троек. Иногда вместо неё выпадает секретная карточка.'};
 const cardRow=id=>{const c=CARDS[id],t=ctag(id);return `<div class="rc">${art(id)}<div><b>${esc(c.n)}</b><span class="tag ${t[0]}">${t[1]}</span><p>${esc(c.d)}</p>${CEX[id]?`<p class="mut">${esc(CEX[id])}</p>`:''}</div></div>`};
 const srt=a=>a.slice().sort((x,y)=>'crel'.indexOf(CARDS[x].r)-'crel'.indexOf(CARDS[y].r));
 function rulesHtml(){
@@ -767,8 +767,7 @@ function rulesHtml(){
 <li>Очки команды не уходят ниже нуля.</li>
 <li><b>Секретные карточки.</b> Иногда вместо пустой карточки в тройке лежит секретная. Что в ней, никто не знает, пока её не откроют. Некоторые эффекты ведущий вписывает сам.</li>
 <li><b>Благотворительность.</b> Одна особая секретная карточка, один раз за игру, ближе к середине (в обычный жребий она не входит). Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 команде, а если она лидирует по очкам, −30.</li>
-<li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li>
-<li>Серия у каждой команды своя. Если вся команда ответила верно три раза подряд или больше, её следующая тройка рискованная: один очень мощный бонус и два штрафа.</li></ul>
+<li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li></ul>
 <h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
 <h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы и очки. Все карточки ниже тогда не выпадают.</p>
 <h3>Бонусы (баффы)</h3>${g(srt(GOODS()))}
@@ -809,7 +808,6 @@ function draw(boost,sd,ig){
 const rank=id=>CARDS[id].bad?2:(CARDS[id].empty||CARDS[id].sec)?1:0;
 const preview=o=>o.slice().sort((x,y)=>rank(x)-rank(y)).map(id=>{const c=CARDS[id];if(c.sec)return '<p style="margin:6px 0"><b class="mut">🔒 Секретная карточка.</b> Что в ней, станет известно, когда её откроют.</p>';return `<p style="margin:6px 0"><b class="${c.bad?'bad':c.empty?'mut':'good'}">${c.bad?'⚠':c.empty?'○':'★'} ${c.n}${c.empty?'':' · '+RAR[c.r].n}.</b> ${c.d}</p>`}).join('');
 const put=(arr,i,v)=>arr.map((x,j)=>j===i?v:x);
-const drawHot=()=>{const a=pickW(BADS()),b=pickW(BADS().filter(k=>k!==a));return shuffle([shuffle(['mega','swap','seize','jackpot'])[0],a,b])};
 const drawGold=()=>shuffle(GOODS().filter(k=>CARDS[k].r!=='l')).slice(0,3);
 function takeCard(i,k){
   const o=S.offer[i];if(!o||!o[k]||S.phase==='q'||S.phase==='judge')return;
@@ -843,14 +841,14 @@ function takeCard(i,k){
   const mix=Object.assign({},S.mix);delete mix[i+o.join()];
   saveS({mix,scores:sc,pq,offer:put(S.offer,i,null),card:put(S.card,i,null),gold:put(S.gold||fill(0),i,0),last:put(S.last,i,(c.sec?'🔒 ':c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d+(x?' → '+x:'')),rv:{t:i,id,k,s:Date.now(),x}});
 }
-const boostNote=i=>S.gold&&S.gold[i]?'<p class="good"><b>Перехват! Все три карточки — бонусы.</b>'+(S.card[i]?' Если выпадет бонус на вопрос, он заменит прежнюю карточку.':'')+'</p>':S.hot&&S.hot[i]?'<p class="good"><b>Серия верных ответов! Ставки выше: один очень мощный бонус и два штрафа.</b></p>':S.boost&&S.boost[i]?'<p class="good"><b>Команда отстаёт: бонусы из самых сильных!</b></p>':'';
+const boostNote=i=>S.gold&&S.gold[i]?'<p class="good"><b>Перехват! Все три карточки — бонусы.</b>'+(S.card[i]?' Если выпадет бонус на вопрос, он заменит прежнюю карточку.':'')+'</p>':S.boost&&S.boost[i]?'<p class="good"><b>Команда отстаёт: бонусы из самых сильных!</b></p>':'';
 function offerHtml(i){
   return boostNote(i)+'<p class="mut">В этих трёх карточках:</p>'+preview(S.offer[i])+(S.mix&&S.mix[i+S.offer[i].join()]?'<p class="mut">Карточки перемешаны. Выберите одну:</p>'+`<div class="bar">${S.offer[i].map((_,k)=>`<button class="btn alt" data-take="${i}:${k}" style="border-color:${TM[i].c};min-width:80px;font-size:24px">🂠 ${k+1}</button>`).join('')}</div>`:`<div class="bar"><button class="btn" type="button" data-mix="${i}">Перемешать</button></div>`);
 }
 function cardLine(i){return S.offer[i]?'выпали карточки, выберите одну':''}
 function scoreboard(){
   const n=fill(0);players.forEach(p=>n[p.team]++);
-  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}<div class="perk">${(S.streak||[])[i]?'🔥 Серия: <b>'+S.streak[i]+'</b>':'Серия: 0'}</div>${S.nc||!cardLine(i)?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
+  return '<div class="teams">'+TM.map((t,i)=>`<div class="team" style="--c:${t.c}"><b>${t.n}</b><div class="pts">${S.scores[i]}</div>${(isHost||isScreen)&&!S.off?`<span class="mut">игроков: ${n[i]}</span>`:''}${S.nc||!cardLine(i)?'':`<div class="perk"><b>${esc(cardLine(i))}</b></div>`}</div>`).join('')+'</div>';
 }
 
 /* ---------- ТЕЛЕФОН ИГРОКА ---------- */
@@ -1021,11 +1019,11 @@ const SM_LABEL={fast:'кто быстрее',rand:'жребий',self:'кома�
 const SM_DESC={get fast(){return S_OFF_FAST()},rand:'перехват получает одна из верных команд по жребию',self:'команды договариваются сами, и ведущий отмечает, кто берёт перехват'};
 function grantSteal(i){
   if(!S.sp||!S.sp.includes(i))return;
-  const offer=S.offer.slice(),gold=(S.gold||fill(0)).slice(),had=S.had.slice(),hot=(S.hot||fill(0)).slice(),boost=(S.boost||fill(0)).slice(),note=S.note.slice(),scores=S.scores.slice(),gain=S.gain.slice();
+  const offer=S.offer.slice(),gold=(S.gold||fill(0)).slice(),had=S.had.slice(),boost=(S.boost||fill(0)).slice(),note=S.note.slice(),scores=S.scores.slice(),gain=S.gain.slice();
   const add=t=>{note[i]+=(note[i]?'; ':'')+t};
   if(S.nc){scores[i]+=10;gain[i]+=10;add('перехват (решение ведущего), +10 очков')}
-  else{offer[i]=drawGold();gold[i]=1;had[i]=1;hot[i]=0;boost[i]=0;add('перехват (решение ведущего), выбирают из трёх бонусов')}
-  saveS({sp:null,offer,gold,had,hot,boost,note,scores,gain});
+  else{offer[i]=drawGold();gold[i]=1;had[i]=1;boost[i]=0;add('перехват (решение ведущего), выбирают из трёх бонусов')}
+  saveS({sp:null,offer,gold,had,boost,note,scores,gain});
 }
 const spHtml=()=>S.sp?`<div class="spb"><b>Перехват!</b> Верно ответили ${S.sp.map(i=>'«'+TM[i].n+'»').join(' и ')}. ${S.off&&smode()==='fast'?'Кто ответил первым? Нажмите эту команду:':'Команды договариваются сами, кто берёт перехват. Нажмите ту, о которой договорились:'}<div class="bar">${S.sp.map(i=>`<button class="btn alt" data-sp="${i}" style="border-color:${TM[i].c};color:${TM[i].c}">${TM[i].n}${S.off&&offAt[i]!==null?' · '+fmt(offAt[i]):''}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0">Если не выбрать, перехват достанется по жребию.</p></div>`:'';
 function award(ok){
@@ -1073,13 +1071,11 @@ function award(ok){
   ids().forEach(i=>{if(used(i)==='safe'){g[i]=Math.max(g[i],0)+5;add(i,'неприкосновенность +5')}});
   const ns=S.scores.map((s,i)=>Math.max(0,s+g[i])),gain=ns.map((v,i)=>v-S.scores[i]);
   const card=S.card.map((c,i)=>used(i)?null:c),had=S.had.slice(),offer=S.offer.slice(),boost=(S.boost||fill(0)).slice();
-  /* серия: у каждой команды своя, считается от трёх верных ответов подряд */
-  const streak=(S.streak||fill(0)).map((v,i)=>!n[i]?v:r[i]===n[i]?v+1:0),hot=(S.hot||fill(0)).slice();
   let sdon=!!S.sdon,sigor=!!S.sigor;
-  ids().forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{hot[i]=streak[i]>=3?1:0;boost[i]=!hot[i]&&Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&!hot[i]&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&!hot[i]&&Math.random()<0.02;if(ig)sigor=true;offer[i]=hot[i]?drawHot():draw(boost[i],sd,ig);had[i]=1}});
+  ids().forEach(i=>{if(S.nc||!win(i)||zeroed[i]||card[i]||offer[i])return;{boost[i]=Q.length-(S.used.length+1)<=10&&behind(ns,i)?1:0;const sd=!sdon&&S.used.length+1>=Math.ceil(Q.length/2);if(sd)sdon=true;const ig=!sd&&!sigor&&Math.random()<0.02;if(ig)sigor=true;offer[i]=draw(boost[i],sd,ig);had[i]=1}});
   const sp=null,gold=fill(0);
   const wins=(S.wins||fill(0)).map((v,i)=>v+(win(i)?1:0));
-  saveS({phase:'rev',pause:0,prev,turn:(turnOf()+1)%TM.length,sdon,sigor,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,streak,hot,arm:fill(0),used:S.used.concat(S.qi)});
+  saveS({phase:'rev',pause:0,prev,turn:(turnOf()+1)%TM.length,sdon,sigor,wins,sp,gold,rk:ansText(S.qi),ok,gain,cnt:r,note,scores:ns,card,offer,had,boost,arm:fill(0),used:S.used.concat(S.qi)});
 }
 function boardHtml(){
   let h='<div class="board">'+CAT.map(c=>`<div class="bh">${esc(c)}</div>`).join('');
@@ -1172,7 +1168,7 @@ function host(a){
     PM={};players=[];saveS(Object.assign({phase:'idle',out:[]},next))};
   $('nc').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}
     const z=fill(null);
-    saveS(S.nc?{nc:false,prev:null}:{nc:true,prev:null,card:z,offer:z,neg:z,help:z,arm:fill(0),last:fill(''),who:fill(''),gold:fill(0),hot:fill(0),boost:fill(0)})};
+    saveS(S.nc?{nc:false,prev:null}:{nc:true,prev:null,card:z,offer:z,neg:z,help:z,arm:fill(0),last:fill(''),who:fill(''),gold:fill(0),boost:fill(0)})};
   const on=(sel,fn)=>a.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
   on('[data-mix]',b=>askMix(+b.dataset.mix));
   on('[data-sc]',b=>addScore(...b.dataset.sc.split(':').map(Number)));
@@ -1197,7 +1193,7 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),streak:fill(0),hot:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
