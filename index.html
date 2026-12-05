@@ -425,6 +425,8 @@ function onHostMsg(c,m){
     }
     PM[id]={id,name:S.one?TM[tm].n:nm,team:tm,ans:kept};
     players=Object.values(PM);persist();if(S.one)pushAll();else sendTo(id);render();
+  }else if(m.t==='mix'){
+    if(PM[id])markMix(PM[id].team,Math.floor(+m.seed)||1);
   }else if(m.t==='card'){
     if(PM[id])takeCard(PM[id].team,+m.k);
   }else if(m.t==='ans'){
@@ -666,7 +668,7 @@ function goStage(k,st){
   render();
 }
 function ovModel(){
-  if(S.rv&&S.rv.s!==dismissedRv&&S.phase!=='q'&&S.phase!=='judge')return{kind:'rv',t:S.rv.t,id:S.rv.id,s:S.rv.s,x:S.rv.x||''};
+  if(S.rv&&S.rv.s!==dismissedRv&&S.phase!=='q'&&S.phase!=='judge')return{kind:'rv',k:S.rv.k,t:S.rv.t,id:S.rv.id,s:S.rv.s,x:S.rv.x||''};
   if(S.phase!=='idle'&&S.phase!=='rev')return null;
   let t,act=false;
   if(isScreen)t=ids().find(i=>S.offer&&S.offer[i]);
@@ -685,6 +687,7 @@ function renderOv(){
   if(m&&m.kind==='offer'){
     const key=m.t+m.o.join();
     if(stKey!==key){stKey=key;stage='show';stTimers.forEach(clearTimeout);stTimers=[]}
+    if(stage==='show'&&S.mix&&S.mix[key]){stage='shuf';stTimers=[setTimeout(()=>goStage(key,'pick'),2700)]}
   }else{stKey='';stTimers.forEach(clearTimeout);stTimers=[]}
   const sig=JSON.stringify([m,m&&m.kind==='offer'?stage:0]);
   if(sig===ovSig)return;
@@ -693,7 +696,7 @@ function renderOv(){
   const t=TM[m.t];
   ov.style.setProperty('--c',t.c);ov.hidden=false;
   if(m.kind==='rv'){
-    ov.innerHTML=`<h2>Команда «${esc(t.n)}» вытянула карточку</h2>${frontCard(m.id)}${m.x?`<h2>${esc(m.x)}</h2>`:''}<button class="ghost" id="ovx">Закрыть</button>`;
+    ov.innerHTML=`<h2>Команда «${esc(t.n)}» вытянула карточку${m.k>=0?' №'+(m.k+1):''}</h2>${frontCard(m.id)}${m.x?`<h2>${esc(m.x)}</h2>`:''}<button class="ghost" id="ovx">Закрыть</button>`;
     ov.onclick=()=>{dismissedRv=m.s;render()};
     return;
   }
@@ -703,7 +706,8 @@ function renderOv(){
     const so=m.o.slice().sort((x,y)=>rank(x)-rank(y));
     ov.innerHTML=`<h2>Команда «${esc(t.n)}»: смотрим, что в карточках</h2>${boostNote(m.t)}<div class="deck">${so.map(id=>frontCard(id,true)).join('')}</div><div class="pv"><p class="mut">Запомните. Сейчас их перемешают.</p>${preview(m.o)}</div>${btns}`;
   }else if(stage==='shuf'){
-    ov.innerHTML=`<h2>Перемешиваем…</h2><div class="deck shuf">${m.o.map(()=>`<div class="fc" style="cursor:default">${BACK}</div>`).join('')}</div><p class="mut" style="margin:0">Где какая карточка, теперь неизвестно.</p>`;
+    ov.innerHTML=`<h2>Перемешиваем…</h2><div class="deck">${m.o.map(()=>`<div class="fc" style="cursor:default;animation:none">${BACK}</div>`).join('')}</div><p class="mut" style="margin:0">Следите за своей карточкой.</p>`;
+    shuffleMove(ov.querySelectorAll('.deck .fc'),m.o,(S.mix&&S.mix[m.t+m.o.join()])||1);
   }else{
     ov.innerHTML=`<h2>Команда «${esc(t.n)}»: выберите карточку</h2><div class="deck">${m.o.map((_,k)=>`<button class="fc" data-pick="${k}" ${m.act?'':'disabled'} aria-label="Карточка ${k+1}">${BACK}<span class="num">${k+1}</span></button>`).join('')}</div>${m.act?'<p class="mut" style="margin:0">Команда договаривается, кто нажимает: засчитается первое нажатие.</p>':`<p class="mut" style="margin:0">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну карточку на телефоне.'}</p>`}${btns}`;
   }
@@ -714,7 +718,29 @@ function renderOv(){
     if(isHost)takeCard(m.t,k);else if(hostConn&&hostConn.open)hostConn.send({t:'card',uid,k});
   });
   const h=$('ovh');if(h)h.onclick=()=>{hideOff=m.t+m.o.join();render()};
-  const sk=$('ovsk');if(sk)sk.onclick=()=>goStage(m.t+m.o.join(),'shuf');
+  const sk=$('ovsk');if(sk)sk.onclick=()=>askMix(m.t);
+}
+/* честное перемешивание: карточка начинает там, где её показали, и приезжает на то место, под каким номером она открывается */
+function shuffleMove(els,o,seed){
+  let r=seed%2147483646||1;const rnd=n=>(r=r*16807%2147483647)%n;
+  const shown=o.slice().sort((x,y)=>rank(x)-rank(y)),x=[...els].map(e=>e.offsetLeft);
+  const steps=[[0,1,2]];
+  for(let n=0;n<4;n++){const p=steps[n].slice(),a=rnd(3),b=(a+1+rnd(2))%3;[p[a],p[b]]=[p[b],p[a]];steps.push(p)}
+  steps.push(shown.map(id=>o.indexOf(id)));
+  els.forEach((e,i)=>{if(e.animate)e.animate(steps.map((p,n)=>({transform:`translate(${x[p[i]]-x[i]}px,${n&&n<steps.length-1?(i-1)*10:0}px)`})),{duration:2400,easing:'ease-in-out',fill:'forwards'})});
+}
+/* перемешивание общее для всех устройств: ведущий хранит его в S.mix, компьютер и телефоны повторяют одно и то же движение */
+function markMix(t,seed){
+  if(!S.offer[t]||S.phase==='q'||S.phase==='judge')return;
+  const k=t+S.offer[t].join();if(S.mix&&S.mix[k])return;
+  saveS({mix:Object.assign({},S.mix,{[k]:seed})});
+}
+function askMix(t){
+  const seed=1+Math.floor(Math.random()*1e9);
+  if(isHost){markMix(t,seed);return}
+  S=Object.assign({},S,{mix:Object.assign({},S.mix,{[t+S.offer[t].join()]:seed})});
+  if(hostConn&&hostConn.open)hostConn.send({t:'mix',uid,seed});
+  render();
 }
 const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'← Вернуться':'↻ Попробовать заново')+'</button></div>';
 document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
@@ -735,7 +761,7 @@ function rulesHtml(){
 <li>Счёт команды не уходит ниже нуля.</li></ul>
 <h3>Как работают карточки</h3><ul>
 <li>Карточки выпадают только команде, которая выиграла вопрос: ответила верно и получила очки.</li>
-<li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают, и команда выбирает одну вслепую. Засчитывается первое нажатие.</li>
+<li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают: карточки переезжают на новые места, и за нужной можно проследить. Затем команда выбирает одну. Засчитывается первое нажатие.</li>
 <li><b>Все карточки мгновенные.</b> Эффект срабатывает сразу, как карточку открыли. Ничего включать не нужно, карточки не копятся.</li>
 <li><b>Редкость.</b> Чем реже карточка, тем она сильнее. Сначала разыгрывается редкость: обычная 60%, редкая 25%, эпическая 11%, легендарная 4%. Потом карточка этой редкости. Легендарные бывают и среди штрафов.</li>
 <li>Очки команды не уходят ниже нуля.</li>
@@ -814,11 +840,12 @@ function takeCard(i,k){
     case 'lost':add(i,-20);opp.forEach(j=>add(j,10));break;
     case 'bankrupt':{const v=Math.floor(sc[i]/2);add(i,-v);x='−'+v;break}
   }
-  saveS({scores:sc,pq,offer:put(S.offer,i,null),card:put(S.card,i,null),gold:put(S.gold||fill(0),i,0),last:put(S.last,i,(c.sec?'🔒 ':c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d+(x?' → '+x:'')),rv:{t:i,id,s:Date.now(),x}});
+  const mix=Object.assign({},S.mix);delete mix[i+o.join()];
+  saveS({mix,scores:sc,pq,offer:put(S.offer,i,null),card:put(S.card,i,null),gold:put(S.gold||fill(0),i,0),last:put(S.last,i,(c.sec?'🔒 ':c.bad?'⚠ ':c.empty?'○ ':'★ ')+c.n+': '+c.d+(x?' → '+x:'')),rv:{t:i,id,k,s:Date.now(),x}});
 }
 const boostNote=i=>S.gold&&S.gold[i]?'<p class="good"><b>Перехват! Все три карточки — бонусы.</b>'+(S.card[i]?' Если выпадет бонус на вопрос, он заменит прежнюю карточку.':'')+'</p>':S.hot&&S.hot[i]?'<p class="good"><b>Серия верных ответов! Ставки выше: один очень мощный бонус и два штрафа.</b></p>':S.boost&&S.boost[i]?'<p class="good"><b>Команда отстаёт: бонусы из самых сильных!</b></p>':'';
 function offerHtml(i){
-  return boostNote(i)+'<p class="mut">В этих трёх карточках:</p>'+preview(S.offer[i])+'<p class="mut">Теперь они перемешаны. Выберите одну вслепую:</p>'+`<div class="bar">${S.offer[i].map((_,k)=>`<button class="btn alt" data-take="${i}:${k}" style="border-color:${TM[i].c};min-width:80px;font-size:24px">🂠 ${k+1}</button>`).join('')}</div>`;
+  return boostNote(i)+'<p class="mut">В этих трёх карточках:</p>'+preview(S.offer[i])+(S.mix&&S.mix[i+S.offer[i].join()]?'<p class="mut">Карточки перемешаны. Выберите одну:</p>'+`<div class="bar">${S.offer[i].map((_,k)=>`<button class="btn alt" data-take="${i}:${k}" style="border-color:${TM[i].c};min-width:80px;font-size:24px">🂠 ${k+1}</button>`).join('')}</div>`:`<div class="bar"><button class="btn" type="button" data-mix="${i}">Перемешать</button></div>`);
 }
 function cardLine(i){return S.offer[i]?'выпали карточки, выберите одну':''}
 function scoreboard(){
@@ -863,6 +890,7 @@ function player(a){
   else if(S.card[mt])h+=`<div class="card"><b>${CARDS[S.card[mt]].n}</b><p class="mut">${CARDS[S.card[mt]].d}${CARDS[S.card[mt]].bad?'':' Чтобы применить, скажите ведущему во время вопроса.'}</p></div>`;
   else if(S.last[mt])h+=`<div class="card">${esc(S.last[mt])}</div>`;
   a.innerHTML=h;
+  a.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>askMix(+b.dataset.mix));
   a.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(hostConn&&hostConn.open)hostConn.send({t:'card',uid,k:+b.dataset.take.split(':')[1]})});
   a.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>send({c:+b.dataset.o}));
   if($('tx'))$('tx').oninput=e=>{draft=e.target.value};
@@ -1146,6 +1174,7 @@ function host(a){
     const z=fill(null);
     saveS(S.nc?{nc:false,prev:null}:{nc:true,prev:null,card:z,offer:z,neg:z,help:z,arm:fill(0),last:fill(''),who:fill(''),gold:fill(0),hot:fill(0),boost:fill(0)})};
   const on=(sel,fn)=>a.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  on('[data-mix]',b=>askMix(+b.dataset.mix));
   on('[data-sc]',b=>addScore(...b.dataset.sc.split(':').map(Number)));
   on('[data-rn]',b=>renameTeam(+b.dataset.rn));
   on('[data-tr]',b=>setTurn(+b.dataset.tr));
