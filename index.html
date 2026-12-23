@@ -263,25 +263,41 @@ function ownId(){return 'kviz-c-'+Date.now().toString(36)+Math.random().toString
    Вставьте между кавычками адрес базы, например https://имя-default-rtdb.europe-west1.firebasedatabase.app
    Пока пусто, игра работает через старый публичный сервер PeerJS. */
 const DB_URL='https://pravo-a2ab8-default-rtdb.firebaseio.com';
-/* адрес базы зависит от региона: проверяем указанный и остальные варианты, берём тот, что отвечает */
+/* адрес базы зависит от региона: проверяем все варианты параллельно с таймаутом */
 let dbFound=null;
+function fetchT(u,opts,ms){
+  const ac=typeof AbortController!=='undefined'?new AbortController():null;
+  const t=ac?setTimeout(()=>ac.abort(),ms||6000):null;
+  return fetch(u,Object.assign({cache:'no-store'},opts||{},ac?{signal:ac.signal}:{})).finally(()=>{if(t)clearTimeout(t)});
+}
 function findDb(url){
   const u=url.trim().replace(/\/+$/,''),m=u.match(/^https:\/\/([a-z0-9-]+-default-rtdb)\./);
-  const list=[u].concat(m?['europe-west1.firebasedatabase.app','firebaseio.com','asia-southeast1.firebasedatabase.app'].map(h=>'https://'+m[1]+'.'+h).filter(x=>x!==u):[]);
+  const raw=[u].concat(m?['europe-west1.firebasedatabase.app','firebaseio.com','asia-southeast1.firebasedatabase.app'].map(h=>'https://'+m[1]+'.'+h):[]);
+  const list=raw.filter((x,i)=>raw.indexOf(x)===i);
   return dbFound||(dbFound=(async()=>{
-    for(const x of list)try{const r=await fetch(x+'/kviz/ping.json');if(r.ok||r.status===401||r.status===403)return x+'/kviz'}catch(e){}
-    dbFound=null;throw new Error('no db');
+    const res=await Promise.all(list.map(async x=>{
+      try{const r=await fetchT(x+'/kviz/ping.json',{},5000);return{x,st:r.status,ok:r.ok}}
+      catch(e){return{x,st:0,ok:false}}
+    }));
+    const ok=res.find(r=>r.ok);
+    if(ok)return ok.x+'/kviz';
+    const auth=res.find(r=>r.st===401||r.st===403);
+    dbFound=null;
+    throw new Error(auth?String(auth.st):'no db');
   })());
 }
 function makeDbPeer(url){
-  let base='';
-  const BEAT=5000,DEAD=20000;
-  const req=async(path,method,body)=>{const r=await fetch(base+path+'.json',{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
+  const BEAT=5000,DEAD=20000,POLL=1200;
   const emitter=()=>{const h={};return{on(e,f){(h[e]=h[e]||[]).push(f)},emit(e,v){(h[e]||[]).forEach(f=>f(v))}}};
   return function DbPeer(fixed){
     const id=fixed||ownId(),inst=ownId(),p=emitter(),conns={},seen=new Set();
-    let es=null,timer=null,ticks=0,chain=Promise.resolve();
+    let base='',es=null,esOk=false,esWatch=null,pollTimer=null,polling=false,timer=null,ticks=0,badBeats=0,chain=Promise.resolve();
     p.id=id;p.open=false;p.destroyed=false;p.disconnected=false;
+    const req=async(path,method,body)=>{
+      const r=await fetchT(base+path+'.json',{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)},8000);
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    };
     const fail=type=>{if(!p.destroyed)p.emit('error',{type})};
     /* сообщения уходят строго по очереди */
     const post=(to,msg)=>chain=chain.then(()=>req('/box/'+to,'POST',Object.assign({from:id},msg))).catch(()=>fail('network'));
@@ -312,13 +328,31 @@ function makeDbPeer(url){
       if(x.path==='/')Object.keys(x.data).sort().forEach(k=>take(k,x.data[k]));
       else take(x.path.slice(1),x.data);
     }
+    async function pollOnce(){
+      if(p.destroyed||polling||!base)return;
+      polling=true;
+      try{
+        const data=await req('/box/'+id,'GET');
+        if(data&&typeof data==='object')Object.keys(data).sort().forEach(k=>take(k,data[k]));
+      }catch(e){}
+      polling=false;
+    }
+    function startPoll(){
+      if(p.destroyed||pollTimer)return;
+      if(es){try{es.close()}catch(e){}es=null}
+      clearTimeout(esWatch);esWatch=null;
+      pollOnce();
+      pollTimer=setInterval(pollOnce,POLL);
+    }
     async function check(){
       if(p.destroyed)return;
       try{
-        await beat();
+        await beat();badBeats=0;
         if(++ticks%2)return;
         for(const c of Object.values(conns)){const x=await alive(c.remote);if(!x||(c.ri&&c.ri!==x.n))c.drop()}
-      }catch(e){}
+      }catch(e){
+        if(++badBeats>=3)fail(/40[13]/.test(String(e&&e.message))?'db-rules':'network');
+      }
     }
     p.connect=to=>{
       const c=makeConn(to,ownId());
@@ -328,21 +362,45 @@ function makeDbPeer(url){
     p.destroy=()=>{
       if(p.destroyed)return;
       Object.values(conns).forEach(c=>c.close());
-      p.destroyed=true;p.open=false;clearInterval(timer);if(es)es.close();
+      p.destroyed=true;p.open=false;clearInterval(timer);clearInterval(pollTimer);clearTimeout(esWatch);if(es)try{es.close()}catch(e){}
     };
-    p.reconnect=()=>{if(!p.destroyed&&es&&es.readyState===2)listen()};
+    p.reconnect=()=>{if(!p.destroyed&&!pollTimer&&es&&es.readyState===2)listen()};
     function listen(){
-      es=new EventSource(base+'/box/'+id+'.json');
-      es.addEventListener('put',e=>{if(p.destroyed)return;if(!p.open){p.open=true;p.emit('open',id)}onEvent(e)});
-      es.addEventListener('patch',e=>{const x=JSON.parse(e.data);Object.keys(x.data||{}).sort().forEach(k=>take(k,x.data[k]))});
+      if(p.destroyed||typeof EventSource==='undefined'){startPoll();return}
+      try{es=new EventSource(base+'/box/'+id+'.json')}catch(e){startPoll();return}
+      clearTimeout(esWatch);
+      esWatch=setTimeout(()=>{if(!p.destroyed&&!esOk)startPoll()},3500);
+      es.addEventListener('put',e=>{if(p.destroyed)return;esOk=true;clearTimeout(esWatch);onEvent(e)});
+      es.addEventListener('patch',e=>{if(p.destroyed)return;esOk=true;clearTimeout(esWatch);const x=JSON.parse(e.data);Object.keys(x.data||{}).sort().forEach(k=>take(k,x.data[k]))});
       es.addEventListener('cancel',()=>fail('db-rules'));
-      es.onerror=()=>{if(es.readyState===2)fail('network')};
+      es.onerror=()=>{if(!p.destroyed)startPoll()};
     }
-    findDb(url).then(b=>{base=b;return req('/box/'+id,'DELETE')}).then(beat).then(()=>{if(p.destroyed)return;listen();timer=setInterval(check,BEAT)}).catch(e=>fail(/40[13]/.test(e.message)?'db-rules':'network'));
+    findDb(url).then(b=>{base=b;return req('/box/'+id,'DELETE')}).then(beat).then(()=>{
+      if(p.destroyed)return;
+      p.open=true;p.emit('open',id);
+      listen();
+      timer=setInterval(check,BEAT);
+    }).catch(e=>fail(/40[13]/.test(String(e&&e.message))?'db-rules':'network'));
     return p;
   };
 }
-if(DB_URL)window.Peer=makeDbPeer(DB_URL);
+const DbPeer=DB_URL?makeDbPeer(DB_URL):null;
+let netMode=(DB_URL&&P.get('t')!=='p')?'db':'peer',fbErr='',hostSwitched=false,scrTries=0,plTries=0;
+function newPeer(id){return netMode==='db'&&DbPeer?new DbPeer(id):new window.Peer(id)}
+function switchNet(mode){
+  if(mode==='db'&&!DbPeer)return;
+  try{if(peer)peer.destroy()}catch(e){}
+  try{if(scrPeer)scrPeer.destroy()}catch(e){}
+  peer=null;scrPeer=null;screens=[];conns={};dbFound=null;
+  netMode=mode;
+  status='Подключение ('+(mode==='db'?'Firebase':'PeerJS')+')…';
+  render();
+  withPeer(()=>{
+    if(isHost){startHost(0);startScreenHost()}
+    else if(isScreen)startScreen();
+    else startPlayer();
+  });
+}
 let screens=[],lastMsg=0,scrPeer=null;
 const isWord=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')===WORD;
 const DEMO=P.has('demo');
@@ -487,20 +545,22 @@ function sendScreens(){
   if(!isHost||!authed||SHOW)return;
   screens=screens.filter(c=>c.open);
   if(!screens.length)return;
-  const m={t:'scr',S,rem:Math.max(0,remain(S.end)),code,teams:players.map(p=>p.team),got:players.filter(p=>p.ans&&p.ans[key()]).length};
+  const m={t:'scr',S,rem:Math.max(0,remain(S.end)),code,net:netMode,teams:players.map(p=>p.team),got:players.filter(p=>p.ans&&p.ans[key()]).length};
   screens.forEach(c=>c.send(m));
 }
 setInterval(sendScreens,3000);
 function startScreenHost(){
-  scrPeer=new Peer(SCREEN_ID);
-  scrPeer.on('connection',c=>{c.on('open',()=>{screens.push(c);sendScreens()})});
-  scrPeer.on('disconnected',()=>{try{scrPeer.reconnect()}catch(e){}});
-  scrPeer.on('error',e=>{
+  try{if(scrPeer)scrPeer.destroy()}catch(e){}
+  const m0=netMode,sp=scrPeer=newPeer(SCREEN_ID);
+  sp.on('connection',c=>{c.on('open',()=>{screens.push(c);sendScreens()})});
+  sp.on('disconnected',()=>{try{sp.reconnect()}catch(e){}});
+  sp.on('error',e=>{
+    if(scrPeer!==sp||netMode!==m0)return;
     if(!['unavailable-id','network','server-error','socket-error','socket-closed','db-rules'].includes(e.type))return;
-    const old=scrPeer;setTimeout(()=>{if(scrPeer!==old||old.open)return;try{old.destroy()}catch(x){}startScreenHost()},4000);
+    setTimeout(()=>{if(scrPeer!==sp||sp.open||netMode!==m0)return;try{sp.destroy()}catch(x){}startScreenHost()},4000);
   });
 }
-let SC={code:'',got:0};
+let SC={code:'',got:0,net:''};
 function openScreen(){
   isHost=false;isScreen=true;ready=false;status='Подключение… Войдите как ведущий на телефоне.';
   try{sessionStorage.setItem('kviz-screen','1')}catch(e){}
@@ -510,23 +570,42 @@ function openScreen(){
 }
 function startScreen(){
   try{if(peer)peer.destroy()}catch(e){}
-  const p=peer=new Peer(ownId());let timer=null,conn=null;
-  const again=()=>{if(peer!==p||timer)return;timer=setTimeout(()=>{if(peer===p)startScreen()},3000)};
+  const m0=netMode,p=peer=newPeer(ownId());let timer=null,conn=null;
+  const again=flip=>{
+    if(peer!==p||timer)return;
+    timer=setTimeout(()=>{
+      if(peer!==p)return;
+      if(flip&&DbPeer){netMode=netMode==='db'?'peer':'db';withPeer(startScreen)}
+      else startScreen();
+    },3000);
+  };
   lastMsg=Date.now();
-  const watch=setInterval(()=>{if(peer!==p){clearInterval(watch);return}if(Date.now()-lastMsg>10000){status='Нет связи с телефоном ведущего. Пробуем снова…';render();clearInterval(watch);again()}},2000);
+  const watch=setInterval(()=>{
+    if(peer!==p){clearInterval(watch);return}
+    if(Date.now()-lastMsg>9000){
+      scrTries++;
+      status='Нет связи с ведущим ('+(netMode==='db'?'Firebase':'PeerJS')+'). Пробуем '+(DbPeer?'другой сервер…':'снова…');
+      render();clearInterval(watch);again(true);
+    }
+  },2000);
   p.on('open',()=>{
     conn=p.connect(SCREEN_ID,{reliable:true});
     conn.on('data',m=>{
       if(!m||m.t!=='scr')return;
-      lastMsg=Date.now();
-      const sig=JSON.stringify([m.S,m.code,m.teams,m.got]),same=sig===SC.sig&&status==='ok';
-      S=Object.assign({},S,m.S,{end:Date.now()+m.rem});SC={code:m.code,got:m.got,sig};
+      lastMsg=Date.now();scrTries=0;
+      const sig=JSON.stringify([m.S,m.code,m.net,m.teams,m.got]),same=sig===SC.sig&&status==='ok';
+      S=Object.assign({},S,m.S,{end:Date.now()+m.rem});SC={code:m.code,net:m.net||netMode,got:m.got,sig};
       players=m.teams.map(team=>({team}));status='ok';ready=true;
       if(!same)render();
     });
-    conn.on('close',()=>{status='Связь с ведущим потеряна. Переподключаемся…';render();again()});
+    conn.on('close',()=>{status='Связь с ведущим потеряна. Переподключаемся…';render();again(false)});
   });
-  p.on('error',e=>{status=e.type==='peer-unavailable'?'Ждём ведущего: войдите на телефоне.':'Нет связи: '+e.type+'. Пробуем снова…';render();again()});
+  p.on('error',e=>{
+    if(peer!==p)return;
+    const flip=e.type==='db-rules'||e.type==='network'||e.type==='peer-unavailable';
+    status=e.type==='peer-unavailable'?'Ждём ведущего: войдите на телефоне ('+(netMode==='db'?'Firebase':'PeerJS')+').':'Нет связи ('+e.type+'). Пробуем '+(flip&&DbPeer?'резервный сервер…':'снова…');
+    render();again(flip);
+  });
 }
 /* телефон ведущего не должен засыпать: игра живёт на нём */
 async function keepAwake(){try{if(isHost&&authed&&navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}}
@@ -536,15 +615,24 @@ document.addEventListener('visibilitychange',()=>{
   [peer,scrPeer].forEach(p=>{try{if(p&&p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}});
 });
 function startHost(tries){
-  peer=new Peer('kviz-'+code);
-  peer.on('open',()=>{status='ok';ready=true;persist();render()});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-  peer.on('error',e=>{
-    if(e.type==='unavailable-id'&&tries<10){try{peer.destroy()}catch(x){}setTimeout(()=>startHost(tries+1),2500);return}
-    status='Ошибка сети: '+e.type+'. Пробуем снова…';ready=true;render();
-    if(['network','server-error','socket-error','socket-closed','unavailable-id','db-rules'].includes(e.type)){const old=peer;setTimeout(()=>{if(peer!==old||old.open)return;try{old.destroy()}catch(x){}startHost(0)},5000)}
+  try{if(peer)peer.destroy()}catch(e){}
+  const m0=netMode,p=peer=newPeer('kviz-'+code);
+  p.on('open',()=>{if(peer!==p)return;status='ok';ready=true;persist();render()});
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+  p.on('error',e=>{
+    if(peer!==p||netMode!==m0)return;
+    if(e.type==='unavailable-id'&&tries<10){try{p.destroy()}catch(x){}setTimeout(()=>{if(peer===p)startHost(tries+1)},2500);return}
+    /* если Firebase не отвечает или истекли правила — автоматически переходим на резервный PeerJS */
+    if(m0==='db'&&!p.open&&(e.type==='db-rules'||e.type==='network')&&!hostSwitched){
+      fbErr=e.type;hostSwitched=true;switchNet('peer');return;
+    }
+    const hint=e.type==='db-rules'?'Нет доступа к базе Firebase (проверьте правила чтения/записи).':('Ошибка сети ('+(m0==='db'?'Firebase':'PeerJS')+': '+e.type+'). Пробуем снова…');
+    status=hint;ready=true;render();
+    if(['network','server-error','socket-error','socket-closed','unavailable-id','db-rules'].includes(e.type)){
+      setTimeout(()=>{if(peer!==p||p.open||netMode!==m0)return;try{p.destroy()}catch(x){}startHost(0)},5000);
+    }
   });
-  peer.on('connection',c=>{
+  p.on('connection',c=>{
     c.on('data',m=>onHostMsg(c,m));
     c.on('close',()=>{Object.keys(conns).forEach(k=>{if(conns[k]===c)delete conns[k]});if(S.one)pushAll()});
   });
@@ -709,26 +797,35 @@ function key(){return S.g+':'+S.qi}
 /* ---------- сеть: игрок ---------- */
 function startPlayer(){
   try{if(peer)peer.destroy()}catch(e){}
-  peer=new Peer(ownId());
-  peer.on('open',connect);
-  peer.on('error',e=>{
-    status=e.type==='peer-unavailable'?'Преподаватель ещё не открыл игру. Пробуем снова…':'Нет связи: '+e.type+'. Пробуем снова…';
-    render();setTimeout(()=>{e.type==='peer-unavailable'&&peer&&!peer.destroyed&&peer.open?connect():startPlayer()},3000);
+  const m0=netMode,p=peer=newPeer(ownId());
+  p.on('open',connect);
+  p.on('error',e=>{
+    if(peer!==p)return;
+    const flip=DbPeer&&((m0==='db'&&(e.type==='db-rules'||e.type==='network'))||(++plTries%2===0&&e.type==='peer-unavailable'));
+    status=e.type==='peer-unavailable'?'Преподаватель ещё не открыл игру. Пробуем снова…':'Нет связи ('+e.type+'). Пробуем '+(flip?'другой сервер…':'снова…');
+    render();
+    setTimeout(()=>{
+      if(peer!==p)return;
+      if(flip){netMode=netMode==='db'?'peer':'db';withPeer(startPlayer)}
+      else if(e.type==='peer-unavailable'&&p&&!p.destroyed&&p.open)connect();
+      else startPlayer();
+    },3000);
   });
 }
 function connect(){
   const c=peer.connect('kviz-'+code,{reliable:true});hostConn=c;
-  c.on('open',()=>{status='ok';c.send({t:'hello',uid})});
+  c.on('open',()=>{status='ok';plTries=0;c.send({t:'hello',uid})});
   c.on('data',m=>{if(m&&m.t==='st'){const prevK=key();S=Object.assign({},S,m.S,{end:Date.now()+m.rem});me=m.me;ready=true;if(key()!==prevK)acWarn='';if(!document.hidden)acFinishLeave();render()}});
   c.on('close',()=>{status='Связь потеряна. Переподключаемся…';render();setTimeout(startPlayer,2000)});
 }
 
 window.addEventListener('error',e=>{status='Ошибка: '+(e.message||'скрипт'); try{render()}catch(x){}});
 function withPeer(cb){
+  if(netMode==='db'&&DbPeer)return cb();
   if(window.Peer)return cb();
   const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
   s.onload=cb;
-  s.onerror=()=>{status='Не загрузилась библиотека PeerJS. Проверьте интернет или откройте страницу не внутри Claude, а по адресу github.io.';ready=true;render()};
+  s.onerror=()=>{status='Не загрузилась библиотека PeerJS. Проверьте интернет или откройте страницу по https.';ready=true;render()};
   document.head.appendChild(s);
 }
 let netOn=false;
@@ -736,7 +833,13 @@ function goOnline(){
   if(netOn)return;netOn=true;
   withPeer(()=>{
     if(isHost){startHost(0);startScreenHost()}else startPlayer();
-    setTimeout(()=>{if(status!=='ok'&&/Подключение/.test(status)){status=(DB_URL?'База Firebase не отвечает. Проверьте адрес базы и интернет. ':'Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. ')+(isHost?'Можно играть в режиме без подключения.':'Попробуйте другой Wi-Fi или мобильный интернет.');ready=true;render()}},12000);
+    setTimeout(()=>{
+      if(status!=='ok'&&/Подключение/.test(status)){
+        if(isHost&&netMode==='db'&&!hostSwitched){fbErr='timeout';hostSwitched=true;switchNet('peer');return}
+        status=(netMode==='db'?'База Firebase не отвечает. Проверьте адрес базы и интернет. ':'Сервер PeerJS не отвечает (0.peerjs.com). Возможно, он заблокирован в вашей сети. ')+(isHost?'Можно играть в режиме без подключения.':'Попробуйте другой Wi-Fi или мобильный интернет.');
+        ready=true;render();
+      }
+    },9000);
   });
 }
 if(DEMO)setTimeout(render);
@@ -906,6 +1009,7 @@ function askMix(t){
 }
 const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'← Вернуться':'↻ Попробовать заново')+'</button></div>';
 document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
+document.addEventListener('click',e=>{const sw=e.target.closest('[data-netsw]');if(sw){hostSwitched=true;switchNet(sw.dataset.netsw);return}if(e.target.closest('[data-netre]')){hostSwitched=false;switchNet(netMode)}});
 
 const ctag=id=>{const c=CARDS[id];return c.empty?['n','Пустая']:[c.bad?'r':'g',(c.bad?'Штраф':'Бонус')+' · '+RAR[c.r].n]};
 const CEX={lottery:'Доходность сделки определяется случайно в момент открытия.',appeal:'Наименьший счёт сравнивается с остальными командами.',swap:'Самая сильная карточка для отстающей команды.',tax:'Чем больше очков, тем крупнее доначисление.',bankrupt:'Бьёт по лидеру сильнее всего.',mega:'Выпадает редко.',none:'Лежит в большинстве троек. Иногда вместо неё выпадает секретная карточка.'};
@@ -1150,7 +1254,10 @@ function render0(){
   if(isHost&&!authed){loginView(a);return}
   isHost?host(a):player(a);
   sendScreens();
-  if(status!=='ok'&&!(isHost&&S.off)){a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+'</div>')}
+  if(status!=='ok'&&!(isHost&&S.off)){
+    const sw=DbPeer?`<button class="btn alt" type="button" data-netsw="${netMode==='db'?'peer':'db'}" style="padding:6px 12px;font-size:14px">⇄ Переключить на ${netMode==='db'?'PeerJS':'Firebase'}</button>`:'';
+    a.insertAdjacentHTML('afterbegin',`<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> ${esc(status)}<div class="bar" style="margin-top:8px"><button class="btn alt" type="button" data-netre style="padding:6px 12px;font-size:14px">↻ Повторить</button>${sw}</div></div>`);
+  }
 }
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const BEST=['appeal','steal','seize','jackpot','swap'];
@@ -1469,7 +1576,7 @@ function pkRow(){
 function offers(){
   return TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали карточки.${offerHtml(i)}</div>`:S.card[i]||S.last[i]?`<p><b style="color:${t.c}">${t.n}:</b> ${esc(S.last[i]||CARDS[S.card[i]].n+': '+CARDS[S.card[i]].d)}</p>`:'').join('');
 }
-function joinUrl(){return location.origin+location.pathname+'?r='+(isScreen?SC.code:code)}
+function joinUrl(){const m=isScreen?(SC.net||netMode):netMode;return location.origin+location.pathname+'?r='+(isScreen?SC.code:code)+(DbPeer&&m==='peer'?'&t=p':'')}
 
 /* ---------- ЭКРАН НА КОМПЬЮТЕРЕ (только показ) ---------- */
 function screenView(a){
@@ -1515,7 +1622,7 @@ function host(a){
   else if(S.phase==='idle'||!q){
     const free=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));
     if(introOn())h+=introHostBar();
-    h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">${S.one?'Подключено команд: <b>'+players.length+' из '+TM.length+'</b>. Капитан открывает ссылку (или сканирует QR) и выбирает команду.':'Подключено игроков: <b>'+players.length+'</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.'}</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>`}
+    h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">${S.one?'Подключено команд: <b>'+players.length+' из '+TM.length+'</b>. Капитан открывает ссылку (или сканирует QR) и выбирает команду.':'Подключено игроков: <b>'+players.length+'</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.'}</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div><p class="mut" style="font-size:13px;margin:0 0 8px">Сервер связи: <b>${netMode==='db'?'Firebase':'PeerJS (резервный)'}</b>${DbPeer?` · <button type="button" class="btn alt" data-netsw="${netMode==='db'?'peer':'db'}" style="padding:3px 9px;font-size:12px">переключить на ${netMode==='db'?'PeerJS':'Firebase'}</button>`:""}</p>`}
     ${S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()} <span class="mut">(✎ — ответ текстом, оцениваете вы)</span></p>`}
     ${offers()}
     ${boardHtml()}
