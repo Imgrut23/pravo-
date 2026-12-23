@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Квиз: гражданский процесс</title>
+<title>Квиз: хозяйственное право</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5b6784;--line:#d5dbe8;--ok:#1f9d55;--bad:#d64545;--c0:#e4572e;--c1:#12998d;--c2:#7b4bb7;--c3:#2563c9;--c4:#a86b00;--c5:#c2367a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -106,14 +106,81 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .cf.r-l{box-shadow:0 0 0 3px #fbbf24,0 0 38px 10px #fbbf24aa,0 14px 50px #000c}
 .cf .ct small{display:block;font-size:.78em;letter-spacing:.1em;opacity:.9}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.zb{aspect-ratio:3/2;border:0;border-radius:4px 9px 9px 4px;background:#163f8c;box-shadow:inset 6px 0 0 #0d2b66,0 3px 8px #0005;color:#f3d98b;font:700 12px/1.25 Georgia,serif;cursor:pointer;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zb i{font-style:normal;font:600 11px system-ui;color:#fff;opacity:.8}
+.zb:disabled{cursor:default}
+.zb.op{background:#fdfcf6;color:#8b93a7;box-shadow:inset 0 0 0 1px #c9cede;border-bottom:5px solid var(--c)}
+.zb.op i{color:var(--c);opacity:1}
+.zb.win{color:#137a3f;font-size:18px;box-shadow:0 0 0 3px #fbbf24,0 0 20px #fbbf24}
+
+.zov{position:fixed;inset:0;z-index:60;background:#3a1078;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,28px);padding:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,48px) max(20px,env(safe-area-inset-bottom));text-align:center;overflow:auto;font-family:'Golos Text',system-ui,sans-serif}
+.zov[hidden]{display:none}
+.zov .zt{background:#ff2e88;color:#14002e;font-size:clamp(16px,2.6vw,34px);line-height:1.15;font-weight:900;padding:6px 26px;border-radius:999px;transform:rotate(-2deg)}
+.zov .zh{margin:0;font-size:clamp(44px,9vw,112px);line-height:1.05;font-weight:900;color:#ffd93d;text-shadow:0 7px 0 #14002e}
+.zov .zs{font-size:clamp(18px,3.2vw,38px);line-height:1.2;font-weight:800}.zov .zs span{color:#3ff0d0}
+.zov .zrow{display:flex;gap:clamp(8px,1.4vw,18px);align-items:center;justify-content:center;margin:4px 0}
+.zov .zbk{width:clamp(54px,7.5vw,92px);height:clamp(74px,10vw,126px);border-radius:6px 14px 14px 6px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,2.8vw,34px);font-weight:900;color:#fff}
+.zov .zbk.mid{width:clamp(108px,13vw,156px);height:clamp(94px,11vw,140px);border-radius:16px;background:#ffd93d;color:#14002e;box-shadow:0 0 0 6px #fff,0 0 38px 10px #ffd93d;font-size:clamp(20px,2.8vw,32px);transform:rotate(-3deg)}
+.zov .zfn{width:100%;max-width:1100px;background:#fff;color:#000;border-radius:18px;padding:clamp(12px,2vh,22px) clamp(16px,3vw,32px);font-size:clamp(18px,3.2vw,40px);line-height:1.2;font-weight:800}
+.zov .zleg{font-size:clamp(12px,1.5vw,20px);line-height:1.4;opacity:.92;max-width:1000px}
+.zov .zbtn{background:#ffd93d;color:#14002e;font-weight:800;font-size:clamp(16px,2vw,22px);padding:12px 24px}
+@media (max-width:760px){.zov .zbk.far{display:none}}
+@media (max-width:480px){.zov .zbk:not(.mid){display:none}}
+
+.iov{position:fixed;inset:0;z-index:55;background:radial-gradient(circle at 50% 8%,#1e2d58,#090f1f 74%);color:#f3f6ff;display:flex;flex-direction:column;overflow:auto;padding:max(14px,env(safe-area-inset-top)) clamp(12px,3vw,36px) max(16px,env(safe-area-inset-bottom));font-family:'Golos Text',system-ui,sans-serif}
+.iov.rmode{z-index:70}
+.iov[hidden]{display:none}
+.iov-in{width:100%;max-width:1360px;margin:auto;display:flex;flex-direction:column;gap:clamp(10px,1.8vh,18px)}
+.iov-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.iov-top h2{margin:0;font-size:clamp(20px,3vw,38px);font-weight:800;line-height:1.15;color:#fff}
+.iov-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.itab{font:700 clamp(12px,1.35vw,16px) 'Golos Text',sans-serif;background:#ffffff14;color:#d6def5;border:1px solid #ffffff2e;border-radius:999px;padding:7px 14px;cursor:pointer}
+.itab.on{background:#ffd93d;color:#14002e;border-color:#ffd93d}
+.itab[disabled]{cursor:default;opacity:.85}
+.iov .igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:0}
+.iov .istep{background:#ffffff10;border:1px solid #ffffff24;border-left:5px solid var(--ic,var(--c3));border-radius:12px;padding:14px 16px;text-align:left}
+.iov .istep b{display:block;font-size:clamp(15px,1.75vw,22px);margin-bottom:5px;color:#fff}
+.iov .istep p{margin:0;font-size:clamp(13px,1.35vw,18px);color:#d1daf2;line-height:1.4}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ctile{display:flex;gap:10px;align-items:center;background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:10px;text-align:left}
+.ctile.r-r{border-color:#38bdf877}.ctile.r-e{border-color:#a855f799}.ctile.r-l{border-color:#fbbf24bb;background:#fbbf2416}
+.ctile svg{width:54px;height:54px;flex:none;border-radius:10px}
+.ctile b{display:block;font-size:clamp(13px,1.3vw,17px);line-height:1.2;color:#fff}
+.ctile p{margin:3px 0 0;font-size:clamp(12px,1.1vw,14px);color:#cbd5f1;line-height:1.3}
+.ctile .rb{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;margin-top:3px;border:1px solid currentColor}
+.ctile .rb.g{color:#5fe39a}.ctile .rb.r{color:#ff8f8f}.ctile .rb.n{color:#b8c2de}
+.iqrbox{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#ffffff12;border:1px solid #ffffff24;border-radius:14px;padding:12px 16px;text-align:left}
+.iqrbox #iqr{background:#fff;padding:6px;border-radius:8px;line-height:0;flex:none}
+.iov-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #ffffff22}
+.iov .btn.go{background:#5fe39a;color:#062314}
+.iov .mut{color:#b8c2de}
+.iov-sec{margin:4px 0 0;font-size:clamp(16px,1.9vw,24px);font-weight:800;color:#fde68a;text-align:left}
+.iov-rl{text-align:left;background:#ffffff0d;border:1px solid #ffffff20;border-radius:14px;padding:14px 18px}
+.iov-rl h3{margin:14px 0 6px;font-size:clamp(16px,1.8vw,22px);color:#fde68a}
+.iov-rl h3:first-child{margin-top:0}
+.iov-rl ul{margin:6px 0;padding-left:20px;color:#d6def5}
+.iov-rl li{margin:4px 0;font-size:clamp(13px,1.3vw,17px)}
+.iov-rl p{margin:6px 0;color:#d6def5;font-size:clamp(13px,1.3vw,17px)}
+@media (min-width:1100px){.cgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.nocopy,.nocopy *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nocopy textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+.acbox{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border-radius:10px;padding:10px 12px;margin:10px 0}
+.acrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--line)}
+.acrow:first-of-type{border-top:0}
+.acbad{display:inline-block;font-size:12px;font-weight:700;color:var(--bad);border:1.5px solid var(--bad);border-radius:99px;padding:1px 8px}
+.aclock{border:2px solid var(--bad);text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Квиз: гражданский процесс</h1><button class="btn alt" id="rb" type="button">Правила</button></div>
+  <div class="top"><h1>Квиз: хозяйственное право</h1><button class="btn alt" id="rb" type="button">Правила</button></div>
   <div id="app" class="mut">Подключение…</div>
 </div>
 <div id="ov" class="ov" hidden></div>
+<div id="zov" class="zov" hidden></div>
+<div id="iov" class="iov" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -124,28 +191,28 @@ const ids=()=>TM.map((_,i)=>i),fill=v=>TM.map(()=>v);
 const turnOf=()=>(S.turn!==undefined?S.turn:S.used.length)%TM.length;
 const cleanName=v=>String(v||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,24);
 const L=['А','Б','В'];
-const CAT=["Основы процесса", "Подведомственность и подсудность", "Участники и производства", "Принципы и стадии", "Сроки, извещения, ВКС"];
+const CAT=["Экономика страны", "Хозяйственное право", "Госрегулирование", "Приватизация и лицензии", "Услуги и договоры"];
 const RAR={c:{n:'обычная',w:60},r:{n:'редкая',w:25},e:{n:'эпическая',w:11},l:{n:'легендарная',w:4},s:{n:'секретная',w:0}};
 const SECRET_P=0.25;
 const CARDS={
- gift:{n:'Госпошлина возвращена',d:'+15 очков сразу.',r:'c',now:1},
- claim:{n:'Самостоятельные требования',d:'+10 вам, −5 каждой другой группе.',r:'c',now:1},
- peace:{n:'Мировое соглашение',d:'+15 вам и +5 каждой другой группе.',r:'c',now:1},
- steal:{n:'Взыскание долга',d:'+10 вам и −10 самой сильной из других групп.',r:'r',now:1},
- appeal:{n:'Апелляция',d:'Если у вас наименьший счёт: +20, иначе +5.',r:'r',now:1},
- lottery:{n:'Судебная лотерея',d:'Случайно +5, +15 или +30 очков.',r:'r',now:1},
- seize:{n:'Обеспечительные меры',d:'+15 вам и −10 каждой другой группе.',r:'e',now:1},
- jackpot:{n:'Крупный иск удовлетворён',d:'+30 очков сразу.',r:'e',now:1},
- mega:{n:'Решение Верховного Суда',d:'+50 очков сразу.',r:'l',now:1},
- swap:{n:'Пересмотр дела',d:'Вы меняетесь очками с самой сильной из других групп. Если вы и так впереди: +15.',r:'l',now:1},
- costs:{n:'Судебные расходы',d:'Каждая другая группа получает +5.',r:'c',bad:1,now:1},
- fine:{n:'Штраф суда',d:'−10 очков.',r:'c',bad:1,now:1},
- penya:{n:'Пеня',d:'−5 очков.',r:'c',bad:1,now:1},
- arrest:{n:'Арест счёта',d:'−20 очков.',r:'r',bad:1,now:1},
+ gift:{n:'Государственная субсидия',d:'+15 очков сразу.',r:'c',now:1},
+ claim:{n:'Передел рынка',d:'+10 вам, −5 каждой другой группе.',r:'c',now:1},
+ peace:{n:'Партнёрский договор',d:'+15 вам и +5 каждой другой группе.',r:'c',now:1},
+ steal:{n:'Антимонопольная жалоба',d:'+10 вам и −10 самой сильной из других групп.',r:'r',now:1},
+ appeal:{n:'Поддержка малого бизнеса',d:'Если у вас наименьший счёт: +20, иначе +5.',r:'r',now:1},
+ lottery:{n:'Биржевая сделка',d:'Случайно +5, +15 или +30 очков.',r:'r',now:1},
+ seize:{n:'Эксклюзивная лицензия',d:'+15 вам и −10 каждой другой группе.',r:'e',now:1},
+ jackpot:{n:'Крупный госзаказ',d:'+30 очков сразу.',r:'e',now:1},
+ mega:{n:'Успешная приватизация',d:'+50 очков сразу.',r:'l',now:1},
+ swap:{n:'Слияние и поглощение',d:'Вы меняетесь очками с самой сильной из других групп. Если вы и так впереди: +15.',r:'l',now:1},
+ costs:{n:'Уход клиентов',d:'Каждая другая группа получает +5.',r:'c',bad:1,now:1},
+ fine:{n:'Штраф за нарушение договора',d:'−10 очков.',r:'c',bad:1,now:1},
+ penya:{n:'Пеня за просрочку',d:'−5 очков.',r:'c',bad:1,now:1},
+ arrest:{n:'Блокировка счёта',d:'−20 очков.',r:'r',bad:1,now:1},
  gifto:{n:'Невыгодная сделка',d:'Каждая другая группа получает +10.',r:'r',bad:1,now:1},
- tax:{n:'Налог',d:'Вы теряете 20% очков (округляется).',r:'r',bad:1,now:1},
- big:{n:'Крупный штраф',d:'−30 очков.',r:'e',bad:1,now:1},
- lost:{n:'Проигранный процесс',d:'−20 вам и +10 каждой другой группе.',r:'e',bad:1,now:1},
+ tax:{n:'Налоговая проверка',d:'Вы теряете 20% очков (округляется).',r:'r',bad:1,now:1},
+ big:{n:'Отзыв лицензии',d:'−30 очков.',r:'e',bad:1,now:1},
+ lost:{n:'Срыв контракта',d:'−20 вам и +10 каждой другой группе.',r:'e',bad:1,now:1},
  bankrupt:{n:'Банкротство',d:'Вы теряете половину очков.',r:'l',bad:1,now:1},
  none:{n:'Пустая карточка',d:'Ничего не происходит.',r:'c',now:1,empty:1},
  sgen:{n:'Дар слабейшему',d:'Отдайте часть очков самой слабой команде, сколько — решаете вы. От 50: передача и +10 обеим командам. От 1 до 49: просто передача. Ноль: вы теряете 10.',r:'s',now:1,sec:1},
@@ -156,40 +223,40 @@ const CARDS={
 };
 // [-, тип m|o, вопрос, варианты (для o открываются карточкой «Тест»), ответ (зашифрован в ENC), очки, колонка]. Индекс = колонка*5+строка, 25 = финал для всех
 const Q=[
-[0, "m", "Если Гражданский кодекс — это «статика» права, то гражданский процесс — это…", ["динамика: порядок защиты права в суде", "статика: права в нормальном состоянии", "только регистрация сделок"], null, 10, 0],
-[0, "m", "Какой метод отличает гражданский процесс от уголовного?", ["диспозитивный: дело движется волей истца", "метод административного приказа", "жёстко императивный: дело ведёт следствие"], null, 20, 0],
-[0, "o", "В каких трёх значениях понимают гражданское процессуальное право?", ["отрасль права, наука и учебная дисциплина", "суд, прокуратура и нотариат", "закон, указ и декрет"], null, 30, 0],
-[0, "o", "Назовите не менее трёх задач гражданского судопроизводства.", ["правильное и своевременное разрешение дел, укрепление законности, предупреждение правонарушений", "назначение наказания, розыск виновных, надзор за следствием", "регистрация сделок, выдача лицензий, сбор налогов"], null, 40, 0],
-[0, "o", "Назовите четыре основных вида гражданского судопроизводства.", ["уголовное, административное, хозяйственное, третейское", "исковое, приказное, по делам из административных и иных публичных правоотношений, особое", "апелляционное, кассационное, надзорное, исполнительное"], null, 50, 0],
-[0, "m", "Долг бесспорный и вытекает из нотариально удостоверенного договора. Куда можно обратиться?", ["в комиссию по трудовым спорам", "к нотариусу", "только в Верховный Суд"], null, 10, 1],
-[0, "m", "Спор о правах на дачу рассматривается по месту нахождения дачи. Какая это подсудность?", ["исключительная", "договорная", "альтернативная"], null, 20, 1],
-[0, "o", "Что такое договорная подсудность и какую подсудность соглашением изменить нельзя?", ["суд выбирает истца; нельзя изменить общую", "стороны сами выбирают суд; нельзя изменить исключительную и родовую", "нотариус выбирает суд; нельзя изменить альтернативную"], null, 30, 1],
-[0, "o", "Где предъявляется встречный иск и как называется такая подсудность?", ["по месту рассмотрения первоначального иска; подсудность по связи дел", "по месту жительства ответчика по встречному иску; общая", "в любом суде по выбору; альтернативная"], null, 40, 1],
-[0, "o", "Назовите суды, входящие в систему судов общей юрисдикции Беларуси.", ["районные (городские), областные (Минский городской), экономические суды, апелляционный экономический суд, Верховный Суд", "Конституционный Суд, третейские суды, КТС", "только районные суды и Высший Хозяйственный Суд"], null, 50, 1],
-[0, "m", "Как называются стороны в приказном производстве?", ["обвинитель и обвиняемый", "взыскатель и должник", "истец и ответчик"], null, 10, 2],
-[0, "m", "В каком производстве есть заявитель, но нет ответчика?", ["в приказном", "в особом", "в исковом"], null, 20, 2],
-[0, "o", "Какие два вида третьих лиц бывают в исковом производстве?", ["государственные и частные", "заявляющие и не заявляющие самостоятельные требования на предмет спора", "основные и запасные"], null, 30, 2],
-[0, "o", "Кто есть кто в деле из административных и иных публичных правоотношений? Назовите участников спора.", ["истец, ответчик и обвинитель", "взыскатель, должник и поручитель", "заявитель, заинтересованное лицо и иные лица, чьи права могут быть затронуты"], null, 40, 2],
-[0, "o", "Приказное производство: проводится ли заседание и в какой срок выносится определение о судебном приказе?", ["заседания нет; 5 дней со дня поступления заявления", "заседание с прениями; 15 дней", "заседание обязательно; 1 месяц"], null, 50, 2],
-[0, "m", "Суд должен лично воспринимать и исследовать доказательства. Это принцип…", ["гласности", "непосредственности", "диспозитивности"], null, 10, 3],
-[0, "m", "Ураган снёс крышу суда, и заседание отложили. Ураган — это…", ["процессуальное действие", "процессуальное событие", "судебное постановление"], null, 20, 3],
-[0, "o", "Чем процессуальные действия отличаются от процессуальных событий?", ["события оформляются иском, действия нет", "действия зависят от воли людей, события не зависят", "действия совершает только суд, события только стороны"], null, 30, 3],
-[0, "o", "Назовите стадии, на которых проверяют или пересматривают судебные постановления.", ["возбуждение, подготовка, разбирательство", "апелляция, кассация, надзор, пересмотр по вновь открывшимся обстоятельствам", "претензия, медиация, нотариат"], null, 40, 3],
-[0, "o", "Назовите по порядку этапы движения дела в суде первой инстанции: от начала до итога.", ["разбирательство, возбуждение, исполнение, подготовка", "претензия, апелляция, кассация, надзор", "возбуждение, подготовка, судебное разбирательство, вынесение постановления"], null, 50, 3],
-[0, "m", "Чем оформляется использование видеоконференцсвязи?", ["решением суда", "устной просьбой секретарю", "определением суда"], null, 10, 4],
-[0, "m", "Последний день процессуального срока выпал на нерабочий день. Когда срок окончится?", ["в предыдущий рабочий день", "в первый следующий рабочий день", "в этот же нерабочий день"], null, 20, 4],
-[0, "o", "Чем отличаются судебное извещение и вызов: кому адресовано каждое?", ["различий нет, оба только для ответчика", "извещают свидетелей; вызывают только стороны", "извещают лиц, участвующих в деле; вызывают иных участников, например свидетелей и экспертов"], null, 30, 4],
-[0, "o", "Срок исчисляется месяцами, а в последнем месяце нет нужного числа. Когда он истекает и до какого часа можно совершить действие?", ["днём раньше; до конца работы суда", "в первый день следующего месяца; до 18 часов", "в последний день этого месяца; до 24 часов"], null, 40, 4],
-[0, "o", "Какие сроки суд может продлить или сократить и освобождает ли истечение срока от обязанности?", ["только назначенные судом; от обязанности не освобождает", "никакие; освобождает", "любые законные; освобождает"], null, 50, 4],
-[0, "o", "Меры процессуального воздействия: что значит правило однократности и освобождает ли мера от исполнения обязанности?", ["меру применяют раз за весь процесс; освобождает", "за одно нарушение применяется одна мера; от обязанности не освобождает", "за нарушение применяют все меры сразу; освобождает"], null, 100, 5]
+[0, "m", "Национальная экономика в структурном плане — это…", ["субъекты хозяйствования и их связи", "хозяйственные комплексы: промышленность, АПК, ТЭК и другие", "институты рынка и его сегменты"], null, 10, 0],
+[0, "m", "Совокупность субъектов хозяйствования, их взаимосвязей и отношений — это национальная экономика в плане…", ["организационном", "функциональном", "институциональном"], null, 20, 0],
+[0, "o", "Что такое экономика как хозяйство?", ["только денежное обращение и банковская система", "система органов государственного управления", "совокупность средств и предметов, используемых людьми для обеспечения жизни и удовлетворения потребностей"], null, 30, 0],
+[0, "o", "Чьи потребности объединяют национальные интересы?", ["только государства", "личности, общества и государства", "только субъектов хозяйствования"], null, 40, 0],
+[0, "o", "Назовите три сектора экономики по виду производимой продукции.", ["реальный, непроизводственный, финансовый", "государственный, частный, смешанный", "первичный, вторичный, третичный"], null, 50, 0],
+[0, "m", "Конкуренция — везде, где возможно, а государственное регулирование…", ["там, где необходимо", "во всех сферах", "только во внешней торговле"], null, 10, 1],
+[0, "m", "Какая статья Конституции гарантирует равную защиту всех форм собственности для хозяйственной деятельности?", ["статья 1", "статья 733", "статья 13"], null, 20, 1],
+[0, "o", "Назовите три группы отношений, входящих в предмет хозяйственного права.", ["трудовые, семейные, жилищные", "хозяйственно-производственные, организационно-управленческие, государственного управления экономикой", "уголовные, административные, процессуальные"], null, 30, 1],
+[0, "o", "Что такое субъективная хозяйственная обязанность?", ["установленная законодательством или договором мера должного поведения субъекта хозяйствования", "возможность требовать от другого субъекта определённого поведения", "набор способов регулирования отношений"], null, 40, 1],
+[0, "o", "На какие два вида делится хозяйственная деятельность по типу осуществления?", ["внутренняя и внешняя", "предпринимательская и непредпринимательская", "производственная и социальная"], null, 50, 1],
+[0, "m", "Определение целей, задач, показателей и сроков достижения результатов — это…", ["прогнозирование", "лицензирование", "планирование"], null, 10, 2],
+[0, "m", "На какой срок разрабатывается национальная стратегия устойчивого социально-экономического развития?", ["на 5 лет", "на 15 лет", "на 1 год"], null, 20, 2],
+[0, "o", "Что такое государственно-правовое регулирование хозяйственной деятельности?", ["воздействие государства нормами права и другими правовыми средствами на хозяйственные отношения с целью их упорядочения", "самостоятельное регулирование цен участниками рынка", "рассмотрение экономических споров третейским судом"], null, 30, 2],
+[0, "o", "Назовите три группы методов государственного регулирования из лекции.", ["гражданские, уголовные, трудовые", "прямые, устные, письменные", "административные, экономические, правовые"], null, 40, 2],
+[0, "o", "Назовите виды правовых средств воздействия на хозяйственную деятельность по способу воздействия.", ["организационно-управленческие, материально-правовые, процессуально-правовые", "первичные, вторичные, третичные", "общие, особенные, специальные"], null, 50, 2],
+[0, "m", "Приобретение физическими и юридическими лицами права собственности на объекты государства — это…", ["национализация", "приватизация", "лицензирование"], null, 10, 3],
+[0, "m", "Специальное разрешение на осуществление вида деятельности — это…", ["сертификат", "квота", "лицензия"], null, 20, 3],
+[0, "o", "Что относится к объектам приватизации?", ["предприятия как имущественные комплексы унитарных предприятий и акции (доли) хозяйственных обществ в государственной собственности", "любое имущество граждан", "только земельные участки"], null, 30, 3],
+[0, "o", "Какие юридические лица Беларуси не могут быть субъектами приватизации?", ["все частные организации", "государственные организации и общества, где доля государства превышает 50 %", "все общества с иностранными инвестициями"], null, 40, 3],
+[0, "o", "Назовите не менее трёх принципов приватизации.", ["срочность, тайность, безвозмездность", "обвинение, защита, состязательность", "законность, плановость и системность, гласность, равенство субъектов, возмездность"], null, 50, 3],
+[0, "m", "Услуга в отличие от товара — это…", ["нематериальное благо в форме полезной деятельности", "материальный предмет для обмена", "только бесплатная помощь"], null, 10, 4],
+[0, "m", "Банковские, страховые и рекламные услуги по типу относятся к…", ["распределительным", "профессиональным", "производственным"], null, 20, 4],
+[0, "o", "Что обязуются сделать стороны по договору возмездного оказания услуг?", ["исполнитель — передать вещь, заказчик — вернуть её", "подрядчик — сдать результат, заказчик — принять его бесплатно", "исполнитель — оказать услуги по заданию заказчика, заказчик — оплатить их"], null, 30, 4],
+[0, "o", "Должен ли исполнитель оказывать услуги лично?", ["да, если иное не предусмотрено договором (ст. 734 ГК)", "нет, всегда может передать другому лицу", "да, и договором это изменить нельзя"], null, 40, 4],
+[0, "o", "Что происходит при одностороннем отказе от договора услуг (ст. 736 ГК)?", ["отказаться может только заказчик и бесплатно", "отказаться вправе любая сторона: заказчик возмещает расходы, исполнитель — убытки", "отказ запрещён"], null, 50, 4],
+[0, "o", "Что будет, если в договоре отсутствует хотя бы одно существенное условие, и смогут ли стороны требовать его исполнения?", ["договор действует; исполнения требовать можно", "договор заключён; условие добавит нотариус", "договор считается незаключённым; требовать исполнения нельзя"], null, 100, 5]
 ];
-const ENC={"s": "HgbD7TJyFdFCgQRn/IOBLA==", "i": "lxYTSXm/TkVJzyYv", "d": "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"};
+const ENC={"s": "5otd6xAnekhPe1+AC3B2ug==", "i": "B10CEA2OQ+tvusYs", "d": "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"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=new URLSearchParams(location.search);
 let code=P.get('r');
 let isHost=!code,isScreen=false;
-const WORD='гражданский процесс',SCREEN_ID='kviz-screen-grazhdanskiy-process';
+const WORD='хозяйственное право',SCREEN_ID='kviz-screen-hozyaystvennoe-pravo';
 /* свой ID: PeerJS не придётся запрашивать его у сервера отдельным запросом */
 function ownId(){return 'kviz-c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 /* ---------- СВОЙ СЕРВЕР: Firebase Realtime Database ----------
@@ -285,9 +352,83 @@ let me=null,players=[],PM={},conns={},draft='',nameDraft='',judge={},resetArm=fa
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=ls.get('kviz-uid');if(!uid){uid=Math.random().toString(36).slice(2,10);ls.set('kviz-uid',uid)}
 const rid=()=>Math.random().toString(36).slice(2,8);
+/* ---------- антисписывание: 0 = выкл, 1 = контроль (флаги ведущему), 2 = строго (блокировка ответа) ---------- */
+const acMode=()=>S.ac===undefined?1:S.ac;
+const AC_LABEL=['выкл','контроль','строго'];
+const acOf=(p,k)=>(p&&p.ch&&p.ch[k])||null;
+const acTotal=p=>{const ch=p&&p.ch;if(!ch)return 0;return Object.values(ch).reduce((s,x)=>s+(x.n||0)+(x.p||0),0)};
+function acFmt(x){
+  if(!x)return '';
+  const a=[];
+  if(x.out)a.push('🔴 сейчас вышел');
+  if(x.n)a.push('выходил '+x.n+'×'+(x.ms>=1000?' ('+Math.round(x.ms/1000)+' с)':''));
+  if(x.p)a.push('вставка/копия '+x.p+'×');
+  if(x.lock)a.push('🚫 заблокирован');
+  return a.join(' · ');
+}
+function acHostBox(k,canUnlock){
+  if(S.off||!acMode())return '';
+  const flagged=players.filter(p=>{const x=acOf(p,k);return x&&(x.n||x.p||x.out||x.lock)});
+  if(!flagged.length)return `<p class="mut" style="margin:8px 0 0">🛡 Антисписывание (${AC_LABEL[acMode()]}): нарушений по этому вопросу нет.</p>`;
+  return `<div class="acbox"><b class="bad">🛡 Антисписывание (${AC_LABEL[acMode()]}): ${flagged.length}</b>`+
+    flagged.map(p=>{const x=acOf(p,k),t=TM[p.team]||{n:'',c:'var(--ink)'};
+      return `<div class="acrow"><b style="color:${t.c}">${esc(p.name)}</b><span class="mut">(${esc(t.n)})</span><span class="acbad">${esc(acFmt(x))}</span>${canUnlock&&x.lock?`<button class="btn alt" type="button" data-unlk="${esc(p.id)}" style="padding:4px 10px;font-size:13px">Разблокировать</button>`:''}</div>`}).join('')+'</div>';
+}
+function unlockPlayer(pid){
+  const p=PM[pid],k=key();if(!p||!p.ch||!p.ch[k])return;
+  p.ch[k].lock=false;persist();sendTo(pid);render();
+}
+/* клиентская часть антисписывания: отслеживание ухода со вкладки/приложения, потери фокуса и вставки */
+let acAway=null,acBlurT=null,acEp=Date.now()%100000,acWarn='';
+const acActive=()=>!isHost&&!isScreen&&!DEMO&&!!me&&acMode()>0&&S.phase==='q'&&!S.pause&&S.neg[me.team]!=='out'&&Date.now()<=tEnd(me.team)+500;
+function acSend(ev,extra){
+  if(!hostConn||!hostConn.open||!me)return;
+  hostConn.send(Object.assign({t:'ch',uid,k:key(),ev},extra||{}));
+}
+function acStartLeave(){
+  if(acAway||!acActive())return;
+  acAway={k:key(),at:Date.now(),ep:++acEp};
+  ls.set('kviz-ac-away',JSON.stringify(acAway));
+  acSend('leave',{ep:acAway.ep});
+}
+function acFinishLeave(){
+  clearTimeout(acBlurT);acBlurT=null;
+  let a=acAway;
+  if(!a){try{a=JSON.parse(ls.get('kviz-ac-away')||'null')}catch(e){}}
+  if(!a)return;
+  acAway=null;ls.set('kviz-ac-away','');
+  if(!me||!acMode()||a.k!==key())return;
+  const ms=Math.max(0,Date.now()-a.at);
+  acSend('back',{k:a.k,ep:a.ep,ms});
+}
+document.addEventListener('visibilitychange',()=>{
+  if(isHost||isScreen||DEMO)return;
+  if(document.hidden){clearTimeout(acBlurT);acBlurT=null;acStartLeave()}
+  else acFinishLeave();
+});
+window.addEventListener('blur',()=>{
+  if(isHost||isScreen||DEMO||acAway||!acActive())return;
+  clearTimeout(acBlurT);
+  acBlurT=setTimeout(()=>{if(!document.hasFocus()&&acActive())acStartLeave()},1500);
+});
+window.addEventListener('focus',()=>{if(!isHost&&!isScreen&&!DEMO)acFinishLeave()});
+window.addEventListener('pagehide',()=>{if(!isHost&&!isScreen&&!DEMO)acStartLeave()});
+document.addEventListener('copy',e=>{
+  if(!acActive())return;
+  if(e.target&&e.target.id==='tx')return;
+  e.preventDefault();acWarn='Копирование вопроса запрещено — ведущий видит попытку.';acSend('copy');render();
+});
+document.addEventListener('cut',e=>{
+  if(!acActive())return;
+  if(e.target&&e.target.id==='tx')return;
+  e.preventDefault();
+});
+document.addEventListener('contextmenu',e=>{
+  if(acActive()&&e.target&&e.target.closest&&e.target.closest('.nocopy')&&e.target.id!=='tx')e.preventDefault();
+});
 
 if(isHost){
-  let sv=null;try{sv=JSON.parse(ls.get('kviz-host5')||'null')}catch(e){}
+  let sv=null;try{sv=JSON.parse(ls.get('kviz-hp-host')||'null')}catch(e){}
   if(sv&&sv.code){code=sv.code;S=Object.assign(S,sv.S);PM=sv.PM||{}}else code=rid();
   const known=id=>id&&CARDS[id]?id:null;
   S.card=S.card.map(known);S.neg=S.neg.map(known);S.offer=S.offer.map(o=>o&&o.every(known)?o:null);if(S.rv&&!CARDS[S.rv.id])S.rv=null;
@@ -300,9 +441,9 @@ async function unlock(login,pass){
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},k,b64(ENC.d))));
 }
-function openHost(A){
-  A.forEach((v,i)=>{if(Q[i][1]==='o'){Q[i][4]=v[0];Q[i][7]=v[1]}else Q[i][4]=v});authed=true;
-  try{sessionStorage.setItem('kviz-a2',JSON.stringify(A))}catch(e){}
+function openHost(A){A=A.slice(0,Q.length);
+  A.forEach((v,i)=>{if(Q[i][1]==='o'){const a=[].concat(v),num=x=>x!==null&&/^\d+$/.test(x),n=a.find(num),t=a.find(x=>typeof x==='string'&&!num(x));Q[i][7]=n===undefined?undefined:+n;Q[i][4]=t||Q[i][3][n]}else Q[i][4]=v});authed=true;
+  try{sessionStorage.setItem('kviz-hp',JSON.stringify(A))}catch(e){}
   render();goOnline();keepAwake();
 }
 /* ---------- ПОКАЗ: только этот телефон, свои пробные вопросы, ничего не сохраняет и не отправляет ---------- */
@@ -312,7 +453,7 @@ const SHOWQ={m:[['Пробный вопрос: сколько команд в к
 function openShow(){
   SHOW=true;authed=true;ready=true;sheet=false;resetArm=false;S.teams=DEF_TEAMS;syncTM();offPick=fill(null);offAt=fill(null);PM={};players=[];
   Q.forEach((q,i)=>{const m=q[5]<=20&&q[6]<5,x=m?SHOWQ.m[i%3]:SHOWQ.o[i%2];Q[i]=[0,m?'m':'o',x[0],x[1],m?x[2]:x[3],q[5],q[6],x[2]]});
-  S=Object.assign({},S,{prev:null,turn:0,pause:0,t0:0,teams:DEF_TEAMS,sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill(''),boost:fill(0),gold:fill(0),rv:null});
+  hideIntro=false;S=Object.assign({},S,{intro:true,ip:0,zk:null,prev:null,turn:0,pause:0,t0:0,teams:DEF_TEAMS,sdon:false,sigor:false,off:true,one:false,phase:'idle',qi:-1,end:0,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill(''),boost:fill(0),gold:fill(0),rv:null});
   render();
 }
 function showForm(a){
@@ -334,7 +475,7 @@ function sheetHtml(){
   return '<div class="card"><h2>Все ответы</h2>'+Q.map((q,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк.</div><b>${esc(q[2])}</b><div class="good">${esc(ansText(i))}</div></div>`).join('')+'</div>';
 }
 
-function persist(){if(isHost&&!SHOW)ls.set('kviz-host5',JSON.stringify({code,S,PM}))}
+function persist(){if(isHost&&!SHOW)ls.set('kviz-hp-host',JSON.stringify({code,S,PM}))}
 
 setInterval(()=>{const e=$('tm');if(e){const end=e.dataset.team!==undefined?tEnd(+e.dataset.team):S.end;e.textContent=secs(end)}},500);
 
@@ -416,21 +557,41 @@ function onHostMsg(c,m){
     const nm=String(m.name||'').trim().slice(0,40),tm=+m.team;
     if(!nm||!(tm>=0&&tm<TM.length))return;
     conns[id]=c;
-    let kept=(PM[id]&&PM[id].ans)||{};
+    let kept=(PM[id]&&PM[id].ans)||{},keptCh=(PM[id]&&PM[id].ch)||{},keptAt=(PM[id]&&PM[id].at)||{};
     if(S.one){
       /* один телефон на команду: занятую команду второй телефон не получит, а вместо отключившегося встанет */
       const was=players.filter(p=>p.team===tm&&p.id!==id);
       if(was.some(p=>conns[p.id]&&conns[p.id].open)){sendTo(id);return}
-      was.forEach(p=>{kept=Object.assign({},p.ans,kept);delete PM[p.id]});
+      was.forEach(p=>{kept=Object.assign({},p.ans,kept);keptCh=Object.assign({},p.ch,keptCh);keptAt=Object.assign({},p.at,keptAt);delete PM[p.id]});
     }
-    PM[id]={id,name:S.one?TM[tm].n:nm,team:tm,ans:kept};
+    PM[id]={id,name:S.one?TM[tm].n:nm,team:tm,ans:kept,ch:keptCh,at:keptAt};
     players=Object.values(PM);persist();if(S.one)pushAll();else sendTo(id);render();
   }else if(m.t==='mix'){
     if(PM[id])markMix(PM[id].team,Math.floor(+m.seed)||1);
   }else if(m.t==='card'){
     if(PM[id])takeCard(PM[id].team,+m.k);
+  }else if(m.t==='ch'){
+    const k=m.k||key();
+    if(!PM[id]||!acMode()||S.phase!=='q'||S.pause||S.neg[PM[id].team]==='out'||k!==key())return;
+    PM[id].ch=PM[id].ch||{};
+    const cur=PM[id].ch[k]||{n:0,ms:0,p:0,lock:false,out:false,eps:[]};
+    cur.eps=cur.eps||[];
+    const ep=m.ep?String(m.ep):'';
+    if(m.ev==='leave'){
+      if(!ep||!cur.eps.includes(ep)){if(ep)cur.eps.push(ep);cur.n++}
+      cur.out=true;
+      if(acMode()===2){cur.lock=true;if(PM[id].ans)delete PM[id].ans[k]}
+    }else if(m.ev==='back'){
+      if(ep&&!cur.eps.includes(ep)){cur.eps.push(ep);cur.n++;if(acMode()===2){cur.lock=true;if(PM[id].ans)delete PM[id].ans[k]}}
+      cur.out=false;
+      cur.ms+=Math.min(180000,Math.max(0,Math.round(+m.ms||0)));
+    }else if(m.ev==='paste'||m.ev==='copy'){
+      cur.p++;
+    }
+    PM[id].ch[k]=cur;persist();sendTo(id);render();
   }else if(m.t==='ans'){
     if(!PM[id]||S.phase!=='q'||S.pause||S.neg[PM[id].team]==='out'||Date.now()>tEnd(PM[id].team)+1500||m.k!==key())return;
+    if(acMode()===2&&PM[id].ch&&PM[id].ch[m.k]&&PM[id].ch[m.k].lock){sendTo(id);return}
     if(S.neg[PM[id].team]==='once'&&PM[id].ans[m.k]){sendTo(id);return}
     const v=m.v||{};
     PM[id].ans[m.k]=typeof v.c==='number'?{c:v.c}:{t:String(v.t||'').slice(0,500)};
@@ -468,6 +629,7 @@ function removeTeam(x){
   /* телефоны убранной команды возвращаются к выбору команды, остальные остаются в своих */
   Object.keys(PM).forEach(id=>{const m=PM[id];if(m.team===x)delete PM[id];else PM[id]=Object.assign({},m,{team:move(m.team)})});
   players=Object.values(PM);pdraft='';prdraft=null;offPick=[];
+  if(S.zk){const o={};for(const k in S.zk.o){const v=S.zk.o[k];o[k]=v===x?-1:move(v)}p.zk=S.zk.win===x?null:Object.assign({},S.zk,{o,win:S.zk.win===null?null:move(S.zk.win),turn:move(S.zk.turn%TM.length)%(TM.length-1)})}
   saveS(p);
 }
 function renameTeam(x){
@@ -492,8 +654,8 @@ function undoAward(){
   if(!S.prev||teamsLocked())return;
   if(!confirm('Отменить последний вопрос? Очки и карточки вернутся как до него, вопрос снова станет доступен.'))return;
   const k=S.g+':'+S.used[S.used.length-1];
-  players.forEach(p=>{if(p.ans)delete p.ans[k]});judge={};offPick=fill(null);offAt=fill(null);pdraft='';prdraft=null;
-  saveS(Object.assign({sdon:false,sigor:false,pq:[],rv:null,sp:null},S.prev,{prev:null,undo:null,fin:false,phase:'idle',pause:0,qi:-1,end:0,arm:fill(0),help:fill(null),neg:fill(null),out:[],who:fill('')}));
+  players.forEach(p=>{if(p.ans)delete p.ans[k];if(p.ch)delete p.ch[k]});judge={};offPick=fill(null);offAt=fill(null);pdraft='';prdraft=null;
+  saveS(Object.assign({sdon:false,sigor:false,pq:[],rv:null,sp:null},S.prev,{zk:S.zk&&Object.assign({},S.zk,{paid:false,took:0}),prev:null,undo:null,fin:false,phase:'idle',pause:0,qi:-1,end:0,arm:fill(0),help:fill(null),neg:fill(null),out:[],who:fill('')}));
 }
 const undoBtn=()=>S.prev?'<button class="btn alt" type="button" data-ua>↶ Отменить последний вопрос</button>':'';
 const timeBtns=()=>`<button class="btn alt" type="button" data-pause>${S.pause?'▶ Продолжить':'⏸ Пауза'}</button><button class="btn alt" type="button" data-plus>+15 с</button>`;
@@ -507,7 +669,7 @@ function plusTime(){
   saveS(S.pause?{pause:S.pause+15000,end:S.end+15000}:{end:Math.max(S.end,Date.now())+15000});
 }
 function resultsText(){
-  return '🏆 Итоги квиза «Гражданский процесс»\n'+ids().sort((a,b)=>S.scores[b]-S.scores[a]).map(i=>(1+ids().filter(j=>S.scores[j]>S.scores[i]).length)+'. '+TM[i].n+': '+S.scores[i]+' очк. (верных ответов: '+((S.wins||[])[i]||0)+' из '+S.used.length+')').join('\n');
+  return '🏆 Итоги квиза «Хозяйственное право»\n'+ids().sort((a,b)=>S.scores[b]-S.scores[a]).map(i=>(1+ids().filter(j=>S.scores[j]>S.scores[i]).length)+'. '+TM[i].n+': '+S.scores[i]+' очк. (верных ответов: '+((S.wins||[])[i]||0)+' из '+S.used.length+')').join('\n');
 }
 function copyResults(b){
   const text=resultsText(),manual=()=>prompt('Скопируйте текст:',text);
@@ -557,7 +719,7 @@ function startPlayer(){
 function connect(){
   const c=peer.connect('kviz-'+code,{reliable:true});hostConn=c;
   c.on('open',()=>{status='ok';c.send({t:'hello',uid})});
-  c.on('data',m=>{if(m&&m.t==='st'){S=Object.assign({},S,m.S,{end:Date.now()+m.rem});me=m.me;ready=true;render()}});
+  c.on('data',m=>{if(m&&m.t==='st'){const prevK=key();S=Object.assign({},S,m.S,{end:Date.now()+m.rem});me=m.me;ready=true;if(key()!==prevK)acWarn='';if(!document.hidden)acFinishLeave();render()}});
   c.on('close',()=>{status='Связь потеряна. Переподключаемся…';render();setTimeout(startPlayer,2000)});
 }
 
@@ -581,7 +743,7 @@ if(DEMO)setTimeout(render);
 else if(isHost&&(()=>{try{return sessionStorage.getItem('kviz-screen')==='1'}catch(e){return false}})())setTimeout(openScreen);
 else if(isHost){
   ready=true;
-  let A=null;try{A=JSON.parse(sessionStorage.getItem('kviz-a2')||'null')}catch(e){}
+  let A=null;try{A=JSON.parse(sessionStorage.getItem('kviz-hp')||'null')}catch(e){}
   setTimeout(()=>{A&&A.length===Q.length&&!P.has('show')?openHost(A):render()});
 }else setTimeout(goOnline);
 
@@ -612,19 +774,19 @@ const IC={
 sigor:'<path d="M62 70C62 54 78 46 86 58L98 76C102 82 98 88 92 92 100 108 112 120 128 128 132 122 138 120 144 124L162 136C174 144 164 162 146 162 98 158 54 112 62 70Z" fill="#fff"/><path d="M130 44C150 48 160 60 164 80M126 62C138 64 146 70 148 82" stroke="#fde047" stroke-width="8" fill="none" stroke-linecap="round"/>',
 sbon:'<circle cx="70" cy="100" r="30" fill="#fde047"/><circle cx="130" cy="100" r="30" fill="#fff"/><text x="70" y="110" text-anchor="middle" font-size="26" font-weight="800" fill="#4c1d95">20</text><path d="M82 150H118M108 140L120 150 108 160" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 sdon:'<circle cx="100" cy="100" r="46" fill="#fde047"/><text x="100" y="116" text-anchor="middle" font-size="44" font-weight="800" fill="#4c1d95">+30</text><path d="M52 160C70 140 130 140 148 160" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>',
-sgen:'<path d="M100 156C40 112 52 54 100 82 148 54 160 112 100 156Z" fill="#fff"/><circle cx="100" cy="108" r="24" fill="#fde047"/><text x="100" y="118" text-anchor="middle" font-size="28" font-weight="800" fill="#4c1d95">₽</text>',
+sgen:'<path d="M100 156C40 112 52 54 100 82 148 54 160 112 100 156Z" fill="#fff"/><circle cx="100" cy="108" r="24" fill="#fde047"/><text x="100" y="117" text-anchor="middle" font-size="24" font-weight="800" fill="#4c1d95">Br</text>',
 snot:'<rect x="54" y="30" width="92" height="128" rx="8" fill="#fff"/><path d="M72 62H128M72 86H128M72 110H112" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="146" cy="150" r="26" fill="#fde047"/><text x="146" y="161" text-anchor="middle" font-size="34" font-weight="800" fill="#4c1d95">?</text>',
 appeal:'<rect x="56" y="74" width="88" height="96" rx="8" fill="#fff"/><path d="M100 28V78M74 54L100 28 126 54" stroke="#fde047" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 106H128M72 128H128M72 150H110" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>',
-lottery:'<rect x="48" y="48" width="104" height="104" rx="18" fill="#fff"/><g fill="#14532d"><circle cx="76" cy="76" r="9"/><circle cx="124" cy="76" r="9"/><circle cx="100" cy="100" r="9"/><circle cx="76" cy="124" r="9"/><circle cx="124" cy="124" r="9"/></g>',
-seize:'<rect x="40" y="90" width="120" height="70" rx="10" fill="#fff"/><path d="M40 102C40 52 160 52 160 102Z" fill="#fde047"/><rect x="90" y="108" width="20" height="26" rx="4" fill="#0f766e"/>',
-jackpot:'<rect x="28" y="58" width="144" height="84" rx="14" fill="#fff"/><text x="100" y="120" text-anchor="middle" font-size="54" font-weight="800" fill="#14532d">777</text><g fill="#fde047"><path d="M30 34l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M166 160l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>',
+lottery:'<rect x="30" y="36" width="140" height="128" rx="12" fill="#fff"/><path d="M48 134L80 96L108 114L150 60" stroke="#14532d" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 60H152V84" stroke="#14532d" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="142" r="20" fill="#fde047"/><text x="150" y="150" text-anchor="middle" font-size="24" font-weight="800" fill="#14532d">?</text>',
+seize:'<rect x="46" y="26" width="108" height="134" rx="10" fill="#fff"/><path d="M66 56H134M66 80H134M66 104H106" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/><circle cx="134" cy="134" r="28" fill="#fde047" stroke="#0f766e" stroke-width="5"/><path d="M122 156L116 184L134 174L152 184L146 156" fill="#fde047"/><text x="134" y="142" text-anchor="middle" font-size="24" font-weight="800" fill="#14532d">★</text>',
+jackpot:'<rect x="30" y="48" width="140" height="104" rx="14" fill="#fff"/><rect x="74" y="30" width="52" height="24" rx="8" fill="#fde047"/><text x="100" y="120" text-anchor="middle" font-size="54" font-weight="800" fill="#14532d">+30</text><g fill="#fde047"><path d="M30 32l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M168 158l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>',
 swap:'<path d="M36 76H150M124 50L152 76 124 102" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 128H50M76 102L48 128 76 154" stroke="#fde047" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 penya:'<circle cx="100" cy="104" r="58" fill="#fff"/><path d="M100 64V104L128 120" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/><text x="166" y="42" font-size="30" font-weight="800" fill="#fde047" text-anchor="middle">−5</text>',
 arrest:'<rect x="52" y="88" width="96" height="82" rx="12" fill="#fff"/><path d="M70 88V66a30 30 0 0 1 60 0V88" stroke="#fde047" stroke-width="12" fill="none"/><text x="100" y="146" text-anchor="middle" font-size="38" font-weight="800" fill="#7f1d1d">−20</text>',
 gifto:'<rect x="48" y="86" width="104" height="76" rx="8" fill="#fff"/><rect x="42" y="64" width="116" height="26" rx="6" fill="#fde047"/><path d="M100 64V162" stroke="#7f1d1d" stroke-width="10"/><path d="M100 64C80 30 56 46 72 62ZM100 64C120 30 144 46 128 62Z" fill="#fff"/><text x="170" y="40" font-size="28" font-weight="800" fill="#fde047" text-anchor="middle">+10</text>',
 tax:'<circle cx="68" cy="68" r="22" fill="#fff"/><circle cx="132" cy="132" r="22" fill="#fff"/><path d="M152 46L48 154" stroke="#fde047" stroke-width="15" stroke-linecap="round"/>',
 big:'<circle cx="100" cy="84" r="48" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="100" y="102" text-anchor="middle" font-size="50" font-weight="800" fill="#7f1d1d">−30</text><path d="M100 146V176M84 160L100 178 116 160" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-lost:'<g transform="rotate(-35 100 80)"><rect x="52" y="30" width="96" height="40" rx="9" fill="#fff"/><rect x="94" y="66" width="13" height="74" rx="5" fill="#fde047"/></g><rect x="52" y="150" width="96" height="14" rx="5" fill="#fff"/><text x="168" y="62" font-size="30" font-weight="800" fill="#fde047" text-anchor="middle">−20</text>',
+lost:'<rect x="46" y="32" width="108" height="136" rx="10" fill="#fff"/><path d="M66 64H134M66 88H134M66 112H112" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><path d="M52 46L148 154M148 46L52 154" stroke="#dc2626" stroke-width="13" stroke-linecap="round"/><text x="166" y="48" font-size="28" font-weight="800" fill="#fde047" text-anchor="middle">−20</text>',
 bankrupt:'<circle cx="100" cy="100" r="60" fill="#fde047" stroke="#fff" stroke-width="5"/><path d="M104 40L90 84 114 108 92 160" stroke="#7f1d1d" stroke-width="7" fill="none" stroke-linejoin="round"/><text x="100" y="122" text-anchor="middle" font-size="60" font-weight="800" fill="#7f1d1d">½</text>',
 rush:'<circle cx="100" cy="108" r="62" fill="#fff"/><path d="M100 108V46A62 62 0 0 1 100 170Z" fill="#fde047"/><path d="M100 108V68" stroke="#7f1d1d" stroke-width="9" stroke-linecap="round"/><rect x="86" y="22" width="28" height="16" rx="5" fill="#fff"/>',
 mega:'<polygon points="30,150 38,60 72,100 100,42 128,100 162,60 170,150" fill="#fde047" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="100" y="140" text-anchor="middle" font-size="44" font-weight="800" fill="#14532d">+50</text>',
@@ -635,7 +797,7 @@ min:'<path d="M100 28L160 50V104C160 145 130 170 100 182 70 170 40 145 40 104V50
 claim:'<polygon points="100,22 120,74 176,78 133,113 148,168 100,138 52,168 67,113 24,78 80,74" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="100" y="118" text-anchor="middle" font-size="40" font-weight="800" fill="#14532d">+10</text>',
 call:'<rect x="62" y="26" width="76" height="148" rx="16" fill="#fff"/><rect x="70" y="44" width="60" height="100" rx="6" fill="#0f766e"/><text x="100" y="116" text-anchor="middle" font-size="64" font-weight="800" fill="#fff">?</text><circle cx="100" cy="158" r="6" fill="#94a3b8"/><path d="M148 60q18 20 0 40M160 48q28 32 0 64" stroke="#fde047" stroke-width="6" fill="none" stroke-linecap="round"/>',
 time:'<path d="M58 30H142M58 170H142" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M66 30C66 85 100 90 100 100 100 110 66 115 66 170M134 30C134 85 100 90 100 100 100 110 134 115 134 170" stroke="#fff" stroke-width="8" fill="none"/><polygon points="76,160 124,160 100,128" fill="#fde047"/><text x="164" y="108" font-size="22" font-weight="800" fill="#fde047" text-anchor="middle">+30с</text>',
-steal:'<circle cx="68" cy="116" r="42" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="68" y="132" text-anchor="middle" font-size="46" font-weight="800" fill="#14532d">₽</text><path d="M178 56H128M144 36L120 56 144 76" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+steal:'<circle cx="70" cy="116" r="44" fill="#fde047" stroke="#fff" stroke-width="5"/><text x="70" y="130" text-anchor="middle" font-size="38" font-weight="800" fill="#14532d">Br</text><path d="M178 56H128M144 36L120 56 144 76" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 peace:'<rect x="48" y="26" width="96" height="128" rx="8" fill="#fff"/><path d="M64 54H128M64 76H128M64 98H110" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="124" cy="138" r="26" fill="#fde047" stroke="#fff" stroke-width="4"/><path d="M112 138l9 10 16-20" stroke="#14532d" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 150l-14 40M148 190l10-22" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>',
 safe:'<rect x="52" y="90" width="96" height="82" rx="12" fill="#fff"/><path d="M70 90V68a30 30 0 0 1 60 0V90" stroke="#fff" stroke-width="12" fill="none"/><circle cx="100" cy="122" r="11" fill="#0f766e"/><rect x="95" y="126" width="10" height="26" rx="4" fill="#0f766e"/><text x="168" y="40" font-size="28" font-weight="800" fill="#fde047" text-anchor="middle">+5</text>',
 gift:'<rect x="26" y="52" width="148" height="86" rx="10" fill="#fff"/><circle cx="100" cy="95" r="32" fill="#fde047"/><text x="100" y="106" text-anchor="middle" font-size="30" font-weight="800" fill="#14532d">+15</text><path d="M60 166C80 190 120 190 140 166M128 160l14 6-4 14" stroke="#fde047" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -644,7 +806,7 @@ solo:'<circle cx="100" cy="66" r="28" fill="#fff"/><path d="M50 172C50 118 150 1
 mute:'<rect x="34" y="40" width="132" height="86" rx="20" fill="#fff"/><polygon points="68,124 68,162 104,124" fill="#fff"/><path d="M62 83H138" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><path d="M30 28L170 168" stroke="#fde047" stroke-width="13" stroke-linecap="round"/>',
 risk:'<polygon points="100,26 176,162 24,162" fill="#fde047" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="100" y="146" text-anchor="middle" font-size="96" font-weight="800" fill="#7f1d1d">!</text>',
 half:'<rect x="38" y="40" width="124" height="124" rx="12" fill="#fff"/><rect x="38" y="40" width="124" height="34" rx="12" fill="#fde047"/><path d="M68 28v22M132 28v22" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="100" y="146" text-anchor="middle" font-size="76" font-weight="800" fill="#7f1d1d">½</text>',
-fine:'<g transform="rotate(-35 100 80)"><rect x="52" y="30" width="96" height="40" rx="9" fill="#fff"/><rect x="94" y="66" width="13" height="74" rx="5" fill="#fde047"/></g><rect x="52" y="150" width="96" height="14" rx="5" fill="#fff"/><text x="168" y="62" font-size="32" font-weight="800" fill="#fde047" text-anchor="middle">−10</text>',
+fine:'<rect x="48" y="32" width="104" height="136" rx="10" fill="#fff"/><path d="M68 62H132M68 86H132M68 110H108" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="144" cy="142" r="30" fill="#fde047" stroke="#7f1d1d" stroke-width="5"/><text x="144" y="152" text-anchor="middle" font-size="26" font-weight="800" fill="#7f1d1d">−10</text>',
 none:'<rect x="44" y="44" width="112" height="112" rx="14" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="14 12" opacity=".85"/><text x="100" y="126" text-anchor="middle" font-size="84" font-weight="800" fill="#fff" opacity=".85">0</text>',
 costs:'<ellipse cx="100" cy="150" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><ellipse cx="100" cy="128" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><ellipse cx="100" cy="106" rx="52" ry="16" fill="#fde047" stroke="#fff" stroke-width="4"/><text x="100" y="70" text-anchor="middle" font-size="46" font-weight="800" fill="#fff">+5</text>'
 };
@@ -746,7 +908,7 @@ const backBtn=()=>'<div class="bar"><button class="btn" data-back>'+(isScreen?'�
 document.addEventListener('click',e=>{if(!e.target.closest('[data-back]'))return;if(isScreen)try{sessionStorage.removeItem('kviz-screen')}catch(x){}location.reload()});
 
 const ctag=id=>{const c=CARDS[id];return c.empty?['n','Пустая']:[c.bad?'r':'g',(c.bad?'Штраф':'Бонус')+' · '+RAR[c.r].n]};
-const CEX={lottery:'Размер выигрыша определяется случайно в момент открытия.',appeal:'Наименьший счёт сравнивается с остальными командами.',swap:'Самая сильная карточка для отстающей команды.',tax:'Чем больше очков, тем больше потеря.',bankrupt:'Бьёт по лидеру сильнее всего.',mega:'Выпадает редко.',none:'Лежит в большинстве троек. Иногда вместо неё выпадает секретная карточка.'};
+const CEX={lottery:'Доходность сделки определяется случайно в момент открытия.',appeal:'Наименьший счёт сравнивается с остальными командами.',swap:'Самая сильная карточка для отстающей команды.',tax:'Чем больше очков, тем крупнее доначисление.',bankrupt:'Бьёт по лидеру сильнее всего.',mega:'Выпадает редко.',none:'Лежит в большинстве троек. Иногда вместо неё выпадает секретная карточка.'};
 const cardRow=id=>{const c=CARDS[id],t=ctag(id);return `<div class="rc">${art(id)}<div><b>${esc(c.n)}</b><span class="tag ${t[0]}">${t[1]}</span><p>${esc(c.d)}</p>${CEX[id]?`<p class="mut">${esc(CEX[id])}</p>`:''}</div></div>`};
 const srt=a=>a.slice().sort((x,y)=>'crel'.indexOf(CARDS[x].r)-'crel'.indexOf(CARDS[y].r));
 function rulesHtml(){
@@ -754,11 +916,11 @@ function rulesHtml(){
   return `<div class="card rl"><h2>Правила игры</h2>
 <p class="mut">Сейчас: <b>${S.nc?'режим без карточек':'карточки включены'}</b>.</p>
 <h3>Ход игры</h3><ul>
-<li>Поле 5×5: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков. Финальный вопрос для всех стоит 100 очков.</li>
+<li>Поле из пяти тем: пять тем, в каждой вопросы за 10, 20, 30, 40 и 50 очков. Финальный вопрос для всех стоит 100 очков.</li>
 <li>Команды выбирают клетки по очереди: ${TM.map(t=>t.n).join(', ')}. Финальный вопрос выбирать не нужно.</li>
 <li>Отвечают <b>все команды сразу</b>. На тест (А, Б, В) даётся 45 секунд, на открытый вопрос (✎) 90 секунд. Ответ можно менять до конца времени. Открытые ответы оценивает ведущий.</li>
 <li>Команда получает очки вопроса по доле игроков, ответивших верно. Так команды разного размера в равных условиях. Без телефонов команда отвечает целиком: верно — все очки, неверно — ноль.</li>
-<li>Счёт команды не уходит ниже нуля.</li></ul>
+<li>Счёт команды не уходит ниже нуля.</li>${!S.off&&acMode()?`<li><b>Антисписывание (${AC_LABEL[acMode()]}):</b> копирование вопросов и вставка текста отключены, а сворачивание браузера или переключение вкладок во время вопроса фиксируется у ведущего${acMode()===2?' и автоматически блокирует ответ на этот вопрос':''}.</li>`:''}</ul>
 <h3>Как работают карточки</h3><ul>
 <li>Карточки выпадают только команде, которая выиграла вопрос: ответила верно и получила очки.</li>
 <li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают: карточки переезжают на новые места, и за нужной можно проследить. Затем команда выбирает одну. Засчитывается первое нажатие.</li>
@@ -767,7 +929,8 @@ function rulesHtml(){
 <li>Очки команды не уходят ниже нуля.</li>
 <li><b>Секретные карточки.</b> Иногда вместо пустой карточки в тройке лежит секретная. Что в ней, никто не знает, пока её не откроют. Некоторые эффекты ведущий вписывает сам.</li>
 <li><b>Благотворительность.</b> Одна особая секретная карточка, один раз за игру, ближе к середине (в обычный жребий она не входит). Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 команде, а если она лидирует по очкам, −30.</li>
-<li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Апелляция», «Взыскание долга», «Обеспечительные меры», «Крупный иск», «Пересмотр дела».</li></ul>
+<li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Поддержка малого бизнеса», «Антимонопольная жалоба», «Эксклюзивная лицензия», «Крупный госзаказ», «Слияние и поглощение».</li></ul>
+${(S.zk||(isHost&&zt))?'<h3>Зачётки (рекламная игра)</h3><ul><li>30 зачётных книжек, зачёт только в одной. Команды по очереди открывают по одной, от команды выходит один человек.</li><li>Команда, нашедшая «ЗАЧЁТ», получает +100 временных бонусных баллов на время квиза. Срок действия бонусных баллов истекает в момент подведения итогов квиза, после чего 100 временных баллов автоматически списываются (итоговый баланс бонуса: 0).</li></ul>':''}
 <h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
 <h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы и очки. Все карточки ниже тогда не выпадают.</p>
 <h3>Бонусы (баффы)</h3>${g(srt(GOODS()))}
@@ -777,10 +940,209 @@ function rulesHtml(){
 }
 function toggleRules(){rules=!rules;rsig='';$('rb').textContent=rules?'← К игре':'Правила';window.scrollTo(0,0);render()}
 $('rb').onclick=toggleRules;
-function render(){syncTM();render0();try{renderOv()}catch(e){}}
+/* ---------- зачётки: рекламная игра по Закону РБ «О рекламе» (+100 временных баллов, сгорают при подведении итогов) ---------- */
+const ZN=30,ZPLUS=100,ZMINUS=100;
+function zkToggle(){
+  if(teamsLocked())return;
+  if(S.zk)saveS({zk:Object.assign({},S.zk,{show:!S.zk.show})});
+  else saveS({zk:{a:Math.floor(Math.random()*ZN),o:{},turn:turnOf(),win:null,paid:false,took:0,show:true,ad:true}});
+}
+function zkStart(){
+  if(!S.zk)return;
+  saveS({zk:Object.assign({},S.zk,{ad:false})});
+}
+function zkOpen(k){
+  const z=S.zk;if(!z||z.ad||z.win!==null||z.o[k]!==undefined)return;
+  const t=z.turn%TM.length,hit=k===z.a,p={zk:Object.assign({},z,{o:Object.assign({},z.o,{[k]:t}),turn:(t+1)%TM.length,win:hit?t:null})};
+  if(hit){p.scores=put(S.scores,t,S.scores[t]+ZPLUS);p.prev=S.prev&&Object.assign({},S.prev,{scores:put(S.prev.scores,t,S.prev.scores[t]+ZPLUS)})}
+  saveS(p);
+}
+/* сгорание временных баллов в конце квиза; если вернулись к игре, баллы возвращаются */
+function zkSettle(){
+  const z=S.zk;if(!z||z.win===null||!TM[z.win]||S.phase==='q'||S.phase==='judge')return false;
+  const end=!!finished();if(end===z.paid)return false;
+  const t=z.win,took=end?Math.min(ZMINUS,S.scores[t]):0;
+  saveS({scores:put(S.scores,t,end?S.scores[t]-took:S.scores[t]+z.took),zk:Object.assign({},z,{paid:end,took,show:end?false:z.show})});
+  return true;
+}
+const zkNote=()=>{const z=S.zk;if(!z||z.win===null||!TM[z.win])return '';return `<div class="card"><b style="color:${TM[z.win].c}">«${esc(TM[z.win].n)}»</b>: ${z.paid?`срок действия +${ZPLUS} временных баллов истёк (−${z.took} при подведении итогов).`:`+${ZPLUS} временных бонусных баллов (действуют до подведения итогов).`}</div>`};
+function zkAdBody(act,isTest){
+  return `<div class="zt">РЕКЛАМНАЯ ИГРА</div>
+    <h2 class="zh">+${ZPLUS} БАЛЛОВ</h2>
+    <div class="zs">${ZN} зачётных книжек. <span>ЗАЧЁТ только в одной.</span></div>
+    <div class="zrow">
+      <div class="zbk far" style="background:#2563eb;box-shadow:inset 8px 0 0 #14399a;transform:rotate(-7deg)">№1</div>
+      <div class="zbk far" style="background:#c2185b;box-shadow:inset 8px 0 0 #7d0f3b;transform:rotate(4deg)">№2</div>
+      <div class="zbk" style="background:#00796b;box-shadow:inset 8px 0 0 #004d44;transform:rotate(-3deg)">№3</div>
+      <div class="zbk" style="background:#c2410c;box-shadow:inset 8px 0 0 #832c08;transform:rotate(6deg)">№4</div>
+      <div class="zbk mid">ЗАЧЁТ?</div>
+      <div class="zbk" style="background:#c2410c;box-shadow:inset 8px 0 0 #832c08;transform:rotate(-6deg)">№27</div>
+      <div class="zbk" style="background:#00796b;box-shadow:inset 8px 0 0 #004d44;transform:rotate(3deg)">№28</div>
+      <div class="zbk far" style="background:#c2185b;box-shadow:inset 8px 0 0 #7d0f3b;transform:rotate(-4deg)">№29</div>
+      <div class="zbk far" style="background:#2563eb;box-shadow:inset 8px 0 0 #14399a;transform:rotate(7deg)">№30</div>
+    </div>
+    <div class="zfn">Бонусные баллы начисляются на время квиза!</div>
+    <div class="zleg">Учебная рекламная игра, срок проведения: до подведения итогов квиза. Организатор: ведущий. Полные условия начисления и списания — кнопка «Правила».</div>
+    ${isTest?'<div class="zleg" style="color:#5fe39a"><b>Тест:</b> экран на компьютере этого не видит.</div>':''}
+    <div class="bar" style="justify-content:center;margin:4px 0 0">${act?`<button class="btn zbtn" type="button" id="zov-go">${isTest?'Открыть зачётки (тест)':'Открыть зачётки'}</button><button class="ghost" type="button" id="zov-back">${isTest?'Закрыть тест':'← К полю'}</button>`:''}<button class="ghost" type="button" id="zov-rules">Правила</button></div>`;
+}
+let zovSig='';
+function renderZov(){
+  const zov=$('zov');if(!zov||DEMO)return;
+  const ok=!rules&&(ready||isHost)&&!(isHost&&!authed);
+  const isTest=ok&&isHost&&!!(zt&&zt.ad);
+  const isLive=ok&&!isTest&&!!(zkOn()&&S.zk.ad);
+  const sig=isTest?'test':isLive?(isHost?'live-h':'live-v'):'off';
+  if(sig===zovSig)return;
+  zovSig=sig;
+  if(sig==='off'){zov.hidden=true;zov.innerHTML='';return}
+  zov.hidden=false;
+  zov.innerHTML=zkAdBody(isHost,isTest);
+  const g=$('zov-go'),b=$('zov-back'),r=$('zov-rules');
+  if(g)g.onclick=()=>{if(isTest){zt=Object.assign({},zt,{ad:false});render()}else zkStart()};
+  if(b)b.onclick=()=>{if(isTest){zt=null;render()}else zkToggle()};
+  if(r)r.onclick=toggleRules;
+}
+function zkHtml(act){
+  const z=S.zk;if(z.ad)return '<div class="card"><h2>Рекламная игра «Зачётки»</h2><p class="mut">Баннер открыт на весь экран.</p></div>';
+  const done=z.win!==null;
+  return `<div class="card"><h2>Зачётки</h2><p>${done?`Зачёт у команды <b style="color:${TM[z.win]?TM[z.win].c:''}">«${esc(TM[z.win]?TM[z.win].n:'')}»</b>: +${ZPLUS} временных баллов на время квиза!`:`Открывает один человек из команды <b style="color:${TM[z.turn%TM.length].c}">«${esc(TM[z.turn%TM.length].n)}»</b>`}</p><div class="zk">`+
+  Array.from({length:ZN},(_,k)=>{const t=z.o[k];
+    if(t===undefined)return `<button type="button" class="zb" data-zk="${k}" ${act&&!done?'':'disabled'}>ЗАЧЕТНАЯ<br>КНИЖКА<i>№ ${k+1}</i></button>`;
+    const hit=k===z.a;return `<button type="button" class="zb op ${hit?'win':''}" style="--c:${TM[t]?TM[t].c:'#888'}" disabled>${hit?'ЗАЧЁТ':'незачёт'}<i>${esc(TM[t]?TM[t].n:'')}</i></button>`}).join('')+
+  `</div>${act?'<div class="bar"><button class="btn alt" type="button" data-zt>← К полю</button></div>':''}</div>`;
+}
+/* тест ведущего: только на этом телефоне, очки и настоящий раунд не меняются */
+let zt=null;
+const ztNew=()=>({a:Math.floor(Math.random()*ZN),o:{},turn:0,win:null,ad:true});
+function ztOpen(k){
+  if(!zt||zt.ad||zt.win!==null||zt.o[k]!==undefined)return;
+  const t=zt.turn%TM.length,hit=k===zt.a;
+  zt=Object.assign({},zt,{o:Object.assign({},zt.o,{[k]:t}),turn:t+1,win:hit?t:null});render();
+}
+function ztHtml(){
+  const real=S.zk;S=Object.assign({},S,{zk:zt});const h=zkHtml(true);S=Object.assign({},S,{zk:real});
+  return '<div class="card" style="border-color:var(--ok)"><b>Тест:</b> очки не меняются, экран на компьютере этого не видит.<div class="bar"><button class="btn alt" type="button" data-ztn>↻ Заново</button><button class="btn" type="button" data-ztx>Закрыть тест</button></div></div>'+
+    h.replace(/data-zk=/g,'data-ztk=').replace(/<button class="btn alt" type="button" data-zt>[^<]*<\/button>/,'');
+}
+const zkOn=()=>S.zk&&S.zk.show&&(S.phase==='idle'||S.phase==='rev');
+const introOn=()=>S.phase==='idle'&&!finished()&&!zkOn()&&!(isHost&&zt)&&(S.intro===true||(S.intro===undefined&&S.used.length===0));
+let hideIntro=false,iovSig='',pIp=null,lastHostIp=0;
+const introPages=()=>S.nc?1:3;
+const hostIp=()=>Math.min(introPages()-1,Math.max(0,S.ip||0));
+const curIp=()=>isHost||isScreen?hostIp():Math.min(introPages()-1,Math.max(0,(pIp!==null?pIp:S.ip)||0));
+function setIntroPage(n){
+  const p=Math.min(introPages()-1,Math.max(0,n));
+  if(isHost)saveS({ip:p});
+  else{pIp=p;renderIov()}
+}
+const cardTile=id=>{
+  const c=CARDS[id],t=ctag(id);
+  return `<div class="ctile r-${c.r}">${art(id)}<div><b>${esc(c.n)}</b><span class="rb ${t[0]}">${t[1]}</span><p>${esc(c.d)}</p></div></div>`;
+};
+function fullRulesBody(){
+  const g=list=>`<div class="cgrid">${list.map(cardTile).join('')}</div>`;
+  return `<div class="iov-in">
+    <div class="iov-top"><h2>Правила игры</h2><button class="btn go" type="button" id="iov-close">← К игре</button></div>
+    <div class="iov-rl">
+      <p class="mut">Сейчас: <b style="color:#fff">${S.nc?'режим без карточек':'карточки включены'}</b>.</p>
+      <h3>Ход игры</h3><ul>
+        <li>Поле из пяти тем: в каждой вопросы за 10, 20, 30, 40 и 50 очков. Финальный вопрос для всех стоит 100 очков.</li>
+        <li>Команды выбирают клетки по очереди: ${TM.map(t=>t.n).join(', ')}. Финальный вопрос выбирать не нужно.</li>
+        <li>Отвечают <b>все команды сразу</b>. На тест (А, Б, В) даётся 45 секунд, на открытый вопрос (✎) — 90 секунд. Ответ можно менять до конца времени. Открытые ответы оценивает ведущий.</li>
+        <li>Команда получает очки вопроса по доле игроков, ответивших верно. Без телефонов команда отвечает целиком: верно — все очки, неверно — ноль. Если выбравшая вопрос команда ошиблась, очки забирает самая быстрая из верно ответивших команд.</li>
+        <li>Счёт команды не уходит ниже нуля.</li>
+      </ul>
+      <h3>Как работают карточки</h3><ul>
+        <li>Карточки выпадают только команде, которая выиграла вопрос: ответила верно и получила очки.</li>
+        <li>В каждой тройке один бонус, одна пустая карточка и один штраф. Сначала показывают, что в них, потом перемешивают на экране — за нужной можно проследить. Затем команда выбирает одну (засчитывается первое нажатие).</li>
+        <li><b>Все карточки мгновенные.</b> Эффект срабатывает сразу, карточки не копятся.</li>
+        <li><b>Редкость:</b> обычная 60%, редкая 25%, эпическая 11%, легендарная 4%. Легендарные бывают и среди штрафов.</li>
+        <li><b>Секретные карточки 🔒:</b> иногда вместо пустой в тройке лежит секретная карточка. Что в ней, становится известно только при открытии.</li>
+        <li><b>Благотворительность:</b> особая секретная карточка (один раз за игру, ближе к середине). Выбор: отдать самой слабой команде +30 очков или отказаться (−10, а лидеру −30).</li>
+        <li>Когда до конца остаётся 10 вопросов или меньше и команда отстаёт, в её тройке выпадает один из сильнейших бонусов: «Поддержка малого бизнеса», «Антимонопольная жалоба», «Эксклюзивная лицензия», «Крупный госзаказ», «Слияние и поглощение».</li>
+      </ul>
+      ${(S.zk||(isHost&&zt))?'<h3>Зачётки (рекламная игра)</h3><ul><li>30 зачётных книжек, зачёт только в одной. Команды по очереди открывают по одной, от команды выходит один человек.</li><li>Команда, нашедшая «ЗАЧЁТ», получает +100 временных бонусных баллов на время квиза. Срок действия бонусных баллов истекает в момент подведения итогов квиза, после чего 100 временных баллов автоматически списываются (итоговый баланс бонуса: 0).</li></ul>':''}
+      <h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
+    </div>
+    <div class="iov-sec">★ Все бонусы (баффы)</div>${g(srt(GOODS()))}
+    <div class="iov-sec">⚠ Все штрафы (дебаффы) и пустая карточка</div>${g(srt(BADS()).concat('none'))}
+    <div class="iov-foot"><span class="mut">Квиз «Хозяйственное право»</span><button class="btn go" type="button" id="iov-close2">← К игре</button></div>
+  </div>`;
+}
+function introFullBody(page){
+  const scoreRule=S.off?'Команды отвечают устно или на бумаге, ведущий отмечает верные ответы.':S.one?'Один телефон на команду: верный ответ приносит все очки вопроса.':'Очки начисляются по доле верно ответивших участников команды.';
+  const steps=[
+    {c:'var(--c3)',t:'1. Поле и очки',d:`5 тем с вопросами за 10, 20, 30, 40 и 50 очков, в финале — общий вопрос для всех за 100 очков. Команды выбирают клетки по очереди: ${TM.map(t=>t.n).join(', ')}.`},
+    {c:'var(--c1)',t:'2. Как отвечаем и перехват',d:'Отвечают все команды сразу: 45 секунд на тест (А, Б, В) и 90 секунд на открытый вопрос (✎). Ответ можно менять до конца времени. Если выбравшая команда ошиблась, очки забирает самая быстрая из верно ответивших команд.'+(!S.off&&acMode()?(acMode()===2?' Включено строгое антисписывание: при выходе из вкладки/приложения ответ блокируется.':' Включён контроль антисписывания: выходы из вкладки и попытки вставки видны ведущему.'):'')},
+    !S.nc?{c:'var(--c2)',t:'3. Карточки после верного ответа',d:'Выигравшая команда тянет 1 из 3 карточек: бонус, пустую или штраф. Сначала их показывают, затем честно перемешивают на экране. Все эффекты срабатывают сразу. Иногда вместо пустой попадается секретная карточка 🔒.'}:null,
+    {c:'var(--c0)',t:(S.nc?'3':'4')+'. Подсчёт и победа',d:scoreRule+' Счёт не опускается ниже нуля. Побеждает команда с наибольшим количеством очков.'}
+  ].filter(Boolean);
+  const tabs=S.nc?['1. Ход игры']:['1. Ход игры','2. Все бонусы (10)','3. Штрафы и пустая (10)'];
+  let body='';
+  if(page===0){
+    body=`<div class="igrid">${steps.map(s=>`<div class="istep" style="--ic:${s.c}"><b>${s.t}</b><p>${s.d}</p></div>`).join('')}</div>`+
+      (isScreen&&!S.off?`<div class="iqrbox"><div id="iqr"></div><div><b style="font-size:clamp(15px,1.8vw,22px)">${S.one?'Капитаны (один телефон на команду)':'Подключение игроков'}</b><p class="mut" style="margin:4px 0">Отсканируйте QR или откройте ссылку. Подключено: <b id="iqr-cnt" style="color:#fff">${players.length}${S.one?' из '+TM.length:''}</b></p><p class="mut" style="margin:0;overflow-wrap:anywhere;font-size:clamp(12px,1.2vw,16px)">${esc(joinUrl())}</p></div></div>`:'');
+  }else if(page===1){
+    body=`<p class="mut" style="margin:0;text-align:left">Редкость выпадает по весам: <b>обычная 60%</b>, <b>редкая 25%</b>, <b>эпическая 11%</b>, <b>легендарная 4%</b>. В последних 10 вопросах отстающей команде выпадают только сильнейшие бонусы.</p><div class="cgrid">${srt(GOODS()).map(cardTile).join('')}</div>`;
+  }else{
+    body=`<p class="mut" style="margin:0;text-align:left">Штрафы срабатывают сразу при открытии, счёт команды никогда не уходит ниже нуля. Иногда вместо пустой карточки в тройке прячется <b>секретная карточка 🔒</b> — её эффект узнаёте при открытии.</p><div class="cgrid">${srt(BADS()).concat('none').map(cardTile).join('')}</div>`;
+  }
+  const last=tabs.length-1;
+  let foot='';
+  if(isHost){
+    foot=`<div class="bar" style="margin:0">${tabs.length>1?`<button class="ghost" type="button" id="ip-prev" ${page===0?'disabled':''}>← Назад</button>${page<last?'<button class="btn" type="button" id="ip-next" style="background:#ffd93d;color:#14002e">Далее →</button>':''}`:''}<button class="btn go" type="button" id="ip-start">▶ Начать игру</button></div><button class="ghost" type="button" id="ip-min">⚙ Свернуть (настройки)</button>`;
+  }else if(isScreen){
+    foot=`<span class="mut">Слайд ${page+1} из ${tabs.length} · Ведущий листает правила и скоро откроет игровое поле</span><span class="mut">${S.nc?'Режим без карточек':'Карточки включены'}</span>`;
+  }else{
+    foot=`<div class="bar" style="margin:0">${tabs.length>1?`<button class="ghost" type="button" id="ip-prev" ${page===0?'disabled':''}>← Назад</button><button class="ghost" type="button" id="ip-next" ${page===last?'disabled':''}>Далее →</button>`:''}</div><span class="mut">Ждём старта игры от ведущего…</span>`;
+  }
+  return `<div class="iov-in">
+    <div class="iov-top"><h2>Правила квиза: хозяйственное право</h2><div class="iov-tabs">${tabs.map((t,k)=>`<button type="button" class="itab ${page===k?'on':''}" data-itab="${k}" ${isScreen?'disabled':''}>${t}</button>`).join('')}</div></div>
+    ${body}
+    <div class="iov-foot">${foot}</div>
+  </div>`;
+}
+function introHostBar(){
+  const p=hostIp(),tabs=S.nc?['1. Ход игры']:['1. Ход игры','2. Бонусы','3. Штрафы'];
+  return `<div class="card" style="border-color:var(--c3)"><b>📺 На экране: правила до игры (${tabs[p]})</b><div class="bar" style="margin-top:8px">${tabs.map((t,k)=>`<button class="btn ${p===k?'':'alt'}" type="button" data-hip="${k}">${t}</button>`).join('')}<button class="btn alt" type="button" data-intro-show>Развернуть здесь</button><button class="btn" type="button" data-intro-off>▶ Начать игру (показать поле)</button></div></div>`;
+}
+function renderIov(){
+  const iov=$('iov');if(!iov)return;
+  if(S.ip!==lastHostIp){lastHostIp=S.ip||0;pIp=null}
+  if(rules){
+    const sig='rules|'+S.nc+'|'+acMode()+'|'+(S.zk?1:0)+'|'+(isHost&&zt?1:0)+'|'+TM.map(t=>t.n).join();
+    if(sig===iovSig)return;
+    iovSig=sig;iov.className='iov rmode';iov.hidden=false;
+    iov.innerHTML=fullRulesBody();iov.scrollTop=0;
+    const c1=$('iov-close'),c2=$('iov-close2');
+    if(c1)c1.onclick=toggleRules;if(c2)c2.onclick=toggleRules;
+    return;
+  }
+  if(DEMO){if(iovSig!=='off'){iovSig='off';iov.hidden=true;iov.innerHTML=''}return}
+  const ok=(ready||isHost)&&!(isHost&&!authed);
+  const show=ok&&introOn()&&((isScreen)||(isHost&&!hideIntro&&!sheet)||( !isHost&&!isScreen&&!!me ));
+  if(!show){if(iovSig!=='off'){iovSig='off';iov.hidden=true;iov.innerHTML=''}return}
+  const page=curIp();
+  const sig=JSON.stringify(['intro',isHost?'h':isScreen?'s':'p',page,!!S.nc,!!S.off,!!S.one,acMode(),TM.map(t=>t.n),isScreen?SC.code:'']);
+  if(sig===iovSig){
+    const cnt=$('iqr-cnt');if(cnt)cnt.textContent=players.length+(S.one?' из '+TM.length:'');
+    return;
+  }
+  iovSig=sig;iov.className='iov';iov.hidden=false;
+  iov.innerHTML=introFullBody(page);iov.scrollTop=0;
+  if($('iqr')&&window.QRCode)new QRCode($('iqr'),{text:joinUrl(),width:140,height:140});
+  iov.querySelectorAll('[data-itab]:not([disabled])').forEach(b=>b.onclick=()=>setIntroPage(+b.dataset.itab));
+  const pr=$('ip-prev'),nx=$('ip-next'),st=$('ip-start'),mn=$('ip-min');
+  if(pr)pr.onclick=()=>setIntroPage(page-1);
+  if(nx)nx.onclick=()=>setIntroPage(page+1);
+  if(st)st.onclick=()=>{hideIntro=false;saveS({intro:false})};
+  if(mn)mn.onclick=()=>{hideIntro=true;render()};
+}
+function render(){syncTM();if(isHost&&authed&&zkSettle())return;render0();try{renderOv()}catch(e){}try{renderZov()}catch(e){}try{renderIov()}catch(e){}}
 function render0(){
   const a=$('app');
-  if(rules){const h=rulesHtml();if(rsig!==h){a.innerHTML=h;rsig=h;a.querySelectorAll('[data-rb]').forEach(b=>b.onclick=toggleRules)}return}
+  if(rules)return;
   rsig='';
   if(DEMO){demo(a);return}
   if(isScreen){screenView(a);return}
@@ -872,11 +1234,18 @@ function player(a){
   if(S.phase==='idle'||!q){h+=finished()?finalHtml(false):'<div class="card"><h2>Ждём следующий вопрос</h2><p>'+chooser()+'</p><p class="mut">Смотрите на экран преподавателя.</p></div>'}
   else if(S.phase==='q'&&S.neg[me.team]==='out'){h+='<div class="card"><h2>Отвод: на этот чужой вопрос ваша команда не отвечает</h2><p class="mut">Так сработала карточка вашей команды.</p></div>'}
   else if(S.phase==='q'){
-    h+=`<div class="card" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm" data-team="${me.team}">${left(me.team)}</span> с</div><h2>${esc(q[2])}</h2>`;
-    if(q[1]==='m'||asTest(me.team))h+=(q[1]==='o'?'<p class="good"><b>Подсказка эксперта: для вашей команды это тест.</b></p>':'')+q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
-    else h+=`<textarea id="tx" placeholder="Ваш ответ" aria-label="Ваш ответ">${esc(draft||(my&&my.t)||'')}</textarea><button class="btn" id="sd">${my?'Отправить заново':'Отправить'}</button>${my?'<p class="mut">Ответ принят.</p>':''}`;
-    if(S.pause)h+='<p class="verdict">⏸ Пауза: ответы пока не принимаются.</p>';
-    h+='</div>';
+    const ch=acMode()?acOf(me,key()):null;
+    if(acMode()===2&&ch&&ch.lock){
+      h+=`<div class="card aclock"><h2>🚫 Ответ заблокирован</h2><p class="bad"><b>Зафиксирован выход из квиза во время вопроса</b> (${ch.n}×${ch.ms>=1000?', '+Math.round(ch.ms/1000)+' с':''}).</p><p class="mut">В строгом режиме антисписывания ответ на этот вопрос аннулируется. Если выход был случайным, скажите ведущему.</p></div>`;
+    }else{
+      h+=`<div class="card ${acMode()?'nocopy':''}" style="--c:${t.c}"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · <span class="timer" id="tm" data-team="${me.team}">${left(me.team)}</span> с</div><h2>${esc(q[2])}</h2>`;
+      if(acMode()&&(ch&&(ch.n||ch.p)||acWarn))h+=`<p class="bad" style="margin:0 0 10px"><b>⚠ Антисписывание:</b> ${esc(ch&&(ch.n||ch.p)?acFmt(ch)+' — ведущий видит это.':acWarn)}</p>`;
+      if(q[1]==='m'||asTest(me.team))h+=(q[1]==='o'?'<p class="good"><b>Подсказка эксперта: для вашей команды это тест.</b></p>':'')+q[3].map((o,k)=>`<button class="opt ${my&&my.c===k?'on':''}" data-o="${k}"><b>${L[k]}.</b> ${esc(o)}</button>`).join('')+(my?'<p class="mut">Ответ принят. Его можно изменить до конца времени.</p>':'');
+      else h+=`<textarea id="tx" placeholder="Ваш ответ" aria-label="Ваш ответ">${esc(draft||(my&&my.t)||'')}</textarea><button class="btn" id="sd">${my?'Отправить заново':'Отправить'}</button>${my?'<p class="mut">Ответ принят.</p>':''}`;
+      if(acMode())h+=`<p class="mut" style="font-size:13px;margin:8px 0 0">🛡 Не сворачивайте браузер и не переключайте вкладки${acMode()===2?' — ответ будет заблокирован':' — ведущий видит выходы'}.</p>`;
+      if(S.pause)h+='<p class="verdict">⏸ Пауза: ответы пока не принимаются.</p>';
+      h+='</div>';
+    }
   }else if(S.phase==='judge'){h+='<div class="card"><h2>Ответ принят</h2><p class="mut">Преподаватель проверяет ответы…</p></div>'}
   else{
     const ok=S.ok.includes(uid);
@@ -891,11 +1260,17 @@ function player(a){
   a.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>askMix(+b.dataset.mix));
   a.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(hostConn&&hostConn.open)hostConn.send({t:'card',uid,k:+b.dataset.take.split(':')[1]})});
   a.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>send({c:+b.dataset.o}));
-  if($('tx'))$('tx').oninput=e=>{draft=e.target.value};
+  if($('tx')){
+    const tx=$('tx'),blockPaste=e=>{if(!acActive())return;e.preventDefault();acWarn='Вставка текста запрещена: печатайте ответ сами.';acSend('paste');render()};
+    tx.onpaste=blockPaste;tx.ondrop=blockPaste;
+    tx.addEventListener('beforeinput',e=>{if(acActive()&&(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'))blockPaste(e)});
+    tx.oninput=e=>{draft=e.target.value};
+  }
   if($('sd'))$('sd').onclick=()=>{const v=$('tx').value.trim();if(v)send({t:v})};
 }
 function send(v){
   if(S.phase!=='q'||S.pause||S.neg[me.team]==='out'||Date.now()>tEnd(me.team)+1500)return;
+  if(acMode()===2&&acOf(me,key())&&acOf(me,key()).lock)return;
   if(me.ans&&me.ans[key()]&&S.neg[me.team]==='once')return;
   me=Object.assign({},me,{ans:Object.assign({},me.ans,{[key()]:v})});
   if(hostConn&&hostConn.open)hostConn.send({t:'ans',uid,k:key(),v});draft='';render();
@@ -990,11 +1365,11 @@ function start(i){
     neg[t]=id;card[t]=null;if(WHO[id])who[t]=WHO[id];
     if(id==='out'){out=out.concat(players.filter(p=>p.team===t).map(p=>p.id));who[t]='команда не отвечает на этот чужой вопрос'}
   });
-  saveS({undo:{card:S.card,last:S.last,note:S.note},phase:'q',pause:0,t0:Date.now(),prev:null,turn:turnOf(),sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:fill(0),arm:fill(0),help:fill(null),neg,who,out,card,last:fill(''),note:fill('')});judge={};
+  saveS({intro:false,undo:{card:S.card,last:S.last,note:S.note},phase:'q',pause:0,t0:Date.now(),prev:null,turn:turnOf(),sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:fill(0),arm:fill(0),help:fill(null),neg,who,out,card,last:fill(''),note:fill('')});judge={};
 }
 function undoQuestion(){
   if(S.phase!=='q'&&S.phase!=='judge')return;
-  players.forEach(p=>{if(p.ans)delete p.ans[key()]});judge={};offPick=fill(null);offAt=fill(null);
+  players.forEach(p=>{if(p.ans)delete p.ans[key()];if(p.ch)delete p.ch[key()]});judge={};offPick=fill(null);offAt=fill(null);
   saveS(Object.assign({},S.undo,{pause:0,phase:'idle',qi:-1,end:0,arm:fill(0),help:fill(null),neg:fill(null),out:[],who:fill('')}));
 }
 const asTest=t=>S.card[t]==='test'&&!!S.arm[t];
@@ -1055,7 +1430,7 @@ function award(ok){
     const c=used(i);
     if(c==='call'){const h=S.help[i];if(win(i))add(i,'звонок не понадобился');else if(win(h)){g[i]=pts;add(i,TM[h].n+' выручили')}else{g[i]=-4;add(i,TM[h].n+' не выручили, −4')}}
     if(c==='x2'){g[i]*=2;add(i,'×2')}
-    if(c==='mega'){g[i]*=3;if(win(i))g[i]+=20;add(i,'решение Верховного Суда')}
+    if(c==='mega'){g[i]*=3;if(win(i))g[i]+=20;add(i,'успешная приватизация')}
     if(c==='min'){g[i]=Math.max(g[i],Math.round(pts/2));add(i,'возражение на иск')}
   });
   ids().forEach(i=>{
@@ -1065,7 +1440,7 @@ function award(ok){
   ids().forEach(i=>{
     const c=used(i),others=ids().filter(j=>j!==i&&(S.off||players.some(p=>p.team===j)));
     if(c==='claim'){g[i]+=10;others.forEach(j=>g[j]-=5);add(i,'+10 себе, −5 другим группам')}
-    if(c==='peace'){g[i]+=15;others.forEach(j=>g[j]+=5);add(i,'мировое соглашение')}
+    if(c==='peace'){g[i]+=15;others.forEach(j=>g[j]+=5);add(i,'партнёрский договор')}
     if(c==='steal'){if(win(i)&&others.length){const l=others.slice().sort((a,b)=>S.scores[b]-S.scores[a])[0];g[i]+=10;g[l]-=10;add(i,'взыскано 10 у команды «'+TM[l].n+'»')}else add(i,'взыскать не удалось')}
   });
   ids().forEach(i=>{if(used(i)==='safe'){g[i]=Math.max(g[i],0)+5;add(i,'неприкосновенность +5')}});
@@ -1118,6 +1493,7 @@ function screenView(a){
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+'</div>';
   }
   if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
+  if(zkOn())h=scoreboard()+zkHtml(false);else h+=zkNote();
   if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+backBtn()+'</div>'+h;
   h+=`<div class="bar"><button class="btn alt" type="button" id="snd">${sound?'🔊 Звук включён':'🔇 Включить звук'}</button></div>`;
   a.innerHTML=h;
@@ -1127,14 +1503,18 @@ function screenView(a){
 function host(a){
   const q=Q[S.qi],ans=p=>p.ans&&p.ans[key()];
   let h=scoreboard();
-  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="tmb">${teamsOpen?'Скрыть команды':'Команды и очки ('+TM.length+')'}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
+  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" id="md">${S.off?'Режим: без подключения':S.one?'Режим: телефон на команду':'Режим: телефон у каждого'} ⇄</button><button class="btn alt" id="nc">Карточки: ${S.nc?'выкл':'вкл'}</button><button class="btn alt" id="inb">Правила до игры: ${introOn()?'на экране':'скрыты'}</button><button class="btn alt" id="ac">🛡 Антисписывание: ${AC_LABEL[acMode()]}</button><button class="btn alt" id="tmb">${teamsOpen?'Скрыть команды':'Команды и очки ('+TM.length+')'}</button><button class="btn alt" id="sh">${sheet?'Скрыть все ответы':'Все ответы'}</button><button class="btn alt" id="out">Выйти</button></div>`;
   if(teamsOpen)h+=teamsHtml();
-  h+=pendHtml();
+  h+=pendHtml()+zkNote();
+  h+=`<div class="bar" style="margin:0 0 12px"><button class="btn alt" type="button" data-zt>🎓 Зачётки</button><button class="btn alt" type="button" data-ztn>🧪 Тест зачёток</button></div>`;
   const hint=()=>`<p class="good"><b>Ответ (видите только вы): ${esc(ansText(S.qi))}</b></p>`;
-  if(sheet){h+=sheetHtml()}
+  if(zt){h+=ztHtml()}
+  else if(sheet){h+=sheetHtml()}
+  else if(zkOn()){h+=zkHtml(true)}
   else if(finished()&&(S.phase==='idle'||!q)){h+=finalHtml(true)}
   else if(S.phase==='idle'||!q){
     const free=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));
+    if(introOn())h+=introHostBar();
     h+=`<div class="card">${S.off?'<p class="mut">Телефоны не нужны: команды отвечают устно или на бумаге, ведущий отмечает ответы.</p>':`<p class="mut">${S.one?'Подключено команд: <b>'+players.length+' из '+TM.length+'</b>. Капитан открывает ссылку (или сканирует QR) и выбирает команду.':'Подключено игроков: <b>'+players.length+'</b>. Игроки открывают ссылку на телефонах (или сканируют QR), выбирают команду и имя.'}</p><p><input type="text" id="jl" readonly value="${esc(joinUrl())}" aria-label="Ссылка для игроков"></p><div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-bottom:8px"></div>`}
     ${S.used.length>=Q.length?'<h2>Игра окончена</h2>':`<p>${chooser()} <span class="mut">(✎ — ответ текстом, оцениваете вы)</span></p>`}
     ${offers()}
@@ -1152,15 +1532,15 @@ function host(a){
     const got=players.filter(ans).length;
     h+=`<div class="card"><div class="mut">${q[6]<5?esc(CAT[q[6]]):'Вопрос для всех'} · ${q[5]} очк. · ответили ${got} из ${players.length}</div><h2>${esc(q[2])}</h2>`;
     if(q[1]==='m')h+=q[3].map((o,k)=>`<div class="opt ${k===q[4]?'right':''}"><span class="n">${players.filter(p=>ans(p)&&ans(p).c===k).length}</span>${k===q[4]?'✓ ':''}<b>${L[k]}.</b> ${esc(o)}</div>`).join('');
-    h+=hint()+pkRow()+`<div class="bar"><span class="timer" id="tm">${secs(S.end)}</span>${timeBtns()}<button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
+    h+=hint()+acHostBox(key(),true)+pkRow()+`<div class="bar"><span class="timer" id="tm">${secs(S.end)}</span>${timeBtns()}<button class="btn" id="cl">Закрыть приём</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>`;
   }else if(S.phase==='judge'){
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Образец:</b> ${esc(q[4])}</p><p class="mut">Отметьте верные ответы.</p>`+
-    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>`<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${esc(ansShow(q,ans(p)))}</span>${p.at&&p.at[key()]?`<span class="mut">⏱ ${fmt(p.at[key()]-qStart())}</span>`:''}</label>`).join('')).join('')+
+    TM.map((t,i)=>players.filter(p=>p.team===i).map(p=>{const x=acMode()?acOf(p,key()):null,fl=x&&(x.n||x.p||x.lock)?`<span class="acbad">⚠ ${esc(acFmt(x))}</span>`:'';return `<label class="ans"><input type="checkbox" data-j="${p.id}" ${judge[p.id]?'checked':''}><b style="color:${t.c}">${esc(p.name)}</b><span>${esc(ansShow(q,ans(p)))}</span>${p.at&&p.at[key()]?`<span class="mut">⏱ ${fmt(p.at[key()]-qStart())}</span>`:''}${fl}</label>`}).join('')).join('')+
     '<div class="bar"><button class="btn" id="aw">Начислить очки</button><button class="btn alt" data-undo>← Вернуться к полю</button></div></div>';
   }else{
     h+=`<div class="card"><h2>${esc(q[2])}</h2><p><b>Ответ:</b> ${esc(q[1]==='m'?L[q[4]]+'. '+q[3][q[4]]:q[4])}</p>`+
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.off?(S.cnt[i]?'верно':'неверно'):'верно '+S.cnt[i]}, ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+S.note[i]+')':''}</p>`).join('')+
-    '<div class="bar"><button class="btn" id="nx">Дальше</button>'+undoBtn()+'</div></div>'+offers();
+    acHostBox(key(),false)+'<div class="bar"><button class="btn" id="nx">Дальше</button>'+undoBtn()+'</div></div>'+offers();
   }
   a.innerHTML=h;
   if(SHOW){$('md').hidden=true;a.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--ok)"><b>Режим показа:</b> пробные вопросы, только этот телефон.</div>')}
@@ -1168,18 +1548,19 @@ function host(a){
     PM={};players=[];saveS(Object.assign({phase:'idle',out:[]},next))};
   $('nc').onclick=()=>{if(S.phase==='q'||S.phase==='judge'){alert('Сначала завершите текущий вопрос.');return}
     const z=fill(null);
-    saveS(S.nc?{nc:false,prev:null}:{nc:true,prev:null,card:z,offer:z,neg:z,help:z,arm:fill(0),last:fill(''),who:fill(''),gold:fill(0),boost:fill(0)})};
+    saveS(S.nc?{nc:false,prev:null}:{nc:true,ip:0,prev:null,card:z,offer:z,neg:z,help:z,arm:fill(0),last:fill(''),who:fill(''),gold:fill(0),boost:fill(0)})};
   const on=(sel,fn)=>a.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
   on('[data-mix]',b=>askMix(+b.dataset.mix));
   on('[data-sc]',b=>addScore(...b.dataset.sc.split(':').map(Number)));
   on('[data-rn]',b=>renameTeam(+b.dataset.rn));
   on('[data-tr]',b=>setTurn(+b.dataset.tr));
+  $('inb').onclick=()=>{if(teamsLocked())return;const on=!introOn();if(on)hideIntro=false;saveS(on?{intro:true,ip:0}:{intro:false})};$('ac').onclick=()=>{if(teamsLocked())return;saveS({ac:(acMode()+1)%3})};on('[data-unlk]',b=>unlockPlayer(b.dataset.unlk));on('[data-hip]',b=>setIntroPage(+b.dataset.hip));on('[data-intro-show]',()=>{hideIntro=false;render()});on('[data-intro-off]',()=>{hideIntro=false;saveS({intro:false})});on('[data-zt]',zkToggle);on('[data-zgo]',zkStart);on('[data-ztn]',()=>{zt=ztNew();render()});on('[data-ztx]',()=>{zt=null;render()});on('[data-ztgo]',()=>{if(zt){zt=Object.assign({},zt,{ad:false});render()}});on('[data-ztk]',b=>ztOpen(+b.dataset.ztk));on('[data-zk]',b=>zkOpen(+b.dataset.zk));
   on('[data-ua]',undoAward);on('[data-pause]',togglePause);on('[data-plus]',plusTime);on('[data-copy]',copyResults);
   $('tmb').onclick=()=>{teamsOpen=!teamsOpen;render()};
   a.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeTeam(+b.dataset.rm));
   if($('tf')){$('tn').oninput=e=>{teamDraft=e.target.value};$('tf').onsubmit=e=>{e.preventDefault();const v=teamDraft;teamDraft='';if(!addTeam(v)){teamDraft=v;render()}}}
   $('sh').onclick=()=>{sheet=!sheet;render()};
-  $('out').onclick=()=>{if(SHOW){location.reload();return}try{sessionStorage.removeItem('kviz-a2')}catch(e){}location.reload()};
+  $('out').onclick=()=>{if(SHOW){location.reload();return}try{sessionStorage.removeItem('kviz-hp')}catch(e){}location.reload()};
   if($('sa'))$('sa').onclick=()=>{showAns=!showAns;render()};
   a.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const i=+b.dataset.at;offAt[i]=offAt[i]===null?Date.now()-qStart():null;render()});
   a.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.of.split(':').map(Number);offPick[i]=k;render()});
@@ -1193,7 +1574,7 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;saveS({fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;hideIntro=false;players.forEach(p=>{p.ch={}});saveS({intro:true,ip:0,zk:null,fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
