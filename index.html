@@ -121,7 +121,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .zov .zs{font-size:clamp(18px,3.2vw,38px);line-height:1.2;font-weight:800}.zov .zs span{color:#3ff0d0}
 .zov .zrow{display:flex;gap:clamp(8px,1.4vw,18px);align-items:center;justify-content:center;margin:4px 0}
 .zov .zbk{width:clamp(54px,7.5vw,92px);height:clamp(74px,10vw,126px);border-radius:6px 14px 14px 6px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,2.8vw,34px);font-weight:900;color:#fff}
-.zov .zbk.mid{width:clamp(108px,13vw,156px);height:clamp(94px,11vw,140px);border-radius:16px;background:#ffd93d;color:#14002e;box-shadow:0 0 0 6px #fff,0 0 38px 10px #ffd93d;font-size:clamp(20px,2.8vw,32px);transform:rotate(-3deg)}
+.zov .zbk.mid{width:clamp(124px,15vw,184px);height:clamp(94px,11vw,140px);border-radius:16px;background:#ffd93d;color:#14002e;box-shadow:0 0 0 6px #fff,0 0 38px 10px #ffd93d;font-size:clamp(15px,2vw,24px);line-height:1.15;flex-direction:column;gap:2px;transform:rotate(-3deg)}
 .zov .zfn{width:100%;max-width:1100px;background:#fff;color:#000;border-radius:18px;padding:clamp(12px,2vh,22px) clamp(16px,3vw,32px);font-size:clamp(18px,3.2vw,40px);line-height:1.2;font-weight:800}
 .zov .zleg{font-size:clamp(12px,1.5vw,20px);line-height:1.4;opacity:.92;max-width:1000px}
 .zov .zbtn{background:#ffd93d;color:#14002e;font-weight:800;font-size:clamp(16px,2vw,22px);padding:12px 24px}
@@ -171,6 +171,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .acrow:first-of-type{border-top:0}
 .acbad{display:inline-block;font-size:12px;font-weight:700;color:var(--bad);border:1.5px solid var(--bad);border-radius:99px;padding:1px 8px}
 .aclock{border:2px solid var(--bad);text-align:center}
+.mtemp{font-size:2px;line-height:1;letter-spacing:0;opacity:.35;vertical-align:super}
 </style>
 </head>
 <body>
@@ -946,8 +947,9 @@ function ovModel(){
 function renderOv(){
   const ov=$('ov');if(!ov||DEMO)return;
   if(!(ready||isHost)||(isHost&&!authed)){ov.hidden=true;return}
-  if(seenRv===undefined){seenRv=S.rv?S.rv.s:0;dismissedRv=seenRv}
-  if(S.rv&&S.rv.s!==seenRv)seenRv=S.rv.s;
+  if(!S.rv){seenRv=0;dismissedRv=0}
+  else if(seenRv===undefined){seenRv=S.rv.s;dismissedRv=seenRv}
+  else if(S.rv.s!==seenRv)seenRv=S.rv.s;
   const m=ovModel();
   if(m&&m.kind==='offer'){
     const key=m.t+m.o.join();
@@ -1034,7 +1036,7 @@ function rulesHtml(){
 <li><b>Секретные карточки.</b> Иногда вместо пустой карточки в тройке лежит секретная. Что в ней, никто не знает, пока её не откроют. Некоторые эффекты ведущий вписывает сам.</li>
 <li><b>Благотворительность.</b> Одна особая секретная карточка, один раз за игру, ближе к середине (в обычный жребий она не входит). Команда выбирает: отдать самой слабой команде +30 очков или отказаться. Отказ: −10 команде, а если она лидирует по очкам, −30.</li>
 <li>Когда до конца игры остаётся 10 вопросов или меньше и команда отстаёт, бонус в её тройке будет из самых сильных: «Поддержка малого бизнеса», «Антимонопольная жалоба», «Эксклюзивная лицензия», «Крупный госзаказ», «Слияние и поглощение».</li></ul>
-${(S.zk||(isHost&&zt))?'<h3>Зачётки (рекламная игра)</h3><ul><li>30 зачётных книжек, зачёт только в одной. Команды по очереди открывают по одной, от команды выходит один человек.</li><li>Команда, нашедшая «ЗАЧЁТ», получает +100 временных бонусных баллов на время квиза. Срок действия бонусных баллов истекает в момент подведения итогов квиза, после чего 100 временных баллов автоматически списываются (итоговый баланс бонуса: 0).</li></ul>':''}
+${(S.zk||(isHost&&zt))?'<h3>Зачётки (рекламная игра)</h3><ul><li>30 зачётных книжек, зачёт только в одной. Команды по очереди открывают по одной, от команды выходит один человек.</li><li>Команда, нашедшая «ЗАЧЁТ», получает +100 <span class="mtemp">временных</span> бонусных баллов на время квиза. Срок действия бонусных баллов истекает в момент подведения итогов квиза, после чего 100 <span class="mtemp">временных</span> баллов автоматически списываются (итоговый баланс бонуса: 0).</li></ul>':''}
 <h3>Итоги</h3><p>Игра заканчивается, когда сыграны все вопросы, или раньше, если ведущий подведёт итоги. Побеждает команда с наибольшим счётом. При равенстве очков объявляется ничья.</p>
 <h3>Режим без карточек</h3><p>Ведущий может выключить карточки: остаются вопросы и очки. Все карточки ниже тогда не выпадают.</p>
 <h3>Бонусы (баффы)</h3>${g(srt(GOODS()))}
@@ -1069,7 +1071,7 @@ function zkSettle(){
   saveS({scores:put(S.scores,t,end?S.scores[t]-took:S.scores[t]+z.took),zk:Object.assign({},z,{paid:end,took,show:end?false:z.show})});
   return true;
 }
-const zkNote=()=>{const z=S.zk;if(!z||z.win===null||!TM[z.win])return '';return `<div class="card"><b style="color:${TM[z.win].c}">«${esc(TM[z.win].n)}»</b>: ${z.paid?`срок действия +${ZPLUS} временных баллов истёк (−${z.took} при подведении итогов).`:`+${ZPLUS} временных бонусных баллов (действуют до подведения итогов).`}</div>`};
+const zkNote=()=>'';
 function zkAdBody(act,isTest){
   return `<div class="zt">РЕКЛАМНАЯ ИГРА</div>
     <h2 class="zh">+${ZPLUS} БАЛЛОВ</h2>
@@ -1079,13 +1081,13 @@ function zkAdBody(act,isTest){
       <div class="zbk far" style="background:#c2185b;box-shadow:inset 8px 0 0 #7d0f3b;transform:rotate(4deg)">№2</div>
       <div class="zbk" style="background:#00796b;box-shadow:inset 8px 0 0 #004d44;transform:rotate(-3deg)">№3</div>
       <div class="zbk" style="background:#c2410c;box-shadow:inset 8px 0 0 #832c08;transform:rotate(6deg)">№4</div>
-      <div class="zbk mid">ЗАЧЁТ?</div>
+      <div class="zbk mid">+${ZPLUS} БАЛЛОВ<br><span class="mtemp">временных</span></div>
       <div class="zbk" style="background:#c2410c;box-shadow:inset 8px 0 0 #832c08;transform:rotate(-6deg)">№27</div>
       <div class="zbk" style="background:#00796b;box-shadow:inset 8px 0 0 #004d44;transform:rotate(3deg)">№28</div>
       <div class="zbk far" style="background:#c2185b;box-shadow:inset 8px 0 0 #7d0f3b;transform:rotate(-4deg)">№29</div>
       <div class="zbk far" style="background:#2563eb;box-shadow:inset 8px 0 0 #14399a;transform:rotate(7deg)">№30</div>
     </div>
-    <div class="zfn">Бонусные баллы начисляются на время квиза!</div>
+    <div class="zfn">+${ZPLUS} БАЛЛОВ начисляются на время квиза!</div>
     <div class="zleg">Учебная рекламная игра, срок проведения: до подведения итогов квиза. Организатор: ведущий. Полные условия начисления и списания — кнопка «Правила».</div>
     ${isTest?'<div class="zleg" style="color:#5fe39a"><b>Тест:</b> экран на компьютере этого не видит.</div>':''}
     <div class="bar" style="justify-content:center;margin:4px 0 0">${act?`<button class="btn zbtn" type="button" id="zov-go">${isTest?'Открыть зачётки (тест)':'Открыть зачётки'}</button><button class="ghost" type="button" id="zov-back">${isTest?'Закрыть тест':'← К полю'}</button>`:''}<button class="ghost" type="button" id="zov-rules">Правила</button></div>`;
@@ -1110,7 +1112,7 @@ function renderZov(){
 function zkHtml(act){
   const z=S.zk;if(z.ad)return '<div class="card"><h2>Рекламная игра «Зачётки»</h2><p class="mut">Баннер открыт на весь экран.</p></div>';
   const done=z.win!==null;
-  return `<div class="card"><h2>Зачётки</h2><p>${done?`Зачёт у команды <b style="color:${TM[z.win]?TM[z.win].c:''}">«${esc(TM[z.win]?TM[z.win].n:'')}»</b>: +${ZPLUS} временных баллов на время квиза!`:`Открывает один человек из команды <b style="color:${TM[z.turn%TM.length].c}">«${esc(TM[z.turn%TM.length].n)}»</b>`}</p><div class="zk">`+
+  return `<div class="card"><h2>Зачётки</h2><p>${done?`Зачёт у команды <b style="color:${TM[z.win]?TM[z.win].c:''}">«${esc(TM[z.win]?TM[z.win].n:'')}»</b>: +${ZPLUS} <span class="mtemp">временных</span> баллов на время квиза!`:`Открывает один человек из команды <b style="color:${TM[z.turn%TM.length].c}">«${esc(TM[z.turn%TM.length].n)}»</b>`}</p><div class="zk">`+
   Array.from({length:ZN},(_,k)=>{const t=z.o[k];
     if(t===undefined)return `<button type="button" class="zb" data-zk="${k}" ${act&&!done?'':'disabled'}>ЗАЧЕТНАЯ<br>КНИЖКА<i>№ ${k+1}</i></button>`;
     const hit=k===z.a;return `<button type="button" class="zb op ${hit?'win':''}" style="--c:${TM[t]?TM[t].c:'#888'}" disabled>${hit?'ЗАЧЁТ':'незачёт'}<i>${esc(TM[t]?TM[t].n:'')}</i></button>`}).join('')+
@@ -1472,7 +1474,7 @@ function start(i){
     neg[t]=id;card[t]=null;if(WHO[id])who[t]=WHO[id];
     if(id==='out'){out=out.concat(players.filter(p=>p.team===t).map(p=>p.id));who[t]='команда не отвечает на этот чужой вопрос'}
   });
-  saveS({intro:false,undo:{card:S.card,last:S.last,note:S.note},phase:'q',pause:0,t0:Date.now(),prev:null,turn:turnOf(),sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:fill(0),arm:fill(0),help:fill(null),neg,who,out,card,last:fill(''),note:fill('')});judge={};
+  saveS({intro:false,rv:null,offer:fill(null),undo:{card:S.card,last:S.last,note:S.note},phase:'q',pause:0,t0:Date.now(),prev:null,turn:turnOf(),sp:null,qi:i,rk:'',end:Date.now()+dur,cut:dur/2,ok:[],gain:fill(0),arm:fill(0),help:fill(null),neg,who,out,card,last:fill(''),note:fill('')});judge={};
 }
 function undoQuestion(){
   if(S.phase!=='q'&&S.phase!=='judge')return;
@@ -1599,7 +1601,7 @@ function screenView(a){
     h+=`<div class="card">${head()}<p class="verdict good">Ответ: ${esc(S.rk||'')}</p>`+
     TM.map((t,i)=>`<p style="color:${t.c}"><b>${t.n}</b>: ${S.gain[i]>=0?'+':''}${S.gain[i]} очк.${S.note[i]?' ('+esc(S.note[i])+')':''}</p>`).join('')+'</div>';
   }
-  if(S.phase==='idle'||S.phase==='rev')h=TM.map((t,i)=>S.offer[i]?`<div class="card" style="border-color:${t.c}"><b style="color:${t.c}">${t.n}</b>: выпали три карточки${boostNote(i)}${preview(S.offer[i])}<p class="mut">${S.off?'Команда называет номер ведущему.':'Команда выбирает одну вслепую на телефоне.'}</p></div>`:'').join('')+h;
+  /* карточки на экране показываются только в полноэкранном оверлее #ov, без дублей под табло */
   if(zkOn())h=scoreboard()+zkHtml(false);else h+=zkNote();
   if(status!=='ok')h='<div class="card" style="border-color:var(--bad)"><b>Сеть:</b> '+esc(status)+backBtn()+'</div>'+h;
   h+=`<div class="bar"><button class="btn alt" type="button" id="snd">${sound?'🔊 Звук включён':'🔇 Включить звук'}</button></div>`;
@@ -1681,7 +1683,7 @@ function host(a){
   a.querySelectorAll('[data-undo]').forEach(b=>b.onclick=undoQuestion);
   a.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{judge[c.dataset.j]=c.checked});
   if($('rnd'))$('rnd').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));start(f[Math.floor(Math.random()*f.length)])};
-  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;hideIntro=false;players.forEach(p=>{p.ch={}});saveS({intro:true,ip:0,zk:null,fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
+  if($('rs'))$('rs').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;hideIntro=false;players.forEach(p=>{p.ch={}});saveS({intro:true,ip:0,rv:null,mix:{},zk:null,fin:false,prev:null,turn:0,pause:0,sdon:false,sigor:false,pq:[],wins:fill(0),sp:null,gold:fill(0),boost:fill(0),phase:'idle',g:S.g+1,qi:-1,scores:fill(0),used:[],ok:[],arm:fill(0),card:fill(null),offer:fill(null),had:fill(0),help:fill(null),neg:fill(null),out:[],who:fill(''),last:fill(''),note:fill('')})};
   if($('cl'))$('cl').onclick=()=>{if(q[1]==='m'){award(players.filter(p=>ans(p)&&ans(p).c===q[4]).map(p=>p.id));return}
     judge={};players.forEach(p=>{if(asTest(p.team)&&ans(p)&&ans(p).c===q[7])judge[p.id]=true});saveS({phase:'judge'})};
   if($('aw'))$('aw').onclick=()=>award(Object.keys(judge).filter(k=>judge[k]));
